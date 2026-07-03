@@ -933,6 +933,219 @@ body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: va
 }
 .pv-list-detail.half-show::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 20px; background: linear-gradient(transparent, var(--card-bg, #fafafa)); pointer-events: none; }
 
+/* ========== LaTeX 渲染 ========== */
+.latex-rendered { line-height: 1.5; }
+.latex-rendered .katex { font-size: 1.05em; }
+.latex-rendered .katex-display { margin: 0.6em 0; }
+.latex-error { color: #cc0000; background: #fff5f5; padding: 0 4px; border-radius: 3px; }
+
+/* ========== 题目内嵌图表 ========== */
+.question-chart {
+  margin: 12px 0 16px;
+  padding: 8px;
+  background: rgba(127,127,127,0.04);
+  border-radius: 8px;
+  text-align: center;
+}
+.question-chart.hidden { display: none; }
+.qchart-svg { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto; }
+.qchart-point { cursor: pointer; transition: r 0.15s; }
+.qchart-point:hover { r: 7; }
+.qchart-bar { cursor: pointer; transition: opacity 0.15s; }
+.qchart-bar:hover { opacity: 0.7; }
+.qchart-error { color: #cc0000; padding: 20px; }
+.qchart-table-wrap { margin: 12px auto; overflow-x: auto; }
+.qchart-table { border-collapse: collapse; margin: 0 auto; font-size: 14px; min-width: 200px; }
+.qchart-table .qchart-th,
+.qchart-table .qchart-td { border: 1px solid #2c4a6e; padding: 8px 14px; text-align: center; min-width: 60px; }
+.qchart-table .qchart-th { background: #1e3a5f; color: #e8eef7; font-weight: 600; }
+.qchart-table .qchart-td { background: rgba(30, 58, 95, 0.3); color: inherit; }
+.qchart-table .qchart-caption { caption-side: bottom; padding-top: 8px; color: #88a; font-size: 12px; }
+
+/* hover tooltip（图表用） */
+.chart-hover-tooltip {
+  position: fixed;
+  z-index: 99999;
+  padding: 6px 10px;
+  background: rgba(40, 50, 70, 0.95);
+  color: #fff;
+  font-size: 12px;
+  border-radius: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.chart-hover-tooltip.hidden { display: none; }
+
+/* ========== LaTeX 输入器（可视化符号面板） ========== */
+.latex-input-container { position: relative; }
+.latex-input-toolbar {
+  background: linear-gradient(180deg, #f8f9fb 0%, #eef1f5 100%);
+  border: 1px solid #d0d7de;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  padding: 6px;
+  font-size: 14px;
+}
+.latex-input-header {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+.latex-input-search {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+}
+.latex-input-search:focus { border-color: #4a90d9; }
+.latex-input-history {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #d0d7de;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+}
+.latex-input-history:hover { background: #f0f3f7; }
+.latex-input-tabs {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #d0d7de;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+}
+.latex-input-tab {
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #586069;
+  user-select: none;
+  transition: all 0.15s;
+}
+.latex-input-tab:hover { background: #e1e7ef; }
+.latex-input-tab.active {
+  background: #4a90d9;
+  color: #fff;
+}
+.latex-input-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 130px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.latex-symbol-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #d0d7de;
+  background: #fff;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  color: #24292e;
+  transition: all 0.1s;
+}
+.latex-symbol-btn:hover {
+  background: #4a90d9;
+  color: #fff;
+  border-color: #4a90d9;
+  transform: translateY(-1px);
+}
+.latex-input-empty {
+  width: 100%;
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  padding: 20px;
+}
+.latex-input-preview {
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px dashed #d0d7de;
+  border-radius: 8px;
+  min-height: 36px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.latex-input-preview:empty::before,
+.latex-input-preview-empty::before {
+  content: '预览将显示在此';
+  color: #aaa;
+  font-size: 12px;
+  font-style: italic;
+}
+.latex-input-preview-wait { color: #999; font-size: 12px; font-style: italic; }
+.latex-input-preview-error { color: #cc0000; font-size: 13px; }
+
+/* ========== 计算题 / 步骤题 ========== */
+.calc-question {
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: rgba(127,127,127,0.04);
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+.calc-question:focus-within { border-color: #4a90d9; }
+.calc-text { font-size: 15px; margin-bottom: 6px; color: #333; }
+.calc-decimals-hint {
+  font-size: 12px;
+  color: #888;
+  margin-left: 4px;
+  font-weight: normal;
+}
+.calc-step-label { display: block; font-size: 14px; font-weight: 600; color: #4a90d9; margin-bottom: 4px; }
+.calc-step-input,
+.calc-input {
+  width: 100%;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  outline: none;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.calc-step-input { min-height: 60px; }
+.calc-input:focus { border-color: #4a90d9; }
+.calc-feedback { display: inline-block; margin-left: 8px; font-size: 14px; font-weight: 600; min-width: 24px; }
+.calc-correct { color: #27ae60; }
+.calc-partial { color: #f39c12; }
+.calc-wrong { color: #e74c3c; }
+
+/* 暗色主题适配 */
+[data-theme="dark"] .latex-input-toolbar { background: linear-gradient(180deg, #1e2a4a 0%, #2a3a5e 100%); border-color: #3a4a6a; }
+[data-theme="dark"] .latex-input-tab { color: #c0c8d4; }
+[data-theme="dark"] .latex-input-tab.active { background: #4a90d9; color: #fff; }
+[data-theme="dark"] .latex-symbol-btn { background: #2a3a5e; border-color: #3a4a6a; color: #e0e6ed; }
+[data-theme="dark"] .latex-symbol-btn:hover { background: #4a90d9; color: #fff; }
+[data-theme="dark"] .latex-input-search { background: #1e2a4a; border-color: #3a4a6a; color: #e0e6ed; }
+[data-theme="dark"] .latex-input-history { background: #2a3a5e; border-color: #3a4a6a; color: #e0e6ed; }
+[data-theme="dark"] .latex-input-preview { background: #1e2a4a; border-color: #3a4a6a; }
+[data-theme="dark"] .question-chart { background: rgba(255,255,255,0.04); }
+[data-theme="dark"] .calc-question { background: rgba(255,255,255,0.04); }
+[data-theme="dark"] .calc-text { color: #e0e6ed; }
+[data-theme="dark"] .calc-decimals-hint { color: #8a96a8; }
+[data-theme="dark"] .calc-step-input,
+[data-theme="dark"] .calc-input { background: #1e2a4a; border-color: #3a4a6a; color: #e0e6ed; }
+
 /* Cylinder mode */
 .cylinder-toggle-row { display: flex; align-items: center; gap: 4px; }
 .cylinder-label { font-size: 12px; color: #888; }

@@ -1,0 +1,94 @@
+[
+  {
+    "sequence": 1,
+    "chapter": "第一章 极限的定义与证明",
+    "type": "calculation",
+    "difficulty": "hard",
+    "latex": true,
+    "question": "用 $\\varepsilon$-$N$ 语言证明：$\\lim\\limits_{x \\to \\infty} \\dfrac{1}{x} = 0$",
+    "answer": {
+      "steps": true,
+      "1": {
+        "value": "\\forall \\varepsilon > 0, \\, N = \\lceil 1/\\varepsilon \\rceil",
+        "points": 3
+      },
+      "2": {
+        "value": "x > N \\Rightarrow |1/x| < 1/N \\le \\varepsilon",
+        "points": 3
+      },
+      "3": {
+        "value": "\\lim_{x \\to \\infty} 1/x = 0 \\, \\blacksquare",
+        "points": 2
+      }
+    }
+  },
+  {
+    "sequence": 2,
+    "chapter": "第一章 极限的定义与证明",
+    "type": "calculation",
+    "difficulty": "hard",
+    "latex": true,
+    "question": "用 $\\varepsilon$-$N$ 语言证明：$\\lim\\limits_{n \\to \\infty} \\dfrac{n}{n+1} = 1$",
+    "answer": {
+      "steps": true,
+      "1": {
+        "value": "|n/(n+1) - 1| = 1/(n+1)",
+        "points": 2
+      },
+      "2": {
+        "value": "N = \\lceil 1/\\varepsilon \\rceil, \\, n > N \\Rightarrow 1/(n+1) < \\varepsilon",
+        "points": 3
+      },
+      "3": {
+        "value": "\\lim_{n \\to \\infty} n/(n+1) = 1 \\, \\blacksquare",
+        "points": 2
+      }
+    }
+  },
+  {
+    "sequence": 3,
+    "chapter": "第二章 重要极限",
+    "type": "calculation",
+    "difficulty": "hard",
+    "latex": true,
+    "question": "用夹逼定理证明第一重要极限：$\\lim\\limits_{x \\to 0} \\dfrac{\\sin x}{x} = 1$",
+    "answer": {
+      "steps": true,
+      "1": {
+        "value": "\\cos x \\le \\sin x / x \\le 1 \\, (x \\ne 0)",
+        "points": 2
+      },
+      "2": {
+        "value": "\\lim_{x \\to 0} \\cos x = 1",
+        "points": 3
+      },
+      "3": {
+        "value": "\\lim_{x \\to 0} \\sin x / x = 1 \\, \\blacksquare",
+        "points": 2
+      }
+    }
+  },
+  {
+    "sequence": 4,
+    "chapter": "第三章 等差数列求和",
+    "type": "calculation",
+    "difficulty": "hard",
+    "latex": true,
+    "question": "用数学归纳法证明：$\\sum\\limits_{i=1}^{n} i = \\dfrac{n(n+1)}{2}$",
+    "answer": {
+      "steps": true,
+      "1": {
+        "value": "n=1: \\, 1 = 1 \\times 2 / 2",
+        "points": 2
+      },
+      "2": {
+        "value": "\\sum_{i=1}^{k+1} i = k(k+1)/2 + (k+1) = (k+1)(k+2)/2",
+        "points": 3
+      },
+      "3": {
+        "value": "\\sum_{i=1}^{n} i = n(n+1)/2 \\, \\blacksquare",
+        "points": 2
+      }
+    }
+  }
+]

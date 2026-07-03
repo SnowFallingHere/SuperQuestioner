@@ -191,6 +191,7 @@
     <div class="infinite-dots" id="infinite-dots"></div>
     <div class="question-meta" id="question-meta"></div>
     <div class="question-text" id="question-text"></div>
+    <div class="question-chart hidden" id="question-chart"></div>
     <div id="options-area"></div>
     <div class="answer-feedback" id="answer-feedback"></div>
     <div class="readonly-note hidden" id="readonly-note">
@@ -583,11 +584,48 @@
     </div>
   </div>
 
-<script src="app.js"></script>
-<script src="scripts/motion.js"></script>
-<script src="scripts/camera.js"></script>
-<script src="scripts/combo.js"></script>
+<!-- 基础层 -->
+<script src="core/state.js"></script>
+<script src="core/audio.js"></script>
+<script src="core/segmentit.js"></script>
+<script src="core/normalize.js"></script>
+<script src="core/latex.js"></script>
+<script src="core/chart.js"></script>
+<script src="core/steps.js"></script>
+<!-- 数据层 -->
+<script src="core/stats.js"></script>
+<script src="core/analysis.js"></script>
+<script src="core/wrongbook.js"></script>
+<script src="core/notes.js"></script>
+<script src="core/prompts.js"></script>
+<!-- 导航 -->
+<script src="core/navigation.js"></script>
+<script src="core/importExport.js"></script>
+<!-- 模式层 -->
+<script src="core/modes/challenge.js"></script>
+<script src="core/modes/infinite.js"></script>
+<script src="core/modes/wrongbook.js"></script>
+<script src="core/modes/timed.js"></script>
+<script src="core/modes/preview.js"></script>
+<!-- 渲染层 -->
+<script src="core/render.js"></script>
+<script src="core/judge.js"></script>
+<script src="core/latexInput.js"></script>
+<!-- 结果与回顾 -->
+<script src="core/result.js"></script>
+<!-- 浏览 -->
+<script src="core/wbbrowser.js"></script>
+<!-- 工具 -->
+<script src="core/streak.js"></script>
+<script src="core/debug.js"></script>
+<!-- 初始化 -->
+<script src="core/init.js"></script>
+<!-- 外部插件 -->
 <script src="scripts/honor.js"></script>
 <script src="scripts/transportation.js"></script>
+<script src="scripts/camera.js"></script>
+<script src="scripts/motion.js"></script>
+<!-- 集成入口 -->
+<script src="app.js"></script>
 </body>
 </html>

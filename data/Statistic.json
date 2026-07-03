@@ -1,10 +1,10 @@
 [
     {
         "sequence": 1,
-        "chapter": "第一章 统计学绪论",
+        "chapter": "第一章 统计学总论",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "统计工作的研究对象是客观现象的什么特征？",
+        "question": "统计学的研究对象是客观现象的什么特征？",
         "answer": "B",
         "options": [
             {"label": "A", "text": "质量特征"},
@@ -15,10 +15,10 @@
     },
     {
         "sequence": 2,
-        "chapter": "第一章 统计学绪论",
+        "chapter": "第一章 统计学总论",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "构成总体的每一个独立单位称为？",
+        "question": "构成统计总体的每一个基本单位称为？",
         "answer": "A",
         "options": [
             {"label": "A", "text": "总体单位"},
@@ -29,10 +29,10 @@
     },
     {
         "sequence": 3,
-        "chapter": "第一章 统计学绪论",
+        "chapter": "第一章 统计学总论",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "总体具有同质性、大量性和哪一项核心特点？",
+        "question": "统计总体三大特征：同质性、大量性与？",
         "answer": "C",
         "options": [
             {"label": "A", "text": "唯一性"},
@@ -43,10 +43,10 @@
     },
     {
         "sequence": 4,
-        "chapter": "第一章 统计学绪论",
+        "chapter": "第一章 统计学总论",
         "type": "single_choice",
         "difficulty": "medium",
-        "question": "下列属于品质变量的是？",
+        "question": "下列属于品质变量的是",
         "answer": "D",
         "options": [
             {"label": "A", "text": "职工工资"},
@@ -57,24 +57,10 @@
     },
     {
         "sequence": 5,
-        "chapter": "第一章 统计学绪论",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "由样本数据计算得到的数值统称为？",
-        "answer": "B",
-        "options": [
-            {"label": "A", "text": "总体参数"},
-            {"label": "B", "text": "样本统计量"},
-            {"label": "C", "text": "数量指标"},
-            {"label": "D", "text": "质量指标"}
-        ]
-    },
-    {
-        "sequence": 6,
-        "chapter": "第一章 统计学绪论",
+        "chapter": "第一章 统计学总论",
         "type": "multiple_choice",
         "difficulty": "easy",
-        "question": "统计学研究基本方法包含哪些？",
+        "question": "统计学基本研究方法包含",
         "answer": "ABD",
         "options": [
             {"label": "A", "text": "大量观察法"},
@@ -84,27 +70,38 @@
         ]
     },
     {
-        "sequence": 7,
-        "chapter": "第一章 统计学绪论",
+        "sequence": 6,
+        "chapter": "第一章 统计学总论",
         "type": "true_false",
         "difficulty": "easy",
-        "question": "样本是从总体中随机抽取的一部分总体单位构成的集合。",
+        "question": "样本是从总体中随机抽取的部分总体单位集合。",
         "answer": "正确"
     },
     {
-        "sequence": 8,
-        "chapter": "第一章 统计学绪论",
+        "sequence": 7,
+        "chapter": "第一章 统计学总论",
         "type": "true_false",
         "difficulty": "easy",
-        "question": "质量指标可以用绝对数形式直接表示。",
+        "question": "质量指标只能以相对数、平均数形式表现，不能直接用绝对数。",
         "answer": "错误"
     },
     {
+        "sequence": 8,
+        "chapter": "第一章 统计学总论",
+        "type": "subjective",
+        "difficulty": "easy",
+        "question": "简述总体、总体单位、样本三者的联系与区别",
+        "answer": {
+            "reference": "总体是全部研究单位集合；总体单位是单个基础个体；样本是随机抽取的局部单位。联系：样本由总体单位构成，用于推断总体；区别：总体完整、样本局部，总体单位是观测最小单元。",
+            "min_match": 0.25
+        }
+    },
+    {
         "sequence": 9,
-        "chapter": "第二章 统计数据搜集与整理",
+        "chapter": "第二章 统计调查",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "直接从调查对象获取的原始数据属于？",
+        "question": "直接从调查对象采集的原始资料称为？",
         "answer": "A",
         "options": [
             {"label": "A", "text": "一手数据"},
@@ -115,10 +112,10 @@
     },
     {
         "sequence": 10,
-        "chapter": "第二章 统计数据搜集与整理",
+        "chapter": "第二章 统计调查",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "全国人口普查属于哪种调查方式？",
+        "question": "全国人口普查属于哪一类调查",
         "answer": "C",
         "options": [
             {"label": "A", "text": "抽样调查"},
@@ -129,52 +126,10 @@
     },
     {
         "sequence": 11,
-        "chapter": "第二章 统计数据搜集与整理",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "统计分组的核心依据是？",
-        "answer": "B",
-        "options": [
-            {"label": "A", "text": "数据大小"},
-            {"label": "B", "text": "分组标志"},
-            {"label": "C", "text": "数据个数"},
-            {"label": "D", "text": "调查时间"}
-        ]
-    },
-    {
-        "sequence": 12,
-        "chapter": "第二章 统计数据搜集与整理",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "组距数列中，每组上下限的中点数值称为？",
-        "answer": "D",
-        "options": [
-            {"label": "A", "text": "组距"},
-            {"label": "B", "text": "组数"},
-            {"label": "C", "text": "频数"},
-            {"label": "D", "text": "组中值"}
-        ]
-    },
-    {
-        "sequence": 13,
-        "chapter": "第二章 统计数据搜集与整理",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "开口组组中值计算依赖哪一组数据？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "相邻组组距"},
-            {"label": "B", "text": "总组数"},
-            {"label": "C", "text": "总频数"},
-            {"label": "D", "text": "极值数值"}
-        ]
-    },
-    {
-        "sequence": 14,
-        "chapter": "第二章 统计数据搜集与整理",
+        "chapter": "第二章 统计调查",
         "type": "multiple_choice",
         "difficulty": "medium",
-        "question": "非全面调查包含以下哪些类型？",
+        "question": "下列属于非全面调查的有",
         "answer": "ACD",
         "options": [
             {"label": "A", "text": "抽样调查"},
@@ -184,55 +139,83 @@
         ]
     },
     {
-        "sequence": 15,
-        "chapter": "第二章 统计数据搜集与整理",
-        "type": "multiple_choice",
+        "sequence": 12,
+        "chapter": "第二章 统计调查",
+        "type": "true_false",
         "difficulty": "medium",
-        "question": "统计数据审核主要审核哪两类内容？",
-        "answer": "BC",
+        "question": "典型调查是有意识选取代表性单位，不属于概率抽样。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 13,
+        "chapter": "第三章 统计整理",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "统计分组的核心依据是",
+        "answer": "B",
         "options": [
-            {"label": "A", "text": "排版合规性"},
-            {"label": "B", "text": "准确性"},
-            {"label": "C", "text": "完整性"},
-            {"label": "D", "text": "美观度"}
+            {"label": "A", "text": "数据大小"},
+            {"label": "B", "text": "分组标志"},
+            {"label": "C", "text": "数据个数"},
+            {"label": "D", "text": "调查时间"}
+        ]
+    },
+    {
+        "sequence": 14,
+        "chapter": "第三章 统计整理",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "组距数列每组上下限中点数值称作",
+        "answer": "D",
+        "options": [
+            {"label": "A", "text": "组距"},
+            {"label": "B", "text": "组数"},
+            {"label": "C", "text": "频数"},
+            {"label": "D", "text": "组中值"}
+        ]
+    },
+    {
+        "sequence": 15,
+        "chapter": "第三章 统计整理",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "开口组组中值计算依靠",
+        "answer": "A",
+        "options": [
+            {"label": "A", "text": "相邻组组距"},
+            {"label": "B", "text": "总组数"},
+            {"label": "C", "text": "总频数"},
+            {"label": "D", "text": "极值数值"}
         ]
     },
     {
         "sequence": 16,
-        "chapter": "第二章 统计数据搜集与整理",
-        "type": "true_false",
-        "difficulty": "easy",
-        "question": "离散型变量分组只能编制单项式分组。",
-        "answer": "错误"
-    },
-    {
-        "sequence": 17,
-        "chapter": "第二章 统计数据搜集与整理",
+        "chapter": "第三章 统计整理",
         "type": "true_false",
         "difficulty": "medium",
-        "question": "次数密度可以消除组距大小对频数分布的影响。",
+        "question": "次数密度可以消除组距差异对频数分布的干扰。",
         "answer": "正确"
     },
     {
-        "sequence": 18,
-        "chapter": "第三章 描述统计-集中趋势指标",
+        "sequence": 17,
+        "chapter": "第四章 统计指标分析",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "一组数据中出现次数最多的数值是？",
+        "question": "一组数据出现频次最高的数值是",
         "answer": "C",
         "options": [
-            {"label": "A", "text": "均值"},
+            {"label": "A", "text": "算术均值"},
             {"label": "B", "text": "中位数"},
             {"label": "C", "text": "众数"},
             {"label": "D", "text": "四分位数"}
         ]
     },
     {
-        "sequence": 19,
-        "chapter": "第三章 描述统计-集中趋势指标",
+        "sequence": 18,
+        "chapter": "第四章 统计指标分析",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "不受极端异常值影响的集中趋势指标是？",
+        "question": "不受极端异常值干扰的集中趋势指标",
         "answer": "B",
         "options": [
             {"label": "A", "text": "算术平均数"},
@@ -242,11 +225,11 @@
         ]
     },
     {
-        "sequence": 20,
-        "chapter": "第三章 描述统计-集中趋势指标",
+        "sequence": 19,
+        "chapter": "第四章 统计指标分析",
         "type": "single_choice",
         "difficulty": "medium",
-        "question": "计算平均发展速度最优指标为？",
+        "question": "平均发展速度采用哪类平均数计算",
         "answer": "D",
         "options": [
             {"label": "A", "text": "算术均值"},
@@ -256,25 +239,38 @@
         ]
     },
     {
-        "sequence": 21,
-        "chapter": "第三章 描述统计-集中趋势指标",
-        "type": "single_choice",
+        "sequence": 20,
+        "chapter": "第四章 统计指标分析",
+        "type": "calculation",
         "difficulty": "medium",
-        "question": "加权算术平均数中，权数本质是？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "各组频数占比"},
-            {"label": "B", "text": "组中值"},
-            {"label": "C", "text": "组距大小"},
-            {"label": "D", "text": "数据极值"}
-        ]
+        "latex": true,
+        "question": "已知分组成绩：55(6人)、65(14人)、75(20人)、85(8人)、95(2人)，分步推导加权算术平均数",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "\\bar{x} = \\dfrac{\\sum xf}{\\sum f}",
+                "points": 2
+            },
+            "2": {
+                "value": "\\sum xf = 55\\times6 + 65\\times14 + 75\\times20 + 85\\times8 + 95\\times2 = 4280",
+                "points": 3
+            },
+            "3": {
+                "value": "\\sum f = 6 + 14 + 20 + 8 + 2 = 50",
+                "points": 2
+            },
+            "4": {
+                "value": "\\bar{x} = \\dfrac{4280}{50} = 71.40 \\, \\blacksquare",
+                "points": 3
+            }
+        }
     },
     {
-        "sequence": 22,
-        "chapter": "第三章 描述统计-集中趋势指标",
+        "sequence": 21,
+        "chapter": "第四章 统计指标分析",
         "type": "single_choice",
         "difficulty": "hard",
-        "question": "左偏分布下三大均值关系正确的是？",
+        "question": "左偏分布三者大小关系正确的是",
         "answer": "B",
         "options": [
             {"label": "A", "text": "众数<中位数<均值"},
@@ -284,39 +280,11 @@
         ]
     },
     {
-        "sequence": 23,
-        "chapter": "第三章 描述统计-集中趋势指标",
-        "type": "multiple_choice",
-        "difficulty": "easy",
-        "question": "属于数值平均数的有？",
-        "answer": "ABC",
-        "options": [
-            {"label": "A", "text": "算术平均数"},
-            {"label": "B", "text": "几何平均数"},
-            {"label": "C", "text": "调和平均数"},
-            {"label": "D", "text": "众数"}
-        ]
-    },
-    {
-        "sequence": 24,
-        "chapter": "第三章 描述统计-集中趋势指标",
-        "type": "multiple_choice",
-        "difficulty": "medium",
-        "question": "适合用众数描述的数据场景有？",
-        "answer": "AD",
-        "options": [
-            {"label": "A", "text": "分类定性数据"},
-            {"label": "B", "text": "对称正态数据"},
-            {"label": "C", "text": "精准速率数据"},
-            {"label": "D", "text": "多峰值分布数据"}
-        ]
-    },
-    {
-        "sequence": 25,
-        "chapter": "第四章 描述统计-离散与偏态指标",
+        "sequence": 22,
+        "chapter": "第四章 统计指标分析",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "最大值减去最小值得到的离散指标是？",
+        "question": "最大值减最小值得到的离散指标为",
         "answer": "A",
         "options": [
             {"label": "A", "text": "极差"},
@@ -326,25 +294,11 @@
         ]
     },
     {
-        "sequence": 26,
-        "chapter": "第四章 描述统计-离散与偏态指标",
-        "type": "single_choice",
-        "difficulty": "easy",
-        "question": "标准差的平方对应指标为？",
-        "answer": "C",
-        "options": [
-            {"label": "A", "text": "极差"},
-            {"label": "B", "text": "四分位距"},
-            {"label": "C", "text": "方差"},
-            {"label": "D", "text": "偏态系数"}
-        ]
-    },
-    {
-        "sequence": 27,
-        "chapter": "第四章 描述统计-离散与偏态指标",
+        "sequence": 23,
+        "chapter": "第四章 统计指标分析",
         "type": "single_choice",
         "difficulty": "medium",
-        "question": "对比不同量纲数据离散程度选用？",
+        "question": "对比不同量纲数据波动使用",
         "answer": "B",
         "options": [
             {"label": "A", "text": "标准差"},
@@ -354,267 +308,38 @@
         ]
     },
     {
-        "sequence": 28,
-        "chapter": "第四章 描述统计-离散与偏态指标",
-        "type": "single_choice",
+        "sequence": 24,
+        "chapter": "第四章 统计指标分析",
+        "type": "calculation",
         "difficulty": "medium",
-        "question": "偏态系数等于0代表数据分布为？",
-        "answer": "D",
-        "options": [
-            {"label": "A", "text": "右偏分布"},
-            {"label": "B", "text": "左偏分布"},
-            {"label": "C", "text": "尖峰分布"},
-            {"label": "D", "text": "对称分布"}
-        ]
+        "latex": true,
+        "question": "甲组$\\bar{x}_1=50,\\sigma_1=6$；乙组$\\bar{x}_2=80,\\sigma_2=8$，分步计算离散系数并判断波动",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "离散系数公式 $V_\\sigma = \\dfrac{\\sigma}{\\bar{x}}$",
+                "points": 2
+            },
+            "2": {
+                "value": "$V_1 = \\dfrac{6}{50} = 0.12$",
+                "points": 2
+            },
+            "3": {
+                "value": "$V_2 = \\dfrac{8}{80} = 0.10$",
+                "points": 2
+            },
+            "4": {
+                "value": "$0.10 < 0.12$，乙组波动更小 $\\, \\blacksquare$",
+                "points": 2
+            }
+        }
     },
     {
-        "sequence": 29,
-        "chapter": "第四章 描述统计-离散与偏态指标",
-        "type": "single_choice",
-        "difficulty": "hard",
-        "question": "峰度系数大于3说明数据分布特征为？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "尖峰分布"},
-            {"label": "B", "text": "平峰分布"},
-            {"label": "C", "text": "均匀分布"},
-            {"label": "D", "text": "正态分布"}
-        ]
-    },
-    {
-        "sequence": 30,
-        "chapter": "第四章 描述统计-离散与偏态指标",
-        "type": "multiple_choice",
-        "difficulty": "medium",
-        "question": "属于相对离散指标的是？",
-        "answer": "BD",
-        "options": [
-            {"label": "A", "text": "四分位距"},
-            {"label": "B", "text": "变异系数"},
-            {"label": "C", "text": "平均差"},
-            {"label": "D", "text": "离散系数"}
-        ]
-    },
-    {
-        "sequence": 31,
-        "chapter": "第四章 描述统计-离散与偏态指标",
-        "type": "true_false",
-        "difficulty": "easy",
-        "question": "标准差数值越大，数据波动程度越强。",
-        "answer": "正确"
-    },
-    {
-        "sequence": 32,
-        "chapter": "第四章 描述统计-离散与偏态指标",
-        "type": "true_false",
-        "difficulty": "medium",
-        "question": "极差能够精准反映全部数据离散波动情况。",
-        "answer": "错误"
-    },
-    {
-        "sequence": 33,
-        "chapter": "第五章 概率论基础",
+        "sequence": 25,
+        "chapter": "第五章 抽样推断",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "概率取值区间范围是？",
-        "answer": "C",
-        "options": [
-            {"label": "A", "text": "(-1,1)"},
-            {"label": "B", "text": "(0,+∞)"},
-            {"label": "C", "text": "[0,1]"},
-            {"label": "D", "text": "[-1,0]"}
-        ]
-    },
-    {
-        "sequence": 34,
-        "chapter": "第五章 概率论基础",
-        "type": "single_choice",
-        "difficulty": "easy",
-        "question": "必然事件发生概率数值为？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "1"},
-            {"label": "B", "text": "0"},
-            {"label": "C", "text": "0.5"},
-            {"label": "D", "text": "无穷大"}
-        ]
-    },
-    {
-        "sequence": 35,
-        "chapter": "第五章 概率论基础",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "互斥事件一定不具备哪项关系？",
-        "answer": "B",
-        "options": [
-            {"label": "A", "text": "独立关系"},
-            {"label": "B", "text": "相容关系"},
-            {"label": "C", "text": "对立关系"},
-            {"label": "D", "text": "随机关系"}
-        ]
-    },
-    {
-        "sequence": 36,
-        "chapter": "第五章 概率论基础",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "古典概型核心前提是基本事件？",
-        "answer": "D",
-        "options": [
-            {"label": "A", "text": "无限不等概率"},
-            {"label": "B", "text": "无限等概率"},
-            {"label": "C", "text": "有限不等概率"},
-            {"label": "D", "text": "有限等概率"}
-        ]
-    },
-    {
-        "sequence": 37,
-        "chapter": "第五章 概率论基础",
-        "type": "single_choice",
-        "difficulty": "hard",
-        "question": "条件概率P(A|B)代表含义为？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "B发生前提下A发生概率"},
-            {"label": "B", "text": "A发生前提下B发生概率"},
-            {"label": "C", "text": "AB同时发生概率"},
-            {"label": "D", "text": "AB至少一个发生概率"}
-        ]
-    },
-    {
-        "sequence": 38,
-        "chapter": "第五章 概率论基础",
-        "type": "multiple_choice",
-        "difficulty": "medium",
-        "question": "随机事件三大分类包含？",
-        "answer": "ACD",
-        "options": [
-            {"label": "A", "text": "必然事件"},
-            {"label": "B", "text": "计算事件"},
-            {"label": "C", "text": "不可能事件"},
-            {"label": "D", "text": "随机事件"}
-        ]
-    },
-    {
-        "sequence": 39,
-        "chapter": "第五章 概率论基础",
-        "type": "multiple_choice",
-        "difficulty": "hard",
-        "question": "关于独立事件说法正确的有？",
-        "answer": "BC",
-        "options": [
-            {"label": "A", "text": "独立一定互斥"},
-            {"label": "B", "text": "独立不一定互斥"},
-            {"label": "C", "text": "互斥一般不独立"},
-            {"label": "D", "text": "互斥一定独立"}
-        ]
-    },
-    {
-        "sequence": 40,
-        "chapter": "第六章 随机变量与分布",
-        "type": "single_choice",
-        "difficulty": "easy",
-        "question": "标准正态分布均值数值为？",
-        "answer": "B",
-        "options": [
-            {"label": "A", "text": "1"},
-            {"label": "B", "text": "0"},
-            {"label": "C", "text": "-1"},
-            {"label": "D", "text": "2"}
-        ]
-    },
-    {
-        "sequence": 41,
-        "chapter": "第六章 随机变量与分布",
-        "type": "single_choice",
-        "difficulty": "easy",
-        "question": "标准正态分布标准差数值为？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "1"},
-            {"label": "B", "text": "0"},
-            {"label": "C", "text": "2"},
-            {"label": "D", "text": "0.5"}
-        ]
-    },
-    {
-        "sequence": 42,
-        "chapter": "第六章 随机变量与分布",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "产品合格/不合格试验服从什么分布？",
-        "answer": "C",
-        "options": [
-            {"label": "A", "text": "正态分布"},
-            {"label": "B", "text": "泊松分布"},
-            {"label": "C", "text": "0-1分布"},
-            {"label": "D", "text": "卡方分布"}
-        ]
-    },
-    {
-        "sequence": 43,
-        "chapter": "第六章 随机变量与分布",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "单位时间稀有事件计数适配？",
-        "answer": "D",
-        "options": [
-            {"label": "A", "text": "均匀分布"},
-            {"label": "B", "text": "指数分布"},
-            {"label": "C", "text": "二项分布"},
-            {"label": "D", "text": "泊松分布"}
-        ]
-    },
-    {
-        "sequence": 44,
-        "chapter": "第六章 随机变量与分布",
-        "type": "single_choice",
-        "difficulty": "hard",
-        "question": "随机变量期望描述变量什么特征？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "集中趋势"},
-            {"label": "B", "text": "离散程度"},
-            {"label": "C", "text": "偏态特征"},
-            {"label": "D", "text": "峰值特征"}
-        ]
-    },
-    {
-        "sequence": 45,
-        "chapter": "第六章 随机变量与分布",
-        "type": "multiple_choice",
-        "difficulty": "medium",
-        "question": "连续型随机变量分布包含？",
-        "answer": "ABD",
-        "options": [
-            {"label": "A", "text": "正态分布"},
-            {"label": "B", "text": "指数分布"},
-            {"label": "C", "text": "二项分布"},
-            {"label": "D", "text": "均匀分布"}
-        ]
-    },
-    {
-        "sequence": 46,
-        "chapter": "第六章 随机变量与分布",
-        "type": "true_false",
-        "difficulty": "easy",
-        "question": "正态分布曲线关于均值轴对称。",
-        "answer": "正确"
-    },
-    {
-        "sequence": 47,
-        "chapter": "第六章 随机变量与分布",
-        "type": "true_false",
-        "difficulty": "medium",
-        "question": "离散型随机变量可计算单点精准概率。",
-        "answer": "正确"
-    },
-    {
-        "sequence": 48,
-        "chapter": "第七章 抽样与抽样分布",
-        "type": "single_choice",
-        "difficulty": "easy",
-        "question": "抽样误差产生核心原因是？",
+        "question": "抽样误差产生根本原因是",
         "answer": "C",
         "options": [
             {"label": "A", "text": "记录错误"},
@@ -624,11 +349,11 @@
         ]
     },
     {
-        "sequence": 49,
-        "chapter": "第七章 抽样与抽样分布",
+        "sequence": 26,
+        "chapter": "第五章 抽样推断",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "概率抽样中最基础抽样方式为？",
+        "question": "最基础的概率抽样方式",
         "answer": "A",
         "options": [
             {"label": "A", "text": "简单随机抽样"},
@@ -638,81 +363,25 @@
         ]
     },
     {
-        "sequence": 50,
-        "chapter": "第七章 抽样与抽样分布",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "按照属性分层后分别抽样属于？",
-        "answer": "B",
-        "options": [
-            {"label": "A", "text": "整群抽样"},
-            {"label": "B", "text": "分层抽样"},
-            {"label": "C", "text": "偶遇抽样"},
-            {"label": "D", "text": "判断抽样"}
-        ]
-    },
-    {
-        "sequence": 51,
-        "chapter": "第七章 抽样与抽样分布",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "样本均值抽样分布均值等于？",
-        "answer": "D",
-        "options": [
-            {"label": "A", "text": "样本方差"},
-            {"label": "B", "text": "样本标准差"},
-            {"label": "C", "text": "总体方差"},
-            {"label": "D", "text": "总体均值"}
-        ]
-    },
-    {
-        "sequence": 52,
-        "chapter": "第七章 抽样与抽样分布",
+        "sequence": 27,
+        "chapter": "第五章 抽样推断",
         "type": "single_choice",
         "difficulty": "hard",
-        "question": "中心极限定理适用样本量最低标准？",
+        "question": "中心极限定理最低样本量标准",
         "answer": "A",
         "options": [
-            {"label": "A", "text": "n≥30"},
-            {"label": "B", "text": "n≥20"},
-            {"label": "C", "text": "n≥15"},
-            {"label": "D", "text": "n≥10"}
+            {"label": "A", "text": "$n\\ge30$"},
+            {"label": "B", "text": "$n\\ge20$"},
+            {"label": "C", "text": "$n\\ge15$"},
+            {"label": "D", "text": "$n\\ge10$"}
         ]
     },
     {
-        "sequence": 53,
-        "chapter": "第七章 抽样与抽样分布",
-        "type": "multiple_choice",
-        "difficulty": "medium",
-        "question": "属于概率抽样方法的有？",
-        "answer": "ABC",
-        "options": [
-            {"label": "A", "text": "系统抽样"},
-            {"label": "B", "text": "整群抽样"},
-            {"label": "C", "text": "分层抽样"},
-            {"label": "D", "text": "滚雪球抽样"}
-        ]
-    },
-    {
-        "sequence": 54,
-        "chapter": "第七章 抽样与抽样分布",
-        "type": "multiple_choice",
-        "difficulty": "hard",
-        "question": "影响抽样误差大小因素包含？",
-        "answer": "ACD",
-        "options": [
-            {"label": "A", "text": "样本容量"},
-            {"label": "B", "text": "调查人员"},
-            {"label": "C", "text": "总体离散程度"},
-            {"label": "D", "text": "抽样方式"}
-        ]
-    },
-    {
-        "sequence": 55,
-        "chapter": "第八章 参数估计",
+        "sequence": 28,
+        "chapter": "第五章 抽样推断",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "用单一数值估计总体参数称为？",
+        "question": "单一数值估计总体参数称为",
         "answer": "B",
         "options": [
             {"label": "A", "text": "区间估计"},
@@ -722,11 +391,11 @@
         ]
     },
     {
-        "sequence": 56,
-        "chapter": "第八章 参数估计",
+        "sequence": 29,
+        "chapter": "第五章 抽样推断",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "置信水平95%对应临界Z值为？",
+        "question": "置信水平95%对应的Z临界值",
         "answer": "C",
         "options": [
             {"label": "A", "text": "1.28"},
@@ -736,251 +405,38 @@
         ]
     },
     {
-        "sequence": 57,
-        "chapter": "第八章 参数估计",
-        "type": "single_choice",
+        "sequence": 30,
+        "chapter": "第五章 抽样推断",
+        "type": "calculation",
         "difficulty": "medium",
-        "question": "置信区间越宽，置信水平？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "越高"},
-            {"label": "B", "text": "越低"},
-            {"label": "C", "text": "不变"},
-            {"label": "D", "text": "无关联"}
-        ]
+        "latex": true,
+        "question": "$n=36,\\bar{x}=62,\\sigma=7.2,Z_{0.025}=1.96$，分步计算总体均值95%置信区间",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "置信区间 $\\left(\\bar{x}-Z\\dfrac{\\sigma}{\\sqrt{n}},\\bar{x}+Z\\dfrac{\\sigma}{\\sqrt{n}}\\right)$",
+                "points": 3
+            },
+            "2": {
+                "value": "标准误 $\\dfrac{\\sigma}{\\sqrt{n}} = \\dfrac{7.2}{\\sqrt{36}} = 1.20$",
+                "points": 2
+            },
+            "3": {
+                "value": "边际误差 $E = 1.96 \\times 1.20 = 2.352$",
+                "points": 2
+            },
+            "4": {
+                "value": "$(62-2.352,62+2.352)=(59.65,64.35)\\, \\blacksquare$",
+                "points": 3
+            }
+        }
     },
     {
-        "sequence": 58,
-        "chapter": "第八章 参数估计",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "无偏估计量核心要求是？",
-        "answer": "D",
-        "options": [
-            {"label": "A", "text": "方差最小"},
-            {"label": "B", "text": "计算简单"},
-            {"label": "C", "text": "一致性强"},
-            {"label": "D", "text": "期望等于总体参数"}
-        ]
-    },
-    {
-        "sequence": 59,
-        "chapter": "第八章 参数估计",
-        "type": "single_choice",
-        "difficulty": "hard",
-        "question": "小样本、总体方差未知均值估计选用？",
-        "answer": "B",
-        "options": [
-            {"label": "A", "text": "Z分布"},
-            {"label": "B", "text": "t分布"},
-            {"label": "C", "text": "卡方分布"},
-            {"label": "D", "text": "F分布"}
-        ]
-    },
-    {
-        "sequence": 60,
-        "chapter": "第八章 参数估计",
-        "type": "multiple_choice",
-        "difficulty": "medium",
-        "question": "优良估计量评价标准包含？",
-        "answer": "ABD",
-        "options": [
-            {"label": "A", "text": "无偏性"},
-            {"label": "B", "text": "有效性"},
-            {"label": "C", "text": "时效性"},
-            {"label": "D", "text": "一致性"}
-        ]
-    },
-    {
-        "sequence": 61,
-        "chapter": "第八章 参数估计",
-        "type": "true_false",
-        "difficulty": "easy",
-        "question": "样本均值是总体均值最优无偏估计量。",
-        "answer": "正确"
-    },
-    {
-        "sequence": 62,
-        "chapter": "第九章 假设检验",
+        "sequence": 31,
+        "chapter": "第六章 时间数列分析",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "假设检验中原假设符号为？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "H0"},
-            {"label": "B", "text": "H1"},
-            {"label": "C", "text": "H2"},
-            {"label": "D", "text": "H3"}
-        ]
-    },
-    {
-        "sequence": 63,
-        "chapter": "第九章 假设检验",
-        "type": "single_choice",
-        "difficulty": "easy",
-        "question": "显著性水平α常用标准数值为？",
-        "answer": "C",
-        "options": [
-            {"label": "A", "text": "0.01"},
-            {"label": "B", "text": "0.005"},
-            {"label": "C", "text": "0.05"},
-            {"label": "D", "text": "0.15"}
-        ]
-    },
-    {
-        "sequence": 64,
-        "chapter": "第九章 假设检验",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "弃真错误对应假设检验哪类误差？",
-        "answer": "B",
-        "options": [
-            {"label": "A", "text": "第二类错误"},
-            {"label": "B", "text": "第一类错误"},
-            {"label": "C", "text": "抽样错误"},
-            {"label": "D", "text": "统计错误"}
-        ]
-    },
-    {
-        "sequence": 65,
-        "chapter": "第九章 假设检验",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "单侧检验与双侧检验划分依据是？",
-        "answer": "D",
-        "options": [
-            {"label": "A", "text": "样本容量"},
-            {"label": "B", "text": "总体方差"},
-            {"label": "C", "text": "检验统计量"},
-            {"label": "D", "text": "备择假设方向"}
-        ]
-    },
-    {
-        "sequence": 66,
-        "chapter": "第九章 假设检验",
-        "type": "single_choice",
-        "difficulty": "hard",
-        "question": "卡方检验主要适配哪类数据检验？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "分类计数数据"},
-            {"label": "B", "text": "连续均值数据"},
-            {"label": "C", "text": "时序数据"},
-            {"label": "D", "text": "回归残差数据"}
-        ]
-    },
-    {
-        "sequence": 67,
-        "chapter": "第九章 假设检验",
-        "type": "multiple_choice",
-        "difficulty": "medium",
-        "question": "假设检验核心步骤包含？",
-        "answer": "BCD",
-        "options": [
-            {"label": "A", "text": "修改原始数据"},
-            {"label": "B", "text": "设立假设"},
-            {"label": "C", "text": "计算统计量"},
-            {"label": "D", "text": "决策判定"}
-        ]
-    },
-    {
-        "sequence": 68,
-        "chapter": "第十章 相关与回归分析",
-        "type": "single_choice",
-        "difficulty": "easy",
-        "question": "皮尔逊相关系数取值区间为？",
-        "answer": "B",
-        "options": [
-            {"label": "A", "text": "[0,1]"},
-            {"label": "B", "text": "[-1,1]"},
-            {"label": "C", "text": "[-2,2]"},
-            {"label": "D", "text": "[0,+∞)"}
-        ]
-    },
-    {
-        "sequence": 69,
-        "chapter": "第十章 相关与回归分析",
-        "type": "single_choice",
-        "difficulty": "easy",
-        "question": "相关系数=1代表关系为？",
-        "answer": "C",
-        "options": [
-            {"label": "A", "text": "无相关"},
-            {"label": "B", "text": "完全负相关"},
-            {"label": "C", "text": "完全正相关"},
-            {"label": "D", "text": "弱相关"}
-        ]
-    },
-    {
-        "sequence": 70,
-        "chapter": "第十章 相关与回归分析",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "一元线性回归自变量个数为？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "1个"},
-            {"label": "B", "text": "2个"},
-            {"label": "C", "text": "3个"},
-            {"label": "D", "text": "无数个"}
-        ]
-    },
-    {
-        "sequence": 71,
-        "chapter": "第十章 相关与回归分析",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "回归方程判定系数R²作用是？",
-        "answer": "D",
-        "options": [
-            {"label": "A", "text": "检验误差大小"},
-            {"label": "B", "text": "计算相关方向"},
-            {"label": "C", "text": "剔除异常值"},
-            {"label": "D", "text": "拟合优度判定"}
-        ]
-    },
-    {
-        "sequence": 72,
-        "chapter": "第十章 相关与回归分析",
-        "type": "single_choice",
-        "difficulty": "hard",
-        "question": "相关系数r=0说明变量？",
-        "answer": "B",
-        "options": [
-            {"label": "A", "text": "无任何关联"},
-            {"label": "B", "text": "无线性相关"},
-            {"label": "C", "text": "完全负相关"},
-            {"label": "D", "text": "高度相关"}
-        ]
-    },
-    {
-        "sequence": 73,
-        "chapter": "第十章 相关与回归分析",
-        "type": "multiple_choice",
-        "difficulty": "medium",
-        "question": "回归分析基础前提包含？",
-        "answer": "AC",
-        "options": [
-            {"label": "A", "text": "变量存在因果关系"},
-            {"label": "B", "text": "变量量纲一致"},
-            {"label": "C", "text": "自变量非随机"},
-            {"label": "D", "text": "样本小于10组"}
-        ]
-    },
-    {
-        "sequence": 74,
-        "chapter": "第十章 相关与回归分析",
-        "type": "true_false",
-        "difficulty": "easy",
-        "question": "相关分析无需区分自变量与因变量。",
-        "answer": "正确"
-    },
-    {
-        "sequence": 75,
-        "chapter": "第十一章 时间序列分析",
-        "type": "single_choice",
-        "difficulty": "easy",
-        "question": "时间序列核心构成要素是时间和？",
+        "question": "时间数列两大构成要素：时间与",
         "answer": "A",
         "options": [
             {"label": "A", "text": "指标数值"},
@@ -990,11 +446,11 @@
         ]
     },
     {
-        "sequence": 76,
-        "chapter": "第十一章 时间序列分析",
+        "sequence": 32,
+        "chapter": "第六章 时间数列分析",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "逐年递增长期变动趋势称为？",
+        "question": "逐年持续升降的变动称为",
         "answer": "B",
         "options": [
             {"label": "A", "text": "季节波动"},
@@ -1004,11 +460,11 @@
         ]
     },
     {
-        "sequence": 77,
-        "chapter": "第十一章 时间序列分析",
+        "sequence": 33,
+        "chapter": "第六章 时间数列分析",
         "type": "single_choice",
         "difficulty": "medium",
-        "question": "月度销量周期性波动属于？",
+        "question": "月度销量周期性波动属于",
         "answer": "C",
         "options": [
             {"label": "A", "text": "长期趋势"},
@@ -1018,39 +474,52 @@
         ]
     },
     {
-        "sequence": 78,
-        "chapter": "第十一章 时间序列分析",
+        "sequence": 34,
+        "chapter": "第六章 时间数列分析",
         "type": "single_choice",
         "difficulty": "medium",
-        "question": "移动平均法主要消除哪类波动？",
+        "question": "消除随机扰动的平滑方法是",
         "answer": "D",
         "options": [
-            {"label": "A", "text": "长期趋势"},
-            {"label": "B", "text": "季节变动"},
-            {"label": "C", "text": "循环变动"},
-            {"label": "D", "text": "随机不规则波动"}
+            {"label": "A", "text": "长期趋势法"},
+            {"label": "B", "text": "季节分解法"},
+            {"label": "C", "text": "循环剔除法"},
+            {"label": "D", "text": "移动平均法"}
         ]
     },
     {
-        "sequence": 79,
-        "chapter": "第十一章 时间序列分析",
-        "type": "multiple_choice",
-        "difficulty": "medium",
-        "question": "时间序列四大分解因素包含？",
-        "answer": "ABCD",
-        "options": [
-            {"label": "A", "text": "长期趋势"},
-            {"label": "B", "text": "季节变动"},
-            {"label": "C", "text": "循环波动"},
-            {"label": "D", "text": "随机波动"}
-        ]
+        "sequence": 35,
+        "chapter": "第六章 时间数列分析",
+        "type": "calculation",
+        "difficulty": "hard",
+        "latex": true,
+        "question": "时序：26,29,27,31,33,30,35，分步计算三项移动平均结果",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "三项移动平均 $M_t = \\dfrac{x_{t-1}+x_t+x_{t+1}}{3}$",
+                "points": 2
+            },
+            "2": {
+                "value": "$M_2 = \\dfrac{26+29+27}{3}=27.3$",
+                "points": 2
+            },
+            "3": {
+                "value": "$M_3 = \\dfrac{29+27+31}{3}=29.0;\\ M_4=30.3;\\ M_5=31.7;\\ M_6=32.7$",
+                "points": 4
+            },
+            "4": {
+                "value": "结果序列：27.3,29.0,30.3,31.7,32.7 $\\, \\blacksquare$",
+                "points": 2
+            }
+        }
     },
     {
-        "sequence": 80,
-        "chapter": "第十二章 统计指数",
+        "sequence": 36,
+        "chapter": "第七章 统计指数分析",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "反映物价变动水平指数属于？",
+        "question": "物价类指数属于",
         "answer": "B",
         "options": [
             {"label": "A", "text": "数量指数"},
@@ -1060,11 +529,11 @@
         ]
     },
     {
-        "sequence": 81,
-        "chapter": "第十二章 统计指数",
+        "sequence": 37,
+        "chapter": "第七章 统计指数分析",
         "type": "single_choice",
         "difficulty": "easy",
-        "question": "单一商品价格指数为？",
+        "question": "单一商品价格指数称为",
         "answer": "A",
         "options": [
             {"label": "A", "text": "个体指数"},
@@ -1074,25 +543,25 @@
         ]
     },
     {
-        "sequence": 82,
-        "chapter": "第十二章 统计指数",
+        "sequence": 38,
+        "chapter": "第七章 统计指数分析",
         "type": "single_choice",
         "difficulty": "medium",
-        "question": "编制价格指数固定权数选用？",
+        "question": "拉氏数量指数固定权数为",
         "answer": "C",
         "options": [
-            {"label": "A", "text": "报告期销量"},
-            {"label": "B", "text": "报告期价格"},
-            {"label": "C", "text": "基期销量"},
-            {"label": "D", "text": "基期价格"}
+            {"label": "A", "text": "报告期销量$q_1$"},
+            {"label": "B", "text": "报告期价格$p_1$"},
+            {"label": "C", "text": "基期价格$p_0$"},
+            {"label": "D", "text": "基期销量$q_0$"}
         ]
     },
     {
-        "sequence": 83,
-        "chapter": "第十二章 统计指数",
+        "sequence": 39,
+        "chapter": "第七章 统计指数分析",
         "type": "single_choice",
         "difficulty": "medium",
-        "question": "CPI指代统计学哪类指数？",
+        "question": "CPI全称是",
         "answer": "D",
         "options": [
             {"label": "A", "text": "工业生产指数"},
@@ -1102,432 +571,1901 @@
         ]
     },
     {
-        "sequence": 84,
-        "chapter": "第十二章 统计指数",
+        "sequence": 40,
+        "chapter": "第七章 统计指数分析",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "商品A($p_0=8,q_0=200,q_1=240$)、B($p_0=12,q_0=150,q_1=165$)，分步计算拉氏数量总指数",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "拉氏数量指数 $\\bar{K}_q = \\dfrac{\\sum p_0 q_1}{\\sum p_0 q_0} \\times 100\\%$",
+                "points": 2
+            },
+            "2": {
+                "value": "$\\sum p_0 q_0 = 8\\times200 + 12\\times150 = 3400$",
+                "points": 2
+            },
+            "3": {
+                "value": "$\\sum p_0 q_1 = 8\\times240 + 12\\times165 = 3900$",
+                "points": 3
+            },
+            "4": {
+                "value": "$\\bar{K}_q = \\dfrac{3900}{3400} \\times 100\\% \\approx 114.71\\% \\, \\blacksquare$",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 41,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "single_choice",
+        "difficulty": "easy",
+        "question": "皮尔逊相关系数取值区间",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "[0,1]"},
+            {"label": "B", "text": "[-1,1]"},
+            {"label": "C", "text": "[-2,2]"},
+            {"label": "D", "text": "[0,+∞)"}
+        ]
+    },
+    {
+        "sequence": 42,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "single_choice",
+        "difficulty": "easy",
+        "question": "$r=1$代表关系",
+        "answer": "C",
+        "options": [
+            {"label": "A", "text": "无相关"},
+            {"label": "B", "text": "完全负相关"},
+            {"label": "C", "text": "完全正相关"},
+            {"label": "D", "text": "弱相关"}
+        ]
+    },
+    {
+        "sequence": 43,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "一元线性回归自变量数量",
+        "answer": "A",
+        "options": [
+            {"label": "A", "text": "1个"},
+            {"label": "B", "text": "2个"},
+            {"label": "C", "text": "3个"},
+            {"label": "D", "text": "无数个"}
+        ]
+    },
+    {
+        "sequence": 44,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "$r=0$说明变量",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "无任何关联"},
+            {"label": "B", "text": "无线性相关"},
+            {"label": "C", "text": "完全负相关"},
+            {"label": "D", "text": "高度相关"}
+        ]
+    },
+    {
+        "sequence": 45,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "$x:2,4,6,8;\\ y:3,5,7,9$，分步计算皮尔逊相关系数",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "$r=\\dfrac{n\\sum xy-\\sum x\\sum y}{\\sqrt{[n\\sum x^2-(\\sum x)^2][n\\sum y^2-(\\sum y)^2]}}$",
+                "points": 3
+            },
+            "2": {
+                "value": "$\\sum x=20,\\sum y=24,\\sum xy=140,\\sum x^2=120,\\sum y^2=164,n=4$",
+                "points": 2
+            },
+            "3": {
+                "value": "分子$=4\\times140-20\\times24=80$，分母$=80$",
+                "points": 2
+            },
+            "4": {
+                "value": "$r=\\dfrac{80}{80}=1.00 \\, \\blacksquare$",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 46,
+        "chapter": "第九章 统计预测",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "依托历史时序外推未来属于",
+        "answer": "A",
+        "options": [
+            {"label": "A", "text": "时间序列预测"},
+            {"label": "B", "text": "回归预测"},
+            {"label": "C", "text": "定性预测"},
+            {"label": "D", "text": "德尔菲预测"}
+        ]
+    },
+    {
+        "sequence": 47,
+        "chapter": "第九章 统计预测",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "移动平均预测仅适合短期平稳序列。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 48,
+        "chapter": "第十章 统计综合分析",
         "type": "multiple_choice",
         "difficulty": "medium",
-        "question": "指数体系三大核心作用为？",
+        "question": "统计综合分析常用工具包含",
+        "answer": "ABC",
+        "options": [
+            {"label": "A", "text": "综合评价指数"},
+            {"label": "B", "text": "平均指标体系"},
+            {"label": "C", "text": "指数因素分析"},
+            {"label": "D", "text": "单一原始记录"}
+        ]
+    },
+    {
+        "sequence": 49,
+        "chapter": "第十章 统计综合分析",
+        "type": "subjective",
+        "difficulty": "hard",
+        "question": "完整说明统计全流程：搜集→整理→描述→推断→综合分析",
+        "answer": {
+            "reference": "1.统计调查：采集一手、二手原始资料；2.统计整理：分组、编制频数表、可视化；3.描述统计：均值、方差、相关等指标刻画数据；4.抽样推断：样本估计总体、假设检验；5.综合分析：指数分解、综合评价、预测研判。",
+            "min_match": 0.32
+        }
+    },
+    {
+        "sequence": 50,
+        "chapter": "第四章 统计指标分析",
+        "type": "calculation",
+        "difficulty": "hard",
+        "latex": true,
+        "question": "$x_1=20,f_1=10;x_2=30,f_2=20;x_3=40,f_3=30$，分步计算加权调和平均数",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "加权调和平均 $\\bar{H}=\\dfrac{\\sum f}{\\sum \\dfrac{f}{x}}$",
+                "points": 2
+            },
+            "2": {
+                "value": "$\\sum f=10+20+30=60$",
+                "points": 2
+            },
+            "3": {
+                "value": "$\\dfrac{f_1}{x_1}+\\dfrac{f_2}{x_2}+\\dfrac{f_3}{x_3}=\\dfrac{10}{20}+\\dfrac{20}{30}+\\dfrac{30}{40}\\approx1.9167$",
+                "points": 3
+            },
+            "4": {
+                "value": "$\\bar{H}=\\dfrac{60}{1.9167}\\approx31.3 \\, \\blacksquare$",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 51,
+        "chapter": "第一章 统计学总论",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "下列属于数量变量的有",
+        "answer": "ABC",
+        "options": [
+            {"label": "A", "text": "居民年收入"},
+            {"label": "B", "text": "企业产量"},
+            {"label": "C", "text": "商品单价"},
+            {"label": "D", "text": "职业类型"}
+        ]
+    },
+    {
+        "sequence": 52,
+        "chapter": "第一章 统计学总论",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "样本统计量是用来推算总体参数的依据。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 53,
+        "chapter": "第一章 统计学总论",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "反映总体内部各组成部分占总体比重的指标是",
+        "answer": "D",
+        "options": [
+            {"label": "A", "text": "总量指标"},
+            {"label": "B", "text": "平均指标"},
+            {"label": "C", "text": "强度相对指标"},
+            {"label": "D", "text": "结构相对指标"}
+        ]
+    },
+    {
+        "sequence": 54,
+        "chapter": "第二章 统计调查",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "统计数据审核核心内容为",
+        "answer": "BC",
+        "options": [
+            {"label": "A", "text": "排版美观度"},
+            {"label": "B", "text": "准确性"},
+            {"label": "C", "text": "完整性"},
+            {"label": "D", "text": "字体规范"}
+        ]
+    },
+    {
+        "sequence": 55,
+        "chapter": "第二章 统计调查",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "为掌握重点单位情况开展的调查是",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "普查"},
+            {"label": "B", "text": "重点调查"},
+            {"label": "C", "text": "典型调查"},
+            {"label": "D", "text": "简单随机抽样"}
+        ]
+    },
+    {
+        "sequence": 56,
+        "chapter": "第二章 统计调查",
+        "type": "true_false",
+        "difficulty": "hard",
+        "question": "非抽样误差不能通过扩大样本容量消除。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 57,
+        "chapter": "第三章 统计整理",
+        "type": "multiple_choice",
+        "difficulty": "hard",
+        "question": "编制组距数列需要确定的要素有",
+        "answer": "ABCD",
+        "options": [
+            {"label": "A", "text": "分组标志"},
+            {"label": "B", "text": "组距与组数"},
+            {"label": "C", "text": "组限"},
+            {"label": "D", "text": "组中值"}
+        ]
+    },
+    {
+        "sequence": 58,
+        "chapter": "第三章 统计整理",
+        "type": "true_false",
+        "difficulty": "easy",
+        "question": "离散变量分组既可以单项式分组，也可以组距分组。",
+        "answer": "错误"
+    },
+    {
+        "sequence": 59,
+        "chapter": "第三章 统计整理",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "频数除以组距得到的指标是",
+        "answer": "C",
+        "options": [
+            {"label": "A", "text": "频率"},
+            {"label": "B", "text": "累计频数"},
+            {"label": "C", "text": "次数密度"},
+            {"label": "D", "text": "组中值"}
+        ]
+    },
+    {
+        "sequence": 60,
+        "chapter": "第四章 统计指标分析",
+        "type": "multiple_choice",
+        "difficulty": "easy",
+        "question": "属于数值平均数的是",
+        "answer": "ABC",
+        "options": [
+            {"label": "A", "text": "算术平均数"},
+            {"label": "B", "text": "几何平均数"},
+            {"label": "C", "text": "调和平均数"},
+            {"label": "D", "text": "众数"}
+        ]
+    },
+    {
+        "sequence": 61,
+        "chapter": "第四章 统计指标分析",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "适合使用众数的场景有",
+        "answer": "AD",
+        "options": [
+            {"label": "A", "text": "分类定性数据"},
+            {"label": "B", "text": "标准正态数据"},
+            {"label": "C", "text": "高精度计量数据"},
+            {"label": "D", "text": "多峰分布数据"}
+        ]
+    },
+    {
+        "sequence": 62,
+        "chapter": "第四章 统计指标分析",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "峰度系数大于3，分布形态为",
+        "answer": "A",
+        "options": [
+            {"label": "A", "text": "尖峰分布"},
+            {"label": "B", "text": "平峰分布"},
+            {"label": "C", "text": "对称分布"},
+            {"label": "D", "text": "均匀分布"}
+        ]
+    },
+    {
+        "sequence": 63,
+        "chapter": "第四章 统计指标分析",
+        "type": "calculation",
+        "difficulty": "hard",
+        "latex": true,
+        "question": "4期环比发展速度102%、105%、98%、103%，用几何平均法计算平均发展速度",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "\\bar{G} = \\sqrt[4]{v_1 \\cdot v_2 \\cdot v_3 \\cdot v_4}",
+                "points": 2
+            },
+            "2": {
+                "value": "\\bar{G} = \\sqrt[4]{1.02 \\times 1.05 \\times 0.98 \\times 1.03}",
+                "points": 3
+            },
+            "3": {
+                "value": "\\sqrt[4]{1.0826034} \\approx 1.0199",
+                "points": 3
+            },
+            "4": {
+                "value": "\\bar{G} \\approx 101.99\\% \\, \\blacksquare",
+                "points": 2
+            }
+        }
+    },
+    {
+        "sequence": 64,
+        "chapter": "第五章 抽样推断",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "属于概率抽样方法的有",
+        "answer": "ABC",
+        "options": [
+            {"label": "A", "text": "系统抽样"},
+            {"label": "B", "text": "分层抽样"},
+            {"label": "C", "text": "整群抽样"},
+            {"label": "D", "text": "滚雪球抽样"}
+        ]
+    },
+    {
+        "sequence": 65,
+        "chapter": "第五章 抽样推断",
+        "type": "multiple_choice",
+        "difficulty": "hard",
+        "question": "影响抽样误差大小的因素包括",
+        "answer": "ACD",
+        "options": [
+            {"label": "A", "text": "样本容量"},
+            {"label": "B", "text": "调查人员水平"},
+            {"label": "C", "text": "总体变异程度"},
+            {"label": "D", "text": "抽样组织方式"}
+        ]
+    },
+    {
+        "sequence": 66,
+        "chapter": "第五章 抽样推断",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "小样本、总体方差未知，均值估计采用分布",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "标准正态Z分布"},
+            {"label": "B", "text": "t分布"},
+            {"label": "C", "text": "卡方分布"},
+            {"label": "D", "text": "F分布"}
+        ]
+    },
+    {
+        "sequence": 67,
+        "chapter": "第五章 抽样推断",
+        "type": "calculation",
+        "difficulty": "hard",
+        "latex": true,
+        "question": "边际误差$E\\le2$，$\\sigma=10$，置信度95%，$Z_{0.025}=1.96$，求最小样本容量",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "样本容量公式 $n = \\left(\\dfrac{Z \\sigma}{E}\\right)^2$",
+                "points": 2
+            },
+            "2": {
+                "value": "$n = \\left(\\dfrac{1.96 \\times 10}{2}\\right)^2 = 9.8^2$",
+                "points": 3
+            },
+            "3": {
+                "value": "$9.8^2 = 96.04$，样本量向上取整",
+                "points": 2
+            },
+            "4": {
+                "value": "$n = 97 \\, \\blacksquare",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 68,
+        "chapter": "第六章 时间数列分析",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "时间序列四大构成因素为",
+        "answer": "ABCD",
+        "options": [
+            {"label": "A", "text": "长期趋势T"},
+            {"label": "B", "text": "季节变动S"},
+            {"label": "C", "text": "循环波动C"},
+            {"label": "D", "text": "不规则变动I"}
+        ]
+    },
+    {
+        "sequence": 69,
+        "chapter": "第六章 时间数列分析",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "间隔不等间断时点序列序时平均采用公式",
+        "answer": "D",
+        "options": [
+            {"label": "A", "text": "简单算术平均"},
+            {"label": "B", "text": "首末折半法"},
+            {"label": "C", "text": "简单序时平均"},
+            {"label": "D", "text": "加权首末折半法"}
+        ]
+    },
+    {
+        "sequence": 70,
+        "chapter": "第六章 时间数列分析",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "产值80、92、100、108万，计算平均逐期增长量",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "逐期增长量：$92-80=12,\\ 100-92=8,\\ 108-100=8$",
+                "points": 2
+            },
+            "2": {
+                "value": "平均增长量 $\\bar{\\Delta} = \\dfrac{12+8+8}{3}$",
+                "points": 3
+            },
+            "3": {
+                "value": "$\\bar{\\Delta} = \\dfrac{28}{3} \\approx 9.33$",
+                "points": 2
+            },
+            "4": {
+                "value": "平均增长量9.33万元 $\\, \\blacksquare",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 71,
+        "chapter": "第七章 统计指数分析",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "指数体系作用包含",
         "answer": "ABD",
         "options": [
             {"label": "A", "text": "因素分解分析"},
             {"label": "B", "text": "推算未知指数"},
             {"label": "C", "text": "修改原始数据"},
-            {"label": "D", "text": "变动程度分析"}
+            {"label": "D", "text": "分析变动程度"}
         ]
     },
     {
-        "sequence": 85,
-        "chapter": "第三章 描述统计-集中趋势指标",
+        "sequence": 72,
+        "chapter": "第七章 统计指数分析",
         "type": "single_choice",
-        "difficulty": "easy",
-        "question": "n个相同数值数据，均值与众数关系为？",
+        "difficulty": "hard",
+        "question": "帕氏价格指数固定权数是",
         "answer": "D",
         "options": [
-            {"label": "A", "text": "均值>众数"},
-            {"label": "B", "text": "均值<众数"},
-            {"label": "C", "text": "无关联"},
-            {"label": "D", "text": "二者相等"}
+            {"label": "A", "text": "基期价格$p_0$"},
+            {"label": "B", "text": "报告期价格$p_1$"},
+            {"label": "C", "text": "基期销量$q_0$"},
+            {"label": "D", "text": "报告期销量$q_1$"}
         ]
     },
     {
-        "sequence": 86,
-        "chapter": "第五章 概率论基础",
-        "type": "single_choice",
-        "difficulty": "medium",
-        "question": "对立事件一定满足哪项条件？",
-        "answer": "A",
-        "options": [
-            {"label": "A", "text": "互斥且完备"},
-            {"label": "B", "text": "独立且相容"},
-            {"label": "C", "text": "相容且随机"},
-            {"label": "D", "text": "独立且完备"}
-        ]
-    },
-    {
-        "sequence": 87,
-        "chapter": "第七章 抽样与抽样分布",
-        "type": "true_false",
-        "difficulty": "easy",
-        "question": "非抽样误差无法通过扩大样本消除。",
-        "answer": "正确"
-    },
-    {
-        "sequence": 88,
-        "chapter": "第九章 假设检验",
-        "type": "true_false",
-        "difficulty": "medium",
-        "question": "样本量增大，两类检验错误同时降低。",
-        "answer": "正确"
-    },
-    {
-        "sequence": 89,
-        "chapter": "第三章 描述统计-集中趋势指标",
+        "sequence": 73,
+        "chapter": "第七章 统计指数分析",
         "type": "calculation",
-        "difficulty": "easy",
-        "question": "已知5名员工月度工资：3200、3600、4100、4100、4500，根据原始数据完成计算",
-        "sub_questions": [
-            {"id": 1, "text": "计算算术平均数"},
-            {"id": 2, "text": "计算众数"},
-            {"id": 3, "text": "计算中位数"}
-        ],
+        "difficulty": "medium",
+        "latex": true,
+        "question": "总销售额指数115%，价格指数108%，计算销售量指数",
         "answer": {
-            "1": {"value": 3900},
-            "2": {"value": 4100},
-            "3": {"value": 4100}
+            "steps": true,
+            "1": {
+                "value": "指数体系：$K_{pq}=K_p \\times K_q$",
+                "points": 2
+            },
+            "2": {
+                "value": "$K_q = \\dfrac{K_{pq}}{K_p}$",
+                "points": 2
+            },
+            "3": {
+                "value": "$K_q = \\dfrac{1.15}{1.08} \\approx 1.0648$",
+                "points": 3
+            },
+            "4": {
+                "value": "销售量指数$\\approx106.48\\% \\, \\blacksquare$",
+                "points": 3
+            }
         }
     },
     {
-        "sequence": 90,
-        "chapter": "第三章 描述统计-集中趋势指标",
+        "sequence": 74,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "true_false",
+        "difficulty": "easy",
+        "question": "相关分析不区分自变量、因变量。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 75,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "multiple_choice",
+        "question": "一元线性回归基本假设",
+        "difficulty": "hard",
+        "answer": "AC",
+        "options": [
+            {"label": "A", "text": "自变量非随机"},
+            {"label": "B", "text": "变量量纲相同"},
+            {"label": "C", "text": "误差零均值、同方差"},
+            {"label": "D", "text": "样本小于10组"}
+        ]
+    },
+    {
+        "sequence": 76,
+        "chapter": "第八章 相关分析与回归分析",
         "type": "calculation",
         "difficulty": "medium",
-        "question": "根据学生成绩分组数据，计算加权算术平均数",
-        "table": {
-            "headers": ["成绩分组", "组中值", "人数"],
-            "rows": [["60分以下", "55", "6"], ["60-70分", "65", "14"], ["70-80分", "75", "20"], ["80-90分", "85", "8"], ["90-100分", "95", "2"]]
-        },
-        "sub_questions": [
-            {"id": 1, "text": "计算班级加权平均成绩（保留2位小数）"}
-        ],
+        "latex": true,
+        "question": "$\\sum x=30,\\sum y=42,\\sum xy=220,\\sum x^2=190,n=6$，求回归系数$b$",
         "answer": {
-            "1": {"scope": [71.35, 71.45]}
+            "steps": true,
+            "1": {
+                "value": "$b=\\dfrac{n\\sum xy - \\sum x \\sum y}{n\\sum x^2-(\\sum x)^2}$",
+                "points": 3
+            },
+            "2": {
+                "value": "分子：$6\\times220 - 30\\times42 = 1320 - 1260 = 60$",
+                "points": 2
+            },
+            "3": {
+                "value": "分母：$6\\times190 - 30^2 = 1140 - 900 = 240$",
+                "points": 2
+            },
+            "4": {
+                "value": "$b=\\dfrac{60}{240}=0.25 \\, \\blacksquare",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 77,
+        "chapter": "第九章 统计预测",
+        "type": "single_choice",
+        "difficulty": "easy",
+        "question": "德尔菲预测法属于",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "定量时序预测"},
+            {"label": "B", "text": "定性专家预测"},
+            {"label": "C", "text": "回归预测"},
+            {"label": "D", "text": "移动平均预测"}
+        ]
+    },
+    {
+        "sequence": 78,
+        "chapter": "第九章 统计预测",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "指数平滑法可以兼顾近期与远期数据权重。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 79,
+        "chapter": "第十章 统计综合分析",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "综合评价消除量纲差异的步骤是",
+        "answer": "C",
+        "options": [
+            {"label": "A", "text": "计算总量"},
+            {"label": "B", "text": "分组整理"},
+            {"label": "C", "text": "指标标准化"},
+            {"label": "D", "text": "时序平滑"}
+        ]
+    },
+    {
+        "sequence": 80,
+        "chapter": "第十章 统计综合分析",
+        "type": "true_false",
+        "difficulty": "hard",
+        "question": "综合评价指数只能采用算术平均合成。",
+        "answer": "错误"
+    },
+    {
+        "sequence": 81,
+        "chapter": "第三章 统计整理",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "现有观测数据共40个，使用斯特格斯公式计算最佳分组组数",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "斯特格斯分组公式 $k = 1 + \\log_2 n$",
+                "points": 2
+            },
+            "2": {
+                "value": "$n=40,\\ \\log_2 40 \\approx 5.32$",
+                "points": 2
+            },
+            "3": {
+                "value": "$k = 1 + 5.32 = 6.32$，组数向上取整",
+                "points": 2
+            },
+            "4": {
+                "value": "最佳分组组数 $k=7 \\, \\blacksquare$",
+                "points": 2
+            }
+        }
+    },
+    {
+        "sequence": 82,
+        "chapter": "第三章 统计整理",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "斯特格斯公式用于计算分组的哪一指标",
+        "answer": "A",
+        "options": [
+            {"label": "A", "text": "最佳组数"},
+            {"label": "B", "text": "组中值"},
+            {"label": "C", "text": "组限"},
+            {"label": "D", "text": "次数密度"}
+        ]
+    },
+    {
+        "sequence": 83,
+        "chapter": "第三章 统计整理",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "一组数据最大值96，最小值12，经斯特格斯计算最佳组数7，求近似组距",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "极差 $R = x_{\\max} - x_{\\min}$",
+                "points": 2
+            },
+            "2": {
+                "value": "$R = 96 - 12 = 84$",
+                "points": 2
+            },
+            "3": {
+                "value": "组距 $d = \\dfrac{R}{k} = \\dfrac{84}{7} = 12$",
+                "points": 3
+            },
+            "4": {
+                "value": "近似组距 $d=12 \\, \\blacksquare$",
+                "points": 1
+            }
+        }
+    },
+    {
+        "sequence": 84,
+        "chapter": "第三章 统计整理",
+        "type": "calculation",
+        "difficulty": "hard",
+        "latex": true,
+        "question": "数据范围21~89，设定组距10，写出第一组、最后一组上下限（闭口组）",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "下限取小于最小值的整十数：$20$",
+                "points": 2
+            },
+            "2": {
+                "value": "第一组上下限：$[20,30)$",
+                "points": 2
+            },
+            "3": {
+                "value": "最大值89，末组上限取90，末组$[80,90]$",
+                "points": 3
+            },
+            "4": {
+                "value": "首组$[20,30)$，末组$[80,90] \\, \\blacksquare$",
+                "points": 1
+            }
+        }
+    },
+    {
+        "sequence": 85,
+        "chapter": "第三章 统计整理",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "编制组距数列时，相邻两组上限与下限重叠，遵循上限不在内原则。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 86,
+        "chapter": "第三章 统计整理",
+        "type": "calculation",
+        "difficulty": "hard",
+        "latex": true,
+        "question": "开口组：末组80以上，相邻组组距15，计算该开口组组中值",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "缺上限开口组组中值 $= \\text{本组下限} + \\dfrac{\\text{相邻组距}}{2}$",
+                "points": 3
+            },
+            "2": {
+                "value": "下限$=80$，相邻组距$=15$",
+                "points": 1
+            },
+            "3": {
+                "value": "组中值 $= 80 + \\dfrac{15}{2} = 87.5$",
+                "points": 3
+            },
+            "4": {
+                "value": "开口组组中值 $87.5 \\, \\blacksquare$",
+                "points": 1
+            }
+        }
+    },
+    {
+        "sequence": 87,
+        "chapter": "第一章 统计学总论",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "由样本计算得到的数值统称",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "总体参数"},
+            {"label": "B", "text": "样本统计量"},
+            {"label": "C", "text": "总量指标"},
+            {"label": "D", "text": "相对指标"}
+        ]
+    },
+    {
+        "sequence": 88,
+        "chapter": "第二章 统计调查",
+        "type": "subjective",
+        "difficulty": "medium",
+        "question": "简述重点调查与典型调查的核心区别",
+        "answer": {
+            "reference": "重点调查选取总量占比极高的重点单位，侧重总体规模；典型调查选取具有代表性单位，侧重深入剖析事物特征，二者均非概率调查。",
+            "min_match": 0.26
+        }
+    },
+    {
+        "sequence": 89,
+        "chapter": "第四章 统计指标分析",
+        "type": "single_choice",
+        "difficulty": "easy",
+        "question": "标准差的数学等价指标是",
+        "answer": "C",
+        "options": [
+            {"label": "A", "text": "极差"},
+            {"label": "B", "text": "四分位距"},
+            {"label": "C", "text": "方差开平方"},
+            {"label": "D", "text": "离散系数"}
+        ]
+    },
+    {
+        "sequence": 90,
+        "chapter": "第四章 统计指标分析",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "原始数据：12,15,18,21,24，分步计算总体标准差",
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "$\\bar{x}=\\dfrac{12+15+18+21+24}{5}=18$",
+                "points": 2
+            },
+            "2": {
+                "value": "$\\sigma^2=\\dfrac{(12-18)^2+\\dots+(24-18)^2}{5}=18$",
+                "points": 3
+            },
+            "3": {
+                "value": "$\\sigma=\\sqrt{18} \\approx 4.24$",
+                "points": 2
+            },
+            "4": {
+                "value": "总体标准差$\\approx4.24 \\, \\blacksquare$",
+                "points": 1
+            }
         }
     },
     {
         "sequence": 91,
-        "chapter": "第三章 描述统计-集中趋势指标",
-        "type": "calculation",
-        "difficulty": "medium",
-        "question": "某产品连续4期环比发展速度：102%、105%、98%、103%，计算平均发展速度",
-        "sub_questions": [
-            {"id": 1, "text": "计算几何平均法平均发展速度（保留2位百分数）"}
-        ],
-        "answer": {
-            "1": {"scope": [101.90, 102.00]}
-        }
+        "chapter": "第五章 抽样推断",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "无偏估计量的判定标准为",
+        "answer": "D",
+        "options": [
+            {"label": "A", "text": "方差最小"},
+            {"label": "B", "text": "计算简便"},
+            {"label": "C", "text": "样本量大"},
+            {"label": "D", "text": "数学期望等于总体参数"}
+        ]
     },
     {
         "sequence": 92,
-        "chapter": "第三章 描述统计-集中趋势指标",
-        "type": "calculation",
+        "chapter": "第五章 抽样推断",
+        "type": "true_false",
         "difficulty": "hard",
-        "question": "已知三组变量均值与权数：x1=20,f1=10；x2=30,f2=20；x3=40,f3=30，计算加权调和平均数",
-        "sub_questions": [
-            {"id": 1, "text": "计算加权调和平均数（保留1位小数）"}
-        ],
-        "answer": {
-            "1": {"scope": [31.8, 32.2]}
-        }
+        "question": "置信水平越高，对应的置信区间宽度越大。",
+        "answer": "正确"
     },
     {
         "sequence": 93,
-        "chapter": "第四章 描述统计-离散与偏态指标",
-        "type": "calculation",
-        "difficulty": "easy",
-        "question": "一组数据：12、15、18、21、24，计算基础离散指标",
-        "sub_questions": [
-            {"id": 1, "text": "计算极差"},
-            {"id": 2, "text": "计算总体标准差（保留2位小数）"}
-        ],
-        "answer": {
-            "1": {"value": 12},
-            "2": {"scope": [4.23, 4.25]}
-        }
+        "chapter": "第六章 时间数列分析",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "属于时点序列指标的有",
+        "answer": "AC",
+        "options": [
+            {"label": "A", "text": "年末资产总额"},
+            {"label": "B", "text": "年度总产量"},
+            {"label": "C", "text": "月初员工人数"},
+            {"label": "D", "text": "月度总收入"}
+        ]
     },
     {
         "sequence": 94,
-        "chapter": "第四章 描述统计-离散与偏态指标",
-        "type": "calculation",
+        "chapter": "第七章 统计指数分析",
+        "type": "single_choice",
         "difficulty": "medium",
-        "question": "甲班组均值50，标准差6；乙班组均值80，标准差8，对比两组离散程度",
-        "sub_questions": [
-            {"id": 1, "text": "计算甲班组离散系数"},
-            {"id": 2, "text": "计算乙班组离散系数"},
-            {"id": 3, "text": "判断哪组数据波动更小"}
-        ],
-        "answer": {
-            "1": {"scope": [0.118, 0.122]},
-            "2": {"scope": [0.098, 0.102]},
-            "3": {"value": "乙班组"}
-        }
+        "question": "居民消费价格指数CPI属于",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "数量总指数"},
+            {"label": "B", "text": "质量总指数"},
+            {"label": "C", "text": "个体数量指数"},
+            {"label": "D", "text": "静态总量指数"}
+        ]
     },
     {
         "sequence": 95,
-        "chapter": "第四章 描述统计-离散与偏态指标",
-        "type": "calculation",
-        "difficulty": "medium",
-        "question": "根据班级成绩分组表，计算总体方差",
-        "table": {
-            "headers": ["分组", "组中值x", "频数f"],
-            "rows": [["低分组", "60", "10"], ["中分组", "75", "25"], ["高分组", "90", "15"]]
-        },
-        "sub_questions": [
-            {"id": 1, "text": "计算成绩总体方差（保留2位小数）"}
-        ],
-        "answer": {
-            "1": {"scope": [112.50, 113.50]}
-        }
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "true_false",
+        "difficulty": "hard",
+        "question": "判定系数$R^2$越接近1，回归模型拟合效果越好。",
+        "answer": "正确"
     },
     {
         "sequence": 96,
-        "chapter": "第四章 描述统计-离散与偏态指标",
+        "chapter": "第八章 相关分析与回归分析",
         "type": "calculation",
         "difficulty": "hard",
-        "question": "已知数据偏态系数为-0.85，结合指标完成作答",
-        "sub_questions": [
-            {"id": 1, "text": "判断数据分布形态"},
-            {"id": 2, "text": "写出均值、中位数、众数大小关系"}
-        ],
+        "latex": true,
+        "question": "总离差平方和$SST=620$，判定系数$R^2=0.78$，求SSR与SSE",
         "answer": {
-            "1": {"value": "左偏分布"},
-            "2": {"value": "均值<中位数<众数"}
+            "steps": true,
+            "1": {
+                "value": "$SSR = R^2 \\cdot SST$",
+                "points": 2
+            },
+            "2": {
+                "value": "$SSR = 0.78 \\times 620 = 483.6$",
+                "points": 2
+            },
+            "3": {
+                "value": "$SSE = SST - SSR = 620 - 483.6 = 136.4$",
+                "points": 3
+            },
+            "4": {
+                "value": "$SSR=483.6,\\ SSE=136.4 \\, \\blacksquare$",
+                "points": 1
+            }
         }
     },
     {
         "sequence": 97,
-        "chapter": "第十二章 统计指数",
-        "type": "calculation",
-        "difficulty": "easy",
-        "question": "单一商品基期价10元，报告期价11.2元，计算个体价格指数",
-        "sub_questions": [
-            {"id": 1, "text": "计算商品个体价格指数（百分数，保留1位小数）"}
-        ],
-        "answer": {
-            "1": {"scope": [111.9, 112.1]}
-        }
+        "chapter": "第九章 统计预测",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "适合平稳短期时序预测的方法是",
+        "answer": "A",
+        "options": [
+            {"label": "A", "text": "移动平均预测"},
+            {"label": "B", "text": "线性回归预测"},
+            {"label": "C", "text": "指数增长预测"},
+            {"label": "D", "text": "季节分解预测"}
+        ]
     },
     {
         "sequence": 98,
-        "chapter": "第十二章 统计指数",
-        "type": "calculation",
-        "difficulty": "medium",
-        "question": "依据商品数据编制拉氏数量总指数",
-        "table": {
-            "headers": ["商品", "基期价格p0", "基期销量q0", "报告期销量q1"],
-            "rows": [["A", "8", "200", "240"], ["B", "12", "150", "165"]]
-        },
-        "sub_questions": [
-            {"id": 1, "text": "计算拉氏数量总指数（保留2位百分数）"}
-        ],
-        "answer": {
-            "1": {"scope": [110.30, 110.50]}
-        }
+        "chapter": "第十章 统计综合分析",
+        "type": "multiple_choice",
+        "difficulty": "hard",
+        "question": "统计综合评价常用预处理手段包含",
+        "answer": "ABD",
+        "options": [
+            {"label": "A", "text": "指标正向化"},
+            {"label": "B", "text": "无量纲标准化"},
+            {"label": "C", "text": "扩大原始指标数值"},
+            {"label": "D", "text": "指标赋权"}
+        ]
     },
     {
         "sequence": 99,
-        "chapter": "第十二章 统计指数",
+        "chapter": "第三章 统计整理",
         "type": "calculation",
-        "difficulty": "medium",
-        "question": "依据商品数据编制帕氏价格总指数",
-        "table": {
-            "headers": ["商品", "基期价p0", "报告期价p1", "报告期销量q1"],
-            "rows": [["甲", "15", "16", "300"], ["乙", "20", "22", "200"]]
-        },
-        "sub_questions": [
-            {"id": 1, "text": "计算帕氏价格总指数（保留2位百分数）"}
-        ],
+        "difficulty": "hard",
+        "latex": true,
+        "question": "样本量60，最大值137，最小值22，用斯特格斯公式求组数、组距、首组下限",
         "answer": {
-            "1": {"scope": [107.60, 107.80]}
+            "steps": true,
+            "1": {
+                "value": "$k=1+\\log_2 60 \\approx 1+5.907=6.907 \\Rightarrow k=7$",
+                "points": 3
+            },
+            "2": {
+                "value": "$R=137-22=115$",
+                "points": 1
+            },
+            "3": {
+                "value": "$d=\\dfrac{115}{7}\\approx16.43$，取整组距$d=17$",
+                "points": 2
+            },
+            "4": {
+                "value": "最小值22，首组下限取20 $\\, \\blacksquare$",
+                "points": 2
+            }
         }
     },
     {
         "sequence": 100,
-        "chapter": "第十二章 统计指数",
+        "chapter": "第三章 统计整理",
         "type": "calculation",
         "difficulty": "hard",
-        "question": "总销售额指数115%，价格指数108%，利用指数体系分解计算",
-        "sub_questions": [
-            {"id": 1, "text": "计算销售量总指数"},
-            {"id": 2, "text": "分析销售额变动受价格、销量影响幅度"}
-        ],
+        "latex": true,
+        "question": "开口组首组30以下，相邻组组距12，计算首组组中值",
         "answer": {
-            "1": {"scope": [106.45, 106.65]},
-            "2": {"value": "销售额上涨15%；价格拉动上涨8%，销量拉动上涨6.5%"}
+            "steps": true,
+            "1": {
+                "value": "缺下限开口组组中值 $= \\text{本组上限} - \\dfrac{\\text{相邻组距}}{2}$",
+                "points": 3
+            },
+            "2": {
+                "value": "本组上限$=30$，相邻组距$=12$",
+                "points": 1
+            },
+            "3": {
+                "value": "组中值 $= 30 - \\dfrac{12}{2} = 24$",
+                "points": 3
+            },
+            "4": {
+                "value": "首开口组组中值$=24 \\, \\blacksquare$",
+                "points": 1
+            }
         }
     },
     {
         "sequence": 101,
-        "chapter": "第十一章 时间序列分析",
+        "chapter": "第四章 统计指标分析",
         "type": "calculation",
-        "difficulty": "easy",
-        "question": "某企业季度产值：一季度80万，二季度92万，三季度100万，四季度108万，计算逐期增长量",
-        "sub_questions": [
-            {"id": 1, "text": "计算季度平均增长量"},
-            {"id": 2, "text": "平均增长率R（保留2位百分数）"}
-        ],
+        "difficulty": "medium",
+        "latex": true,
+        "question": "给定数据：10,20,30,40,50，列表格计算算术平均数与平均差",
+        "table": {
+            "headers": ["$x$","$|x-\\bar{x}|$"],
+            "rows": [[10,""],[20,""],[30,""],[40,""],[50,""]]
+        },
         "answer": {
-            "1": {"value": 9.33},
-            "2": {"scope": [10.70, 10.90]}
+            "steps": true,
+            "1": {
+                "value": "\\bar{x}=\\dfrac{10+20+30+40+50}{5}=30",
+                "points": 2
+            },
+            "2": {
+                "value": "\\sum|x-\\bar{x}|=20+10+0+10+20=60",
+                "points": 3
+            },
+            "3": {
+                "value": "平均差 $A.D.=\\dfrac{\\sum|x-\\bar{x}|}{n}=\\dfrac{60}{5}=12$",
+                "points": 3
+            },
+            "4": {
+                "value": "算术均值=30，平均差=12 $\\, \\blacksquare$",
+                "points": 2
+            }
         }
     },
     {
         "sequence": 102,
-        "chapter": "第十一章 时间序列分析",
-        "type": "calculation",
-        "difficulty": "medium",
-        "question": "时点序列：1月初库存220，3月初库存240，6月初库存280，9月初库存310，2405年末库存=3200，计算年度平均库存",
-        "sub_questions": [
-            {"id": 1, "text": "计算年度平均库存总量（保留整数）"}
-        ],
-        "answer": {
-            "1": {"scope": [278, 282]}
-        }
+        "chapter": "第四章 统计指标分析",
+        "type": "single_choice",
+        "difficulty": "easy",
+        "question": "平均差的计算采用离差的什么数值消除正负抵消",
+        "answer": "A",
+        "options": [
+            {"label": "A", "text": "绝对值"},
+            {"label": "B", "text": "平方"},
+            {"label": "C", "text": "开方"},
+            {"label": "D", "text": "倒数"}
+        ]
     },
     {
         "sequence": 103,
-        "chapter": "第十一章 时间序列分析",
+        "chapter": "第六章 时间数列分析",
         "type": "calculation",
         "difficulty": "medium",
-        "question": "4年产品产量：120、126、135、144，计算年均增长额、年均发展速度",
-        "sub_questions": [
-            {"id": 1, "text": "年均增长量"},
-            {"id": 2, "text": "年均发展速度（百分数保留2位）"}
-        ],
+        "latex": true,
+        "question": "时序数据：12,15,19,16,20,18,22，用三项移动平均计算平滑值并绘制折线图表数据",
+        "chart": {
+            "type": "line",
+            "data": [[1,12],[2,15],[3,19],[4,16],[5,20],[6,18],[7,22]],
+            "xLabel": "期数",
+            "yLabel": "产值",
+            "title": "原始时序折线图"
+        },
         "answer": {
-            "1": {"value": 8},
-            "2": {"scope": [106.20, 106.40]}
+            "steps": true,
+            "1": {
+                "value": "三项移动平均公式 $M_t=\\dfrac{x_{t-1}+x_t+x_{t+1}}{3}$",
+                "points": 2
+            },
+            "2": {
+                "value": "$M_2=\\dfrac{12+15+19}{3}\\approx15.33,\\ M_3=\\dfrac{15+19+16}{3}\\approx16.67$",
+                "points": 3
+            },
+            "3": {
+                "value": "$M_4=\\dfrac{19+16+20}{3}\\approx18.33,\\ M_5=\\dfrac{16+20+18}{3}\\approx18.00,\\ M_6=\\dfrac{20+18+22}{3}=20.00$",
+                "points": 3
+            },
+            "4": {
+                "value": "平滑序列：15.33,16.67,18.33,18.00,20.00 $\\, \\blacksquare$",
+                "points": 2
+            }
         }
     },
     {
         "sequence": 104,
-        "chapter": "第十一章 时间序列分析",
-        "type": "calculation",
-        "difficulty": "hard",
-        "question": "用三项移动平均法，平滑时间序列：26,29,27,31,33,30,35",
-        "sub_questions": [
-            {"id": 1, "text": "输出全部三项移动平均数值（保留1位小数）"}
-        ],
-        "answer": {
-            "1": {"value": "27.3,29.0,30.3,31.7,32.7"}
-        }
+        "chapter": "第六章 时间数列分析",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "移动平均项数越多，对随机波动的平滑效果越强，但丢失首尾数据越多。",
+        "answer": "正确"
     },
     {
         "sequence": 105,
-        "chapter": "第八章 参数估计",
+        "chapter": "第七章 统计指数分析",
         "type": "calculation",
         "difficulty": "medium",
-        "question": "抽取36件产品，样本均值62g，样本标准差7.2g，置信水平95%，Z=1.96",
-        "sub_questions": [
-            {"id": 1, "text": "计算抽样平均误差"},
-            {"id": 2, "text": "计算总体均值95%置信区间"}
-        ],
+        "latex": true,
+        "question": "下表商品基期、报告期价格销量，计算拉氏数量指数（$p_0$为基期价格，$q_0$基期销量，$q_1$报告销量）",
+        "table": {
+            "headers": ["商品","$p_0$","$q_0$","$q_1$"],
+            "rows": [["甲",10,50,62],["乙",15,30,36]]
+        },
         "answer": {
-            "1": {"scope": [1.18, 1.22]},
-            "2": {"scope": [59.62, 64.38]}
+            "steps": true,
+            "1": {
+                "value": "$\\bar{K}_q=\\dfrac{\\sum p_0 q_1}{\\sum p_0 q_0}\\times100\\%$",
+                "points": 2
+            },
+            "2": {
+                "value": "$\\sum p_0 q_0=10\\times50+15\\times30=950$",
+                "points": 2
+            },
+            "3": {
+                "value": "$\\sum p_0 q_1=10\\times62+15\\times36=1160$",
+                "points": 3
+            },
+            "4": {
+                "value": "$\\bar{K}_q=\\dfrac{1160}{950}\\times100\\%\\approx122.11\\% \\, \\blacksquare$",
+                "points": 3
+            }
         }
     },
     {
         "sequence": 106,
-        "chapter": "第八章 参数估计",
-        "type": "calculation",
-        "difficulty": "medium",
-        "question": "抽样调查500人，合格品465，样本合格率93%，95%置信度估计总体合格率区间",
-        "sub_questions": [
-            {"id": 1, "text": "合格率抽样误差"},
-            {"id": 2, "text": "总体合格率置信区间（百分数保留2位）"}
-        ],
-        "answer": {
-            "1": {"scope": [0.011, 0.013]},
-            "2": {"scope": [90.50, 95.50]}
-        }
+        "chapter": "第七章 统计指数分析",
+        "type": "single_choice",
+        "difficulty": "easy",
+        "question": "拉氏指数固定采用哪一期数值作权数",
+        "answer": "A",
+        "options": [
+            {"label": "A", "text": "基期"},
+            {"label": "B", "text": "报告期"},
+            {"label": "C", "text": "中期"},
+            {"label": "D", "text": "任意时期"}
+        ]
     },
     {
         "sequence": 107,
-        "chapter": "第八章 参数估计",
+        "chapter": "第七章 统计指数分析",
         "type": "calculation",
-        "difficulty": "easy",
-        "question": "要求边际误差≤2，总体标准差σ=10，置信度95%，求最少样本容量",
-        "sub_questions": [
-            {"id": 1, "text": "计算最低必要样本量（取整）"}
-        ],
+        "difficulty": "medium",
+        "latex": true,
+        "question": "沿用105题表格数据，计算帕氏价格总指数",
+        "table": {
+            "headers": ["商品","$p_0$","$p_1$","$q_1$"],
+            "rows": [["甲",10,11,62],["乙",15,16,36]]
+        },
         "answer": {
-            "1": {"value": 97}
+            "steps": true,
+            "1": {
+                "value": "$\\bar{K}_p=\\dfrac{\\sum p_1 q_1}{\\sum p_0 q_1}\\times100\\%$",
+                "points": 2
+            },
+            "2": {
+                "value": "$\\sum p_1 q_1=11\\times62+16\\times36=1258$",
+                "points": 2
+            },
+            "3": {
+                "value": "$\\sum p_0 q_1=10\\times62+15\\times36=1160$",
+                "points": 2
+            },
+            "4": {
+                "value": "$\\bar{K}_p=\\dfrac{1258}{1160}\\times100\\%\\approx108.45\\% \\, \\blacksquare$",
+                "points": 4
+            }
         }
     },
     {
         "sequence": 108,
-        "chapter": "第八章 参数估计",
-        "type": "calculation",
-        "difficulty": "hard",
-        "question": "小样本n=16，样本均值85，样本标准差12，t临界值2.131，估计总体均值区间",
-        "sub_questions": [
-            {"id": 1, "text": "计算总体均值置信区间（保留2位小数）"}
-        ],
-        "answer": {
-            "1": {"scope": [78.61, 91.39]}
-        }
+        "chapter": "第七章 统计指数分析",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "帕氏指数固定使用报告期数量作为同度量因素。",
+        "answer": "正确"
     },
     {
         "sequence": 109,
-        "chapter": "第十章 相关与回归分析",
+        "chapter": "第四章 统计指标分析",
         "type": "calculation",
-        "difficulty": "medium",
-        "question": "已知变量x:2,4,6,8；变量y:3,5,7,9，计算皮尔逊相关系数",
-        "sub_questions": [
-            {"id": 1, "text": "计算线性相关系数r（保留2位小数）"}
-        ],
+        "difficulty": "hard",
+        "latex": true,
+        "question": "分组成绩表，计算加权平均差，表格填入各组离差绝对值加权和",
+        "table": {
+            "headers": ["组中值$x$","频数$f$","$|x-\\bar{x}|$","$f|x-\\bar{x}|$"],
+            "rows": [["65","10"],["75","20"],["85","10"]]
+        },
         "answer": {
-            "1": {"value": 1.00}
+            "steps": true,
+            "1": {
+                "value": "\\bar{x}=\\dfrac{65\\times10+75\\times20+85\\times10}{40}=75",
+                "points": 2
+            },
+            "2": {
+                "value": "\\sum f|x-\\bar{x}|=10\\times10+20\\times0+10\\times10=200",
+                "points": 3
+            },
+            "3": {
+                "value": "加权平均差 $A.D.=\\dfrac{\\sum f|x-\\bar{x}|}{\\sum f}=\\dfrac{200}{40}=5$",
+                "points": 3
+            },
+            "4": {
+                "value": "加权平均差=5 $\\, \\blacksquare$",
+                "points": 2
+            }
         }
     },
     {
         "sequence": 110,
-        "chapter": "第十章 相关与回归分析",
-        "type": "calculation",
+        "chapter": "第四章 统计指标分析",
+        "type": "multiple_choice",
         "difficulty": "medium",
-        "question": "拟合一元线性回归方程y=a+bx，∑x=30，∑y=42，∑xy=220，∑x²=190，n=6",
-        "sub_questions": [
-            {"id": 1, "text": "计算回归系数b"},
-            {"id": 2, "text": "计算截距a"}
-        ],
-        "answer": {
-            "1": {"scope": [0.78, 0.82]},
-            "2": {"scope": [2.65, 2.75]}
-        }
+        "question": "属于离散程度绝对指标的有",
+        "answer": "AC",
+        "options": [
+            {"label": "A", "text": "平均差"},
+            {"label": "B", "text": "离散系数"},
+            {"label": "C", "text": "极差"},
+            {"label": "D", "text": "变异系数"}
+        ]
     },
     {
         "sequence": 111,
-        "chapter": "第十章 相关与回归分析",
+        "chapter": "第六章 时间数列分析",
         "type": "calculation",
         "difficulty": "hard",
-        "question": "回归方程判定系数R²=0.86，总离差平方和SST=520，分解平方和",
-        "sub_questions": [
-            {"id": 1, "text": "回归平方和SSR"},
-            {"id": 2, "text": "残差平方和SSE"}
-        ],
+        "latex": true,
+        "question": "季度产值时序：一季度120、二季度132、三季度126、四季度144，四项移动平均（偶数项需移正平均）",
+        "chart": {
+            "type": "bar",
+            "data": [["Q1",120],["Q2",132],["Q3",126],["Q4",144]],
+            "xLabel": "季度",
+            "yLabel": "产值",
+            "title": "季度产值柱状图"
+        },
         "answer": {
-            "1": {"value": 447.2},
-            "2": {"value": 72.8}
+            "steps": true,
+            "1": {
+                "value": "四项移动和：$120+132+126+144=522$，一次平均$522/4=130.5$",
+                "points": 3
+            },
+            "2": {
+                "value": "偶数项移动需相邻两个一次平均再做移正平均，本题仅4期仅一组四项均值",
+                "points": 2
+            },
+            "3": {
+                "value": "四项移动平均值：130.5",
+                "points": 2
+            },
+            "4": {
+                "value": "四项移动平均结果=130.5 $\\, \\blacksquare$",
+                "points": 3
+            }
         }
     },
     {
         "sequence": 112,
-        "chapter": "第九章 假设检验",
-        "type": "calculation",
-        "difficulty": "medium",
-        "question": "原假设H0:μ=50，样本均值53，σ=8，n=64，α=0.05，Z临界值1.96，计算Z统计量并决策",
-        "sub_questions": [
-            {"id": 1, "text": "计算检验Z统计量"},
-            {"id": 2, "text": "判断是否拒绝原假设"}
-        ],
-        "answer": {
-            "1": {"value": 3},
-            "2": {"value": "拒绝原假设H0"}
-        }
+        "chapter": "第六章 时间数列分析",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "季度、月度时序消除季节波动适合采用几项移动平均",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "3项"},
+            {"label": "B", "text": "4/12项"},
+            {"label": "C", "text": "5项"},
+            {"label": "D", "text": "2项"}
+        ]
     },
     {
         "sequence": 113,
-        "chapter": "第九章 假设检验",
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "x,y配对观测表格，计算协方差，配套散点图",
+        "table": {
+            "headers": ["x","y"],
+            "rows": [[2,4],[4,6],[6,8],[8,10]]
+        },
+        "chart": {
+            "type": "scatter",
+            "data": [[2,4],[4,6],[6,8],[8,10]],
+            "xLabel": "自变量x",
+            "yLabel": "因变量y",
+            "title": "x-y散点分布图"
+        },
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "$Cov(x,y)=\\dfrac{\\sum(x-\\bar{x})(y-\\bar{y})}{n}$",
+                "points": 2
+            },
+            "2": {
+                "value": "\\bar{x}=5,\\ \\bar{y}=7，离差乘积和=12",
+                "points": 2
+            },
+            "3": {
+                "value": "$Cov(x,y)=\\dfrac{12}{4}=3$",
+                "points": 3
+            },
+            "4": {
+                "value": "协方差=3 $\\, \\blacksquare$",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 114,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "协方差大于0代表变量线性正相关，小于0为负相关。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 115,
+        "chapter": "第三章 统计整理",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "分组频数表，计算次数密度（频数/组距）",
+        "table": {
+            "headers": ["分组","组距d","频数f"],
+            "rows": [["40~50",10,12],["50~65",15,18],["65~80",15,10]]
+        },
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "次数密度 $=\\dfrac{频数f}{组距d}$",
+                "points": 2
+            },
+            "2": {
+                "value": "40~50密度：$12/10=1.2$；50~65：$18/15=1.2$",
+                "points": 3
+            },
+            "3": {
+                "value": "65~80密度：$10/15\\approx0.67$",
+                "points": 2
+            },
+            "4": {
+                "value": "各组次数密度：1.2、1.2、0.67 $\\, \\blacksquare$",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 116,
+        "chapter": "第三章 统计整理",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "次数密度作用是消除哪项对频数对比的干扰",
+        "answer": "C",
+        "options": [
+            {"label": "A", "text": "样本量"},
+            {"label": "B", "text": "组中值"},
+            {"label": "C", "text": "组距差异"},
+            {"label": "D", "text": "变量类型"}
+        ]
+    },
+    {
+        "sequence": 117,
+        "chapter": "第五章 抽样推断",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "抽样合格率表格，计算抽样成数平均误差",
+        "table": {
+            "headers": ["样本容量n","合格数"],
+            "rows": [[200,186]]
+        },
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "样本成数 $p=\\dfrac{186}{200}=0.93$",
+                "points": 2
+            },
+            "2": {
+                "value": "$\\mu_p=\\sqrt{\\dfrac{p(1-p)}{n}}$",
+                "points": 2
+            },
+            "3": {
+                "value": "$\\mu_p=\\sqrt{\\dfrac{0.93\\times0.07}{200}}\\approx0.018$",
+                "points": 3
+            },
+            "4": {
+                "value": "成数抽样平均误差≈0.018 $\\, \\blacksquare$",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 118,
+        "chapter": "第五章 抽样推断",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "影响成数抽样误差的因素有",
+        "answer": "AB",
+        "options": [
+            {"label": "A", "text": "样本容量"},
+            {"label": "B", "text": "总体成数波动"},
+            {"label": "C", "text": "调查时间"},
+            {"label": "D", "text": "指标类型"}
+        ]
+    },
+    {
+        "sequence": 119,
+        "chapter": "第九章 统计预测",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "近5年销量时序，三项移动平均预测下一期销量",
+        "table": {
+            "headers": ["年份","销量"],
+            "rows": [[1,22],[2,26],[3,24],[4,28],[5,30]]
+        },
+        "chart": {
+            "type": "line",
+            "data": [[1,22],[2,26],[3,24],[4,28],[5,30]],
+            "xLabel": "年份",
+            "yLabel": "销量"
+        },
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "移动平均预测取最近三期平均",
+                "points": 2
+            },
+            "2": {
+                "value": "$\\hat{y}_6=\\dfrac{24+28+30}{3}$",
+                "points": 2
+            },
+            "3": {
+                "value": "$\\hat{y}_6=\\dfrac{82}{3}\\approx27.33$",
+                "points": 3
+            },
+            "4": {
+                "value": "下一期预测销量≈27.33 $\\, \\blacksquare$",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 120,
+        "chapter": "第九章 统计预测",
+        "type": "true_false",
+        "difficulty": "easy",
+        "question": "简单移动平均预测仅适合无明显升降趋势的平稳序列。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 121,
+        "chapter": "第七章 统计指数分析",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "以基期为对比基准的指数有",
+        "answer": "AC",
+        "options": [
+            {"label": "A", "text": "拉氏指数"},
+            {"label": "B", "text": "帕氏指数"},
+            {"label": "C", "text": "定基指数"},
+            {"label": "D", "text": "环比指数"}
+        ]
+    },
+    {
+        "sequence": 122,
+        "chapter": "第七章 统计指数分析",
+        "type": "single_choice",
+        "difficulty": "easy",
+        "question": "环比指数对比基期为",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "固定基期"},
+            {"label": "B", "text": "上一期"},
+            {"label": "C", "text": "历史最低期"},
+            {"label": "D", "text": "期初"}
+        ]
+    },
+    {
+        "sequence": 123,
+        "chapter": "第六章 时间数列分析",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "定基发展速度表格，换算环比发展速度",
+        "table": {
+            "headers": ["年份","定基速度(%)"],
+            "rows": [[1,100],[2,108],[3,114],[4,121]]
+        },
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "环比速度=本期定基/上期定基 $\\times100\\%$",
+                "points": 2
+            },
+            "2": {
+                "value": "年2环比：$108/100=108\\%$；年3：$114/108\\approx105.56\\%$",
+                "points": 3
+            },
+            "3": {
+                "value": "年4：$121/114\\approx106.14\\%$",
+                "points": 2
+            },
+            "4": {
+                "value": "环比序列：108%,105.56%,106.14% $\\, \\blacksquare$",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 124,
+        "chapter": "第六章 时间数列分析",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "各环比发展速度连乘积等于对应时期定基发展速度。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 125,
+        "chapter": "第四章 统计指标分析",
+        "type": "subjective",
+        "difficulty": "medium",
+        "question": "简述平均差、方差、离散系数三者适用场景区别",
+        "answer": {
+            "reference": "1.平均差：直观，采用绝对值，数学处理不便；2.方差/标准差：平方消除正负，统计推导常用；3.离散系数：无量纲，对比不同均值、不同量纲数据波动。",
+            "min_match": 0.3
+        }
+    },
+    {
+        "sequence": 126,
+        "chapter": "第一章 统计学总论",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "属于基期相关概念的有",
+        "answer": "ABD",
+        "options": [
+            {"label": "A", "text": "拉氏指数权数"},
+            {"label": "B", "text": "定基指数对比期"},
+            {"label": "C", "text": "帕氏指数同度量因素"},
+            {"label": "D", "text": "基期水平$p_0,q_0$"}
+        ]
+    },
+    {
+        "sequence": 127,
+        "chapter": "第二章 统计调查",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "编制调查方案首要确定内容是",
+        "answer": "C",
+        "options": [
+            {"label": "A", "text": "调查表格"},
+            {"label": "B", "text": "调查时间"},
+            {"label": "C", "text": "调查对象与总体单位"},
+            {"label": "D", "text": "调查方式"}
+        ]
+    },
+    {
+        "sequence": 128,
+        "chapter": "第三章 统计整理",
+        "type": "true_false",
+        "difficulty": "hard",
+        "question": "开口组组中值计算必须依靠相邻组组距，无法使用本组数据。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 129,
+        "chapter": "第五章 抽样推断",
+        "type": "multiple_choice",
+        "difficulty": "hard",
+        "question": "优良估计三大标准",
+        "answer": "ABC",
+        "options": [
+            {"label": "A", "text": "无偏性"},
+            {"label": "B", "text": "有效性"},
+            {"label": "C", "text": "一致性"},
+            {"label": "D", "text": "充分性"}
+        ]
+    },
+    {
+        "sequence": 130,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "散点图呈现直线形态说明变量存在线性相关关系。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 131,
+        "chapter": "第十章 统计综合分析",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "指数体系表格，利用基期、报告指标分解销量、价格影响绝对额",
+        "table": {
+            "headers": ["指标","基期$p_0q_0$","报告期$p_1q_1$","假定$p_0q_1$"],
+            "rows": [["销售额",800,924,860]]
+        },
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "总变动绝对额：$924-800=124$",
+                "points": 2
+            },
+            "2": {
+                "value": "销量变动影响：$860-800=60$",
+                "points": 2
+            },
+            "3": {
+                "value": "价格变动影响：$924-860=64$",
+                "points": 2
+            },
+            "4": {
+                "value": "$60+64=124$，因素分解平衡 $\\, \\blacksquare$",
+                "points": 4
+            }
+        }
+    },
+    {
+        "sequence": 132,
+        "chapter": "第十章 统计综合分析",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "指数因素分析采用哪一时期假定总量分离两因素影响",
+        "answer": "A",
+        "options": [
+            {"label": "A", "text": "基期价格×报告销量$p_0q_1$"},
+            {"label": "B", "text": "报告价格×基期销量$p_1q_0$"},
+            {"label": "C", "text": "基期全部"},
+            {"label": "D", "text": "报告全部"}
+        ]
+    },
+    {
+        "sequence": 133,
+        "chapter": "第六章 时间数列分析",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "移动平均法适用处理时序中的",
+        "answer": "AD",
+        "options": [
+            {"label": "A", "text": "随机不规则波动"},
+            {"label": "B", "text": "长期趋势"},
+            {"label": "C", "text": "固定季节周期"},
+            {"label": "D", "text": "短期噪声"}
+        ]
+    },
+    {
+        "sequence": 134,
+        "chapter": "第四章 统计指标分析",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "左偏分布三者排序",
+        "answer": "B",
+        "options": [
+            {"label": "A", "text": "众数<中位数<均值"},
+            {"label": "B", "text": "均值<中位数<众数"},
+            {"label": "C", "text": "中位数<均值<众数"},
+            {"label": "D", "text": "三者相等"}
+        ]
+    },
+    {
+        "sequence": 135,
+        "chapter": "第七章 统计指数分析",
+        "type": "subjective",
+        "difficulty": "hard",
+        "question": "对比拉氏、帕氏指数基期/报告期权数差异与适用场景",
+        "answer": {
+            "reference": "拉氏固定基期，消除价格变动干扰，侧重数量对比；帕氏固定报告期，贴合当前实际结构，侧重价格变动分析。",
+            "min_match": 0.3
+        }
+    },
+    {
+        "sequence": 136,
+        "chapter": "第三章 统计整理",
+        "type": "multiple_choice",
+        "difficulty": "hard",
+        "question": "编制组距数列必备计算项",
+        "answer": "ABCD",
+        "options": [
+            {"label": "A", "text": "斯特格斯最佳组数"},
+            {"label": "B", "text": "组距"},
+            {"label": "C", "text": "上下限"},
+            {"label": "D", "text": "组中值"}
+        ]
+    },
+    {
+        "sequence": 137,
+        "chapter": "第五章 抽样推断",
+        "type": "true_false",
+        "difficulty": "easy",
+        "question": "扩大样本容量可以同时降低两类检验错误概率。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 138,
+        "chapter": "第九章 统计预测",
         "type": "calculation",
         "difficulty": "hard",
-        "question": "卡方拟合优度检验，自由度df=4，计算卡方统计量=9.68，α=0.05临界值9.488",
-        "sub_questions": [
-            {"id": 1, "text": "判定检验结论"},
-            {"id": 2, "text": "说明拟合优度是否达标"}
-        ],
+        "latex": true,
+        "question": "4期环比速度表格，几何平均法求平均发展速度",
+        "table": {
+            "headers": ["时期","环比发展速度"],
+            "rows": [[1,"1.04"],[2,"1.06"],[3,"0.99"],[4,"1.05"]]
+        },
         "answer": {
-            "1": {"value": "拒绝原假设"},
-            "2": {"value": "样本分布与理论分布拟合不达标"}
+            "steps": true,
+            "1": {
+                "value": "$\\bar{G}=\\sqrt[4]{v_1v_2v_3v_4}$",
+                "points": 2
+            },
+            "2": {
+                "value": "$\\bar{G}=\\sqrt[4]{1.04\\times1.06\\times0.99\\times1.05}$",
+                "points": 3
+            },
+            "3": {
+                "value": "$\\sqrt[4]{1.154}\\approx1.0365$",
+                "points": 2
+            },
+            "4": {
+                "value": "平均发展速度≈103.65% $\\, \\blacksquare$",
+                "points": 3
+            }
         }
-    } 
+    },
+    {
+        "sequence": 139,
+        "chapter": "第九章 统计预测",
+        "type": "single_choice",
+        "difficulty": "medium",
+        "question": "平均发展速度专用平均数类型",
+        "answer": "D",
+        "options": [
+            {"label": "A", "text": "算术平均"},
+            {"label": "B", "text": "调和平均"},
+            {"label": "C", "text": "中位数"},
+            {"label": "D", "text": "几何平均"}
+        ]
+    },
+    {
+        "sequence": 140,
+        "chapter": "第八章 相关分析与回归分析",
+        "type": "true_false",
+        "difficulty": "hard",
+        "question": "相关系数r=0仅无线性相关，仍存在曲线关联可能。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 141,
+        "chapter": "第六章 时间数列分析",
+        "type": "multiple_choice",
+        "difficulty": "hard",
+        "question": "属于基期相关时间指数概念",
+        "answer": "BC",
+        "options": [
+            {"label": "A", "text": "环比指数"},
+            {"label": "B", "text": "定基指数"},
+            {"label": "C", "text": "累计增长量（以初期为基）"},
+            {"label": "D", "text": "逐期增长量"}
+        ]
+    },
+    {
+        "sequence": 142,
+        "chapter": "第四章 统计指标分析",
+        "type": "calculation",
+        "difficulty": "hard",
+        "latex": true,
+        "question": "分组表同时计算均值、平均差、标准差，内置柱状频数图",
+        "table": {
+            "headers": ["$x$","$f$"],
+            "rows": [[50,5],[70,10],[90,5]]
+        },
+        "chart": {
+            "type": "bar",
+            "data": [["50",5],["70",10],["90",5]],
+            "xLabel": "组中值",
+            "yLabel": "频数"
+        },
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "\\bar{x}=\\dfrac{50\\times5+70\\times10+90\\times5}{20}=70",
+                "points": 2
+            },
+            "2": {
+                "value": "$\\sum f|x-\\bar{x}|=200$，加权平均差$=200/20=10$",
+                "points": 3
+            },
+            "3": {
+                "value": "$\\sigma^2=2000/20=100,\\ \\sigma=10$",
+                "points": 3
+            },
+            "4": {
+                "value": "均值=7，平均差=10，标准差=10 $\\, \\blacksquare$",
+                "points": 2
+            }
+        }
+    },
+    {
+        "sequence": 143,
+        "chapter": "第二章 统计调查",
+        "type": "true_false",
+        "difficulty": "medium",
+        "question": "普查属于全面调查，不存在抽样误差但存在非抽样误差。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 144,
+        "chapter": "第五章 抽样推断",
+        "type": "multiple_choice",
+        "difficulty": "medium",
+        "question": "概率抽样方式包含",
+        "answer": "ABCD",
+        "options": [
+            {"label": "A", "text": "简单随机抽样"},
+            {"label": "B", "text": "分层抽样"},
+            {"label": "C", "text": "整群抽样"},
+            {"label": "D", "text": "系统抽样"}
+        ]
+    },
+    {
+        "sequence": 145,
+        "chapter": "第十章 统计综合分析",
+        "type": "calculation",
+        "difficulty": "hard",
+        "latex": true,
+        "question": "综合评价指标表格，标准化消除量纲（满分100）",
+        "table": {
+            "headers": ["指标","最大值","最小值","实际值"],
+            "rows": [["营收",1000,200,720],["成本",500,100,220]]
+        },
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "正向标准化：$z=\\dfrac{x-\\min}{\\max-\\min}\\times100$",
+                "points": 2
+            },
+            "2": {
+                "value": "营收得分：$(720-200)/800\\times100=65$",
+                "points": 3
+            },
+            "3": {
+                "value": "成本负向：$(500-220)/400\\times100=70$",
+                "points": 2
+            },
+            "4": {
+                "value": "单项得分：营收65，成本70 $\\, \\blacksquare$",
+                "points": 3
+            }
+        }
+    },
+    {
+        "sequence": 146,
+        "chapter": "第一章 统计学总论",
+        "type": "single_choice",
+        "difficulty": "hard",
+        "question": "样本统计量用于估计",
+        "answer": "C",
+        "options": [
+            {"label": "A", "text": "样本单位"},
+            {"label": "B", "text": "样本容量"},
+            {"label": "C", "text": "总体参数"},
+            {"label": "D", "text": "分组标志"}
+        ]
+    },
+    {
+        "sequence": 147,
+        "chapter": "第七章 统计指数分析",
+        "type": "true_false",
+        "difficulty": "hard",
+        "question": "定基指数固定不变基期，环比每一期更换对比基准。",
+        "answer": "正确"
+    },
+    {
+        "sequence": 148,
+        "chapter": "第六章 时间数列分析",
+        "type": "subjective",
+        "difficulty": "hard",
+        "question": "简述移动平均法平滑原理与适用、局限性",
+        "answer": {
+            "reference": "原理：相邻多期数值平均抵消随机扰动；适用平稳短期序列；局限：丢失首尾数据，无法处理强趋势、季节明显数据。",
+            "min_match": 0.32
+        }
+    },
+    {
+        "sequence": 149,
+        "chapter": "全章节综合",
+        "type": "multiple_choice",
+        "difficulty": "hard",
+        "question": "计算过程必须使用基期数值的工具/公式",
+        "answer": "BD",
+        "options": [
+            {"label": "A", "text": "帕氏价格指数"},
+            {"label": "B", "text": "拉氏数量指数"},
+            {"label": "C", "text": "环比发展速度"},
+            {"label": "D", "text": "定基发展速度"}
+        ]
+    },
+    {
+        "sequence": 150,
+        "chapter": "第十章 统计综合分析",
+        "type": "subjective",
+        "difficulty": "hard",
+        "question": "完整梳理统计分析全流程：调查→整理→描述→抽样推断→指数/时序/回归→综合评价预测",
+        "answer": {
+            "reference": "1统计调查采集原始数据；2统计分组制表绘图整理；3描述统计计算均值、离散指标；4抽样推断用样本估计总体；5指数、时序、回归开展深度分析；6综合指标评价与趋势预测。",
+            "min_match": 0.35
+        }
+    }
 ]

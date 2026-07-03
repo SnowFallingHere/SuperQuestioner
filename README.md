@@ -25,19 +25,50 @@ node scripts/server.js
 ```
 ├── index.html              — 页面结构
 ├── style.css               — 样式
-├── app.js                  — 核心逻辑
+├── app.js                  — 集成入口（题库/难度/题型配置 + 启动）
 ├── favicon.svg             — 图标
 ├── segmentit.js            — 中文分词库（可选，用于主观题评分）
+├── core/                   — 业务逻辑（已模块化拆分）
+│   ├── state.js            — 全局状态容器
+│   ├── audio.js            — 音效
+│   ├── segmentit.js        — 中文分词
+│   ├── normalize.js        — 题目字段规范化
+│   ├── latex.js            — KaTeX 异步加载 + LaTeX 渲染
+│   ├── chart.js            — 题目内嵌图表（散点/折线/柱状）
+│   ├── steps.js            — 步骤题关键符号识别 + 评分
+│   ├── stats.js            — 图表工具
+│   ├── analysis.js         — 错题分析
+│   ├── wrongbook.js        — 错题本 CRUD
+│   ├── notes.js            — 备注 / 分类
+│   ├── prompts.js          — 自定义弹窗
+│   ├── navigation.js       — 页面导航
+│   ├── importExport.js     — 数据导入导出
+│   ├── render.js           — 题目渲染 + 工具函数
+│   ├── judge.js            — 答题判定 + 步骤评分
+│   ├── latexInput.js       — 可视化 LaTeX 符号输入器
+│   ├── result.js           — 结果页 + 错题回顾
+│   ├── wbbrowser.js        — 错题本浏览
+│   ├── streak.js           — 连击显示
+│   ├── debug.js            — 调试工具
+│   ├── init.js             — 应用初始化入口
+│   └── modes/              — 答题模式
+│       ├── challenge.js    — 闯关
+│       ├── infinite.js     — 无限
+│       ├── wrongbook.js    — 错题本
+│       ├── timed.js        — 限时
+│       └── preview.js      — 预览
 ├── assets/
 │   ├── lib/
-│   │   └── vision_bundle.mjs  — MediaPipe 视觉库（摄像头手势）
+│   │   ├── katex.min.js         — KaTeX 库（LaTeX 公式渲染）
+│   │   ├── katex.min.css        — KaTeX 样式
+│   │   ├── fonts/               — KaTeX 字体（17 个 .woff2）
+│   │   └── vision_bundle.mjs    — MediaPipe 视觉库（摄像头手势）
 │   ├── sounds/
-│   │   └── *.ogg             — 音效文件（可选）
-│   └── wasm/                 — MediaPipe WASM 模型文件
+│   │   └── *.ogg                — 音效文件（可选）
+│   └── wasm/                    — MediaPipe WASM 模型文件
 ├── scripts/
 │   ├── server.js            — 本地开发服务器
 │   ├── camera.js            — 摄像头手势识别
-│   ├── combo.js             — 连击显示
 │   ├── honor.js             — 荣誉系统
 │   ├── transportation.js    — QR 数据同步
 │   ├── motion.js            — 陀螺仪体感作答（移动端）
@@ -49,6 +80,7 @@ node scripts/server.js
 │   └── fix_questions.py     — 题干前缀/difficulty修复
 ├── data/
 │   └── *.json               — 题库数据
+└── README.md
 ```
 
 ## 首页功能
@@ -142,7 +174,7 @@ const QUIZ_SOURCES = [
   ],
   "answer": {
     "1": { "scope": [0.98, 1] },
-    "2": { "value": 3.14 }
+    "2": { "value": 3.14, "decimals": 2}
   }
 }
 ```
@@ -151,6 +183,71 @@ const QUIZ_SOURCES = [
 - `sub_questions` — 子问题干，`id` 对应 `answer` 的键
 - `answer` 字典中，`scope` 表示闭区间范围，`value` 表示精确值（误差 < 0.001）
 - 全部答对计一次正确，部分错计一次错误
+
+##### 扩展字段（可选）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `decimals` | number | 全局默认小数位数（默认 2）；每问也可用 `answer.{id}.decimals` 覆盖 |
+| `latex` | boolean | 是否开启可视化 LaTeX 输入器（false 时为单行数字输入） |
+| `chart` | object | 题目内嵌图表（散点/折线/柱状），详见下表 |
+
+**chart 字段格式**：
+
+```json
+{
+  "chart": {
+    "type": "scatter",        // scatter | line | bar
+    "data": [[1, 2.3], [2, 3.1], [3, 4.5]],
+    "xLabel": "X 轴",
+    "yLabel": "Y 轴",
+    "title": "图标题（可选）"
+  }
+}
+```
+
+- `scatter`：散点图，hover 圆点显示 `(x, y)`
+- `line`：折线图，hover 顶点显示 `(x, y)`
+- `bar`：柱状图，hover 柱显示 `类别: 数值`
+- `data` 格式：
+  - scatter/line：`[[x, y], ...]`
+  - bar：`[{"label": "甲", "value": 12}, ...]` 或 `[["甲", 12], ...]`
+
+**小数精度 `decimals`**：用户输入答案时，若实际小数位少于 `decimals` 则提示「⚠ 需 N 位小数」；容差为 `± 0.5 × 10^(-decimals)`。
+
+##### 步骤题（应用题/综合题）
+
+应用题/综合题需在 `answer` 顶层加 `"steps": true`，并为每问提供 `value`（标准答案 LaTeX/文本）和 `points`（分值）。评分时提取标准答案的关键 LaTeX 符号，与用户输入对比，按比例给分并向下取整（1 分题最少 0 分）。
+
+```json
+{
+  "sequence": 96,
+  "chapter": "第二章 数列极限",
+  "type": "calculation",
+  "difficulty": "hard",
+  "latex": true,
+  "answer": {
+    "steps": true,
+    "1": { "value": "\\forall \\varepsilon > 0, \\, N = \\lceil 1/\\varepsilon \\rceil", "points": 3 },
+    "2": { "value": "x > N \\Rightarrow |1/x| < 1/N \\le \\varepsilon", "points": 3 },
+    "3": { "value": "\\lim_{x \\to \\infty} 1/x = 0 \\, \\blacksquare", "points": 2 }
+  }
+}
+```
+
+**评分算法**：
+
+1. 提取标准答案的 LaTeX/文本关键 token（希腊字母、数学符号、数字、上下标、中文词等）
+2. 同样提取用户输入的 token
+3. 计算 `匹配度 = 命中 token 数 / 标准 token 总数`
+4. `得分 = floor(满分 × 匹配度)`
+5. 1 分题最少 0 分
+
+**示例**：
+
+- 标准 `∑_3 x_i × y_i = 2` → tokens 约 7 个
+- 用户只写 `2` → 匹配 1 个，匹配度 ≈ 0.14
+- 3 分题 → `floor(3 × 0.14) = 0 分`
 
 #### 主观题（`subjective`）
 
@@ -175,6 +272,71 @@ const QUIZ_SOURCES = [
 - `segmentit.js` 需放在同目录以启用评分；缺失时降级为简单关键词匹配。
 
 > 向后兼容：也支持旧版 `groups`（分组匹配）和 `keywords`（平铺关键词）格式。
+
+## LaTeX 公式显示
+
+题目/选项/答案中可直接写 LaTeX 公式（KaTeX 异步渲染，约 80KB gzip）：
+
+| 语法 | 效果 | 示例 |
+|------|------|------|
+| `$...$` | 行内公式 | `已知 $a^2 + b^2 = c^2$` |
+| `$$...$$` | 独占公式块 | `$$\int_0^1 x dx = \frac{1}{2}$$` |
+
+支持的语法：分数 `\frac{}{}`、根号 `\sqrt{}`、上下标 `x^2` / `x_n`、希腊字母 `\alpha`–`\omega`、求和 `\sum`、积分 `\int`、矩阵 `\begin{pmatrix}...\end{pmatrix}`、方程组 `\begin{cases}...\end{cases}` 等（KaTeX 全部语法）。
+
+## 可视化 LaTeX 输入器
+
+对于带 `latex: true` 的计算题、步骤题和所有主观题，输入框**上方**会自动出现**符号面板**：
+
+**面板结构**：
+
+```
+┌────────────────────────────────────────┐
+│ 🔍 搜索符号...    [↶] [↷]              │  ← 搜索 + 撤销/重做
+├────────────────────────────────────────┤
+│ [基础][分数/根][上下标][希腊][关系]...   │  ← 分类 tab
+├────────────────────────────────────────┤
+│ [+][-][×][÷][=][≠][≤][≥][±][·]...     │  ← 当前分类符号
+└────────────────────────────────────────┘
+[textarea 输入框]
+┌────────────────────────────────────────┐
+│ 实时预览：∑_3 x_i × y_i = 2            │  ← KaTeX 实时渲染
+└────────────────────────────────────────┘
+```
+
+**使用方式**：
+
+- 点击符号 → 在 textarea **光标位置**插入 LaTeX 源码
+- 点击模板（如 `\frac{}{}`）→ 插入完整模板并**光标自动定位到第一个 `{}` 内**
+- 选中文本后点击符号 → 替换选中文本
+- 输入实时预览：输入框下方小窗口实时 KaTeX 渲染
+- 撤销/重做：`Ctrl+Z` / `Ctrl+Y`（或点击 `↶` / `↷`）
+- 搜索：在搜索框输入名称或代码即可搜索所有符号
+
+**符号分类**（共 80+ 符号）：
+
+- 基础：+ - × ÷ = ≠ ≤ ≥ ± · ≈ ≡ ° %
+- 分数/根：a/b 模板、x² xⁿ xₙ、√x ⁿ√x、x²ₙ
+- 上下标：aᵇ a_b aᵇ_c
+- 希腊：α-ω + 大写 Γ-Ω（24 个）
+- 关系：∈ ∉ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∅ ∀ ∃ ∞
+- 求和/积：∑ ∏ ∫ ∮ ∂ ∇ ∬ ∭
+- 箭头：→ ← ↔ ⇒ ⇐ ⇔ ↦
+- 函数：sin cos tan arcsin arccos arctan log ln exp max min
+- 集合：ℝ ℕ ℤ ℚ ℂ
+- 结构：{} 模板、x̄ x̂ x⃗、矩阵、方程组
+
+## 题目内嵌图表
+
+带 `chart` 字段的题目，题干下方会自动渲染图表。hover 数据点/柱显示数值（纯文本格式）。
+
+| 类型 | 适用场景 | 格式 |
+|------|---------|------|
+| `scatter` | 散点图、回归分析 | `data: [[x, y], ...]` |
+| `line` | 折线图、趋势 | `data: [[x, y], ...]` |
+| `bar` | 柱状图、对比 | `data: [{label, value}, ...]` |
+
+交互：鼠标 hover 显示提示，触屏点击切换显示。
 
 ## 预览模式
 
@@ -358,5 +520,60 @@ const QUIZ_SOURCES = [
 - `9` = 未答
 
 连续 5 个以上相同数字使用 RLE（如 `53_9` = 53 个未答），短连续直接拼文字减少分隔符。
+
+## 键盘快捷键
+
+| 键 | 功能 | 场景 |
+|----|------|------|
+| `A` / `B` / `C` / `D` | 选择选项 | 单选题 |
+| `Enter` | 提交 / 下一题 | 计算/主观题 |
+| `Esc` | 退出答题 | 任意答题页 |
+| `Ctrl+Z` / `Ctrl+Y` | 撤销 / 重做 | LaTeX 输入器 |
+| `?` | 帮助 | 全局 |
+
+## 扩展开发
+
+### 模块依赖顺序
+
+`index.html` 中的脚本加载顺序（已严格定义，勿随意调整）：
+
+```
+state → audio → segmentit → normalize → latex → chart → steps
+→ stats → analysis → wrongbook → notes → prompts
+→ navigation → importExport
+→ modes/challenge → infinite → wrongbook → timed → preview
+→ render → judge → latexInput
+→ result → wbbrowser → streak → debug → init
+→ honor → transportation → camera → motion
+→ app.js
+```
+
+### 自定义 KaTeX 渲染
+
+在 `app.js` 之前的所有渲染出口（render / result / wbbrowser / preview / analysis）均已自动调用 `window.latexizeAll()`，扫描 `.question-text` 元素渲染 LaTeX。
+
+如需在自定义位置渲染单个元素：
+
+```js
+window.renderLatex(element);   // 渲染指定元素内的 $...$
+window.renderLatexTo(el, text); // 直接渲染纯文本
+```
+
+## 常见问题
+
+**Q: KaTeX 加载失败？**
+A: 检查 `assets/lib/katex.min.js` / `katex.min.css` / `assets/lib/fonts/` 字体文件是否齐全。降级时显示原文（不影响功能）。
+
+**Q: 题目 LaTeX 公式不渲染？**
+A: 确保用 `$...$` 或 `$$...$$` 包裹；首次进入页面时会异步加载 KaTeX，2~3 秒后生效。
+
+**Q: 步骤题评分为 0？**
+A: 标准答案用 LaTeX 写法（如 `∑_3 x_i \times y_i = 2`）能匹配更多 token；用户输入的关键符号（∑ 数字 字母 上下标 =）尽量齐全。
+
+**Q: decimals 校验太严格？**
+A: 默认容差 `± 0.5 × 10^(-decimals)`，如 `decimals=3` 容差 `±0.0005`。3.141 vs 3.14 在 `decimals=3` 时不通过（提示保留 3 位）。
+
+**Q: GitHub Pages 部署后图表 / LaTeX 不显示？**
+A: 确保 `assets/lib/katex.min.js` 等已上传；`motion.js` 域名为 `snowfallinghere.github.io` 时会自动跳过 POST（避免 405）。
 
 ## 进度管理

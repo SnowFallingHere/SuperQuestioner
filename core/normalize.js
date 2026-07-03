@@ -1,0 +1,71 @@
+// core/normalize.js — 题目标准化 & 引号高亮
+(function(){
+  'use strict';
+
+  // ====== Normalize question: fill missing fields ======
+  function normalize(q, sourceName) {
+    q.source = sourceName;
+    if (q.sequence == null) {
+      window.S._qCounter = (window.S._qCounter || 0) + 1;
+      q.sequence = window.S._qCounter;
+    }
+    if (!q.chapter) q.chapter = '';
+    if (!q.difficulty) q.difficulty = '';
+    if (!q.type) {
+      if (q.answer === '正确' || q.answer === '错误') {
+        q.type = 'true_false';
+      } else if (q.answer.length > 1 && /^[A-Z]+$/.test(q.answer)) {
+        q.type = 'multiple_choice';
+      } else {
+        q.type = 'single_choice';
+      }
+    }
+    if (q.type !== 'true_false' && !q.options) {
+      q.options = [];
+    }
+    // 新增字段规范化（可选，缺省时设默认值）
+    if (q.latex == null) q.latex = false;
+    if (q.chart == null) q.chart = null;
+    if (q.decimals == null) q.decimals = 2;
+    // 计算题 answer.steps 自动识别
+    if (q.type === 'calculation' && q.answer && q.answer.steps === true) {
+      // 已经是步骤题格式，无需转换
+    }
+  }
+
+  // ====== 引号高亮格式化 ======
+  function formatQuestionQuotes(text) {
+    if (!text) return text;
+    var quotePattern = /([\u201C\u0022])([^\u201C\u201D\u0022]+)([\u201D\u0022])/g;
+    var result = text;
+    var match;
+    var quotes = [];
+    while ((match = quotePattern.exec(text)) !== null) {
+      quotes.push({ full: match[0], content: match[2], index: match.index, length: match[2].length });
+    }
+    for (var i = quotes.length - 1; i >= 0; i--) {
+      var q = quotes[i];
+      var before = result.slice(0, q.index);
+      var after = result.slice(q.index + q.full.length);
+      if (q.length < 10) {
+        result = before + '<span class="quote-inline-short">' + q.content + '</span>' + after;
+      } else {
+        var afterClean = after;
+        if (afterClean.startsWith('，') || afterClean.startsWith('。') || afterClean.startsWith(',') || afterClean.startsWith('.')) {
+          afterClean = afterClean.slice(1);
+        }
+        result = before + '<span class="quote-block"><span class="quote-content">' + q.content + '</span></span>' + afterClean;
+      }
+    }
+    return result;
+  }
+
+  function formatOptionQuotes(text) {
+    if (!text) return text;
+    return text.replace(/([\u201C\u0022])([^\u201C\u201D\u0022]+)([\u201D\u0022])/g, '<span class="option-quote">$2</span>');
+  }
+
+  window.normalize = normalize;
+  window.formatQuestionQuotes = formatQuestionQuotes;
+  window.formatOptionQuotes = formatOptionQuotes;
+})();
