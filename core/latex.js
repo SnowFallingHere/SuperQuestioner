@@ -303,7 +303,11 @@
   function latexizeAll(root) {
     if (!root) root = document;
     // 扫描：题干、步骤答案、选项、TF 按钮
-    var sels = root.querySelectorAll ? root.querySelectorAll('.question-text, .latex-host, .option, .tf-btn, .review-option, .preview-options > *') : [];
+    var sels = root.querySelectorAll ? Array.prototype.slice.call(root.querySelectorAll('.question-text, .latex-host, .option, .tf-btn, .review-option, .preview-options > *, .wrong-sel, .correct-ans, .wrong-item-ans-inline > *, .detail-q, .detail-opt, .wb-ans, .wb-ans-inline, .wb-correct')) : [];
+    // root 自身如果匹配也要处理（querySelectorAll 不含 root 自身）
+    if (root.nodeType === 1 && root.matches && root.matches('.question-text, .latex-host, .wrong-sel, .correct-ans, .wrong-item-ans-inline, .detail-q, .detail-opt, .wb-ans, .wb-ans-inline, .wb-correct') && sels.indexOf(root) < 0) {
+      sels.unshift(root);
+    }
     sels.forEach(function(el) {
       if (el.classList.contains('latex-rendered') || el.classList.contains('latex-skipped')) return;
       var mode = el.getAttribute('data-latex-mode') || 'mix';
@@ -316,6 +320,8 @@
         el.setAttribute('data-latex-raw', raw);
       }
       if (raw.indexOf('$') < 0 && raw.indexOf('\\') < 0) {
+        // 元素内可能为空（raw 来自 data-latex-raw），需回填文本以保证可见
+        if (!el.textContent) el.textContent = raw;
         el.classList.add('latex-skipped');
         return;
       }

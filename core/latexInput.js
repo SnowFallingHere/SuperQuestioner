@@ -284,7 +284,9 @@
     }
     if (window.LatexReady && window.katex) {
       try {
-        preview.innerHTML = window.katex.renderToString(text, {
+        // 把字面 $ 转义为 \$，避免 KaTeX 当 math mode 切换符报错
+        var safeText = String(text).replace(/\$/g, '\\$');
+        preview.innerHTML = window.katex.renderToString(safeText, {
           displayMode: true,
           throwOnError: false,
           errorColor: '#cc0000'

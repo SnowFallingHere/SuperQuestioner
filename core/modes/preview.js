@@ -542,6 +542,12 @@
     }
     html += '<div class="question-text">' + window.formatQuestionQuotes(escHtml(q.question)) + answerTag + '</div>';
 
+    // 内嵌图表（折线/散点/柱状/表格）
+    var chartSpec = window.getChartSpec ? window.getChartSpec(q) : null;
+    if (chartSpec) {
+      html += '<div class="question-chart" id="preview-chart"></div>';
+    }
+
     if (q.type === 'calculation' && q.table && q.table.headers && q.table.rows) {
       html += '<div class="calc-table-wrap"><table class="calc-table"><thead><tr>';
       q.table.headers.forEach(function(h) { html += '<th class="latex-host" data-latex-mode="mix">' + escHtml(h) + '</th>'; });
@@ -583,6 +589,12 @@
       html += '<div class="note-display">📝 备注：' + escHtml(previewNote) + '</div>';
     }
     document.getElementById('preview-card').innerHTML = html;
+    if (chartSpec) {
+      var chartEl = document.getElementById('preview-chart');
+      if (chartEl && window.renderQuestionChart) {
+        try { window.renderQuestionChart(chartSpec, chartEl); } catch(e) { console.error('preview chart', e); }
+      }
+    }
     if (window.latexizeAll) { try { window.latexizeAll(document.getElementById('preview-card')); } catch(e) {} }
     document.getElementById('btn-preview-prev').disabled = window.S.previewIndex === 0;
     document.getElementById('btn-preview-next').disabled = window.S.previewIndex === window.S.previewList.length - 1;
@@ -686,6 +698,12 @@
     }
     html += '<div class="question-text" style="font-size:15px;margin-bottom:12px">' + window.formatQuestionQuotes(escHtml(q.question)) + listAnswerTag + '</div>';
 
+    // 内嵌图表（折线/散点/柱状/表格）
+    var listChartSpec = window.getChartSpec ? window.getChartSpec(q) : null;
+    if (listChartSpec) {
+      html += '<div class="question-chart" id="preview-list-chart-' + i + '"></div>';
+    }
+
     if (q.type === 'calculation' && q.table && q.table.headers && q.table.rows) {
       html += '<div class="calc-table-wrap"><table class="calc-table"><thead><tr>';
       q.table.headers.forEach(function(h) { html += '<th class="latex-host" data-latex-mode="mix">' + escHtml(h) + '</th>'; });
@@ -756,6 +774,17 @@
     }
     wrapperEl.innerHTML = html;
     if (window.latexizeAll) { try { window.latexizeAll(wrapperEl); } catch(e) {} }
+    // 填充每个 item 的 chart 容器
+    if (window.renderQuestionChart) {
+      wrapperEl.querySelectorAll('.question-chart[id^="preview-list-chart-"]').forEach(function(chartEl) {
+        var idx = parseInt(chartEl.id.replace('preview-list-chart-', ''), 10);
+        var q = window.S.previewList[idx];
+        if (!q) return;
+        var spec = window.getChartSpec ? window.getChartSpec(q) : null;
+        if (!spec) return;
+        try { window.renderQuestionChart(spec, chartEl); } catch(e) { console.error('list chart', e); }
+      });
+    }
     if (window.S.cylinderModeEnabled) {
       setTimeout(function() { cylinderSettle(); }, 0);
     }

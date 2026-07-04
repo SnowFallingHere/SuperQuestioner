@@ -124,7 +124,7 @@
         html += '<div class="wb-level3-item" onclick="wbOpenDetail(\'' + escAttr(item.key) + '\',\'' + cat + '\')">' +
           '<span class="wb-num">' + (idx + 1) + '</span>' +
           '<span class="wb-text">' + (window.escHtml ? window.escHtml(brief) : brief) + '</span>' +
-          '<span class="wb-ans">答 ' + (window.escHtml ? window.escHtml(window.formatAnswer ? window.formatAnswer(q) : (q.answer || '')) : '') + '</span>' +
+          '<span class="wb-ans">答 ' + (window.escHtml ? window.escHtml(window.formatAnswer ? window.formatAnswer(q, true) : (q.answer || '')) : '') + '</span>' +
           '</div>';
       });
       html += '</div>';

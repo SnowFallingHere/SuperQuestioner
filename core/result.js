@@ -8,11 +8,16 @@
     return d.innerHTML;
   }
 
-  function formatAnswer(q) {
+  function formatAnswer(q, brief) {
     if (q.type === 'calculation') {
       var ans = q.answer || {};
       // 步骤题特殊处理
       if (ans.steps) {
+        if (brief) {
+          // 简短模式：只显示题数
+          var count = Object.keys(ans).filter(function(k){ return k !== 'steps'; }).length;
+          return count + '问';
+        }
         var parts = [];
         Object.keys(ans).forEach(function(k){
           if (k === 'steps') return;
@@ -23,6 +28,10 @@
         });
         return parts.join(' | ');
       }
+      if (brief) {
+        var cnt = Object.keys(ans).length;
+        return cnt + '空';
+      }
       return Object.keys(ans).map(function(k) {
         var a = ans[k];
         if (a.scope) return 'Q' + k + '[' + a.scope[0] + '~' + a.scope[1] + ']';
@@ -30,7 +39,7 @@
         return 'Q' + k + '=?';
       }).join(' ');
     }
-    if (q.type === 'subjective') return '见展开详情';
+    if (q.type === 'subjective') return brief ? '主观' : '见展开详情';
     return q.answer;
   }
 
@@ -114,22 +123,30 @@
       var ans = q.answer;
 
       if (q.type === 'calculation') {
+        // 解析 sel（用户答案）— 每段 LaTeX 用 $...$ 包裹，便于 latexizeAll mix 渲染
         var parsedSel = '';
         try {
           var arr = JSON.parse(sel);
           parsedSel = arr.map(function(s) {
             var v = s.val ? s.val.trim() : '';
-            return 'Q' + s.qid + ': ' + (v || '未回答');
+            if (!v) return 'Q' + s.qid + ': 未回答';
+            // 如果用户答案已含 $ 则不重复包裹
+            var wrapped = (v.indexOf('$') >= 0) ? v : ('$' + v + '$');
+            return 'Q' + s.qid + ': ' + wrapped;
           }).join('  ');
         } catch (e) { parsedSel = sel || '未回答'; }
         sel = parsedSel;
 
+        // 格式化 ans（正确答案）— 同样用 $...$ 包裹 LaTeX
         if (typeof ans === 'object' && ans !== null) {
-          ans = Object.keys(ans).map(function(k) {
+          ans = Object.keys(ans).filter(function(k) { return k !== 'steps'; }).map(function(k) {
             var a = ans[k];
-            if (a.scope) return 'Q' + k + ': [' + a.scope[0] + '~' + a.scope[1] + ']';
-            if (a.value !== undefined) return 'Q' + k + ': ' + a.value;
-            return 'Q' + k + ': ?';
+            var v;
+            if (a.scope) v = '[' + a.scope[0] + '~' + a.scope[1] + ']';
+            else if (a.value !== undefined) v = String(a.value);
+            else v = '?';
+            var wrapped = (v.indexOf('$') >= 0) ? v : ('$' + v + '$');
+            return 'Q' + k + ': ' + wrapped;
           }).join('  ');
         } else if (!ans) ans = '未设置';
       } else if (q.type === 'subjective' && ans && ans.reference) {
@@ -153,6 +170,7 @@
         var ansObj = q.answer || {};
         var userAnswers = [];
         try { userAnswers = JSON.parse(item.selectedAnswer); } catch(e) {}
+        var isStepsQ = !!ansObj.steps;  // 步骤题不判 isRight（答案可能是 LaTeX）
         subQuestions.forEach(function(sq) {
           var id = sq.id;
           var ua = userAnswers.find(function(u) { return String(u.qid) === String(id); });
@@ -164,12 +182,13 @@
             else if (correct.value !== undefined) correctStr = String(correct.value);
             else correctStr = '?';
           }
-          var isRight = correct && (
-            correct.scope
+          var isRight = false;
+          if (!isStepsQ && correct) {
+            isRight = correct.scope
               ? (parseFloat(userVal) >= correct.scope[0] && parseFloat(userVal) <= correct.scope[1])
-              : correct.value !== undefined && Math.abs(parseFloat(userVal) - correct.value) < 0.001
-          );
-          html += '<div class="detail-opt' + (isRight ? ' correct' : ' wrong') + '">' +
+              : correct.value !== undefined && Math.abs(parseFloat(userVal) - correct.value) < 0.001;
+          }
+          html += '<div class="detail-opt' + (isRight ? ' correct' : (isStepsQ ? '' : ' wrong')) + '">' +
             window.formatOptionQuotes(escHtml(sq.text)) + '<br><span style="font-size:12px;color:#888">你的答案：' + escHtml(userVal) +
             ' | 正确答案：' + correctStr + '</span></div>';
         });

@@ -248,16 +248,84 @@
   function calcStepScore(matchRatio, points) {
     points = points || 1;
     var raw = points * matchRatio;
-    var score = Math.floor(raw); // 向下取整
+    // 四舍五入（如 3 分题 0.9 匹配 → 2.7 → 3 分；0.83 → 2.49 → 2 分）
+    // 之前 Math.floor 太严，0.9 匹配只给 2 分，导致 0.67 < 0.75 比例不通过
+    var score = Math.round(raw);
     if (points === 1 && score < 1) score = 0; // 1 分题最少 0 分
     if (score < 0) score = 0;
+    if (score > points) score = points; // 上限保护
     return score;
+  }
+
+  // 计算中文字符占比（说明型步骤识别）
+  // 忽略空格、LaTeX 命令符（\）、大括号、算术符号、中英文标点
+  function chineseCharRatio(s) {
+    if (!s) return 0;
+    var hanCount = 0, total = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c === 0x20) continue;       // 半角空格
+      if (c === 0x3000) continue;     // 全角空格
+      if (c === 0x5C) { i++; continue; } // \ 跳过下一个字符（LaTeX 命令）
+      if (c === 0x7B || c === 0x7D) continue; // { } 大括号
+      if (c === 0x28 || c === 0x29) continue; // ( ) 小括号
+      // 半角算术
+      if (c === 0x2B || c === 0x2D || c === 0x2A || c === 0x2F || c === 0x3D) continue;
+      if (c === 0x3C || c === 0x3E) continue; // < >
+      // 半角标点
+      if (c === 0x2C || c === 0x3B || c === 0x3A) continue; // , ; :
+      // 全角标点
+      if (c === 0xFF0C || c === 0xFF1B || c === 0xFF1A) continue; // ， ；
+      if (c === 0xFF08 || c === 0xFF09) continue; // （ ）
+      if (c === 0x3002) continue; // 。
+      total++;
+      if (c >= 0x4E00 && c <= 0x9FFF) hanCount++;
+    }
+    if (total === 0) return 0;
+    return hanCount / total;
   }
 
   // 评分单步
   function scoreStep(userAnswer, refAnswer, points) {
     var refTokens = parseLatexTokens(refAnswer);
     var userTokens = parseLatexTokens(userAnswer);
+
+    // 说明型步骤识别：参考答案中汉字占比 >= 60%
+    // 此种步骤：
+    //   - 留空 → 满分（说明型非关键步骤可不写）
+    //   - 写错 → 0 分（避免写反引导）
+    //   - 写对 → 满分
+    var refHanRatio = chineseCharRatio(refAnswer);
+    if (refHanRatio >= 0.6) {
+      var isEmpty = !userAnswer || userAnswer.trim() === '';
+      if (isEmpty) {
+        return {
+          score: points,
+          maxScore: points,
+          match: 1,
+          userTokens: [],
+          refTokens: refTokens,
+          missed: [],
+          isExplanatory: true
+        };
+      }
+      // 非空：按用户 token 与参考答案 token 的交集比例
+      var userSet = {};
+      userTokens.forEach(function(t) { userSet[t] = true; });
+      var matched = 0;
+      refTokens.forEach(function(t) { if (userSet[t]) matched++; });
+      var expMatch = refTokens.length > 0 ? matched / refTokens.length : 0;
+      return {
+        score: calcStepScore(expMatch, points),
+        maxScore: points,
+        match: expMatch,
+        userTokens: userTokens,
+        refTokens: refTokens,
+        missed: refTokens.filter(function(t) { return userTokens.indexOf(t) < 0; }),
+        isExplanatory: true
+      };
+    }
+
     var match = scoreStepMatch(userTokens, refTokens);
     var score = calcStepScore(match, points);
     return {
@@ -286,8 +354,9 @@
       var r = scoreStep(userValue, refValue, points);
       total += r.score;
       maxTotal += r.maxScore;
-      // 单问通过条件：单问得分率 >= 0.75
-      var subPassed = (r.maxScore > 0) && (r.score / r.maxScore >= 0.75);
+      // 单问通过条件：用原始匹配率（不取整），>= 0.75 视为通过
+      // 例：3 分题 0.8 匹配 → 实际 0.8 >= 0.75 应通过；UI 显示 2/3（Math.round 后）但本质通过
+      var subPassed = (r.maxScore > 0) && (r.match >= 0.75);
       details.push({
         qid: qid,
         userValue: userValue,

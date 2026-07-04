@@ -248,7 +248,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "\\bar{x} = \\dfrac{\\sum xf}{\\sum f}",
+                "value": "\\bar{x} = \\frac{\\sum xf}{\\sum f}",
                 "points": 2
             },
             "2": {
@@ -260,7 +260,7 @@
                 "points": 2
             },
             "4": {
-                "value": "\\bar{x} = \\dfrac{4280}{50} = 71.40 \\, \\blacksquare",
+                "value": "\\bar{x} = \\frac{4280}{50} = 71.40 \\, \\blacksquare",
                 "points": 3
             }
         }
@@ -317,15 +317,15 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "离散系数公式 $V_\\sigma = \\dfrac{\\sigma}{\\bar{x}}$",
+                "value": "离散系数公式 $V_\\sigma = \\frac{\\sigma}{\\bar{x}}$",
                 "points": 2
             },
             "2": {
-                "value": "$V_1 = \\dfrac{6}{50} = 0.12$",
+                "value": "$V_1 = \\frac{6}{50} = 0.12$",
                 "points": 2
             },
             "3": {
-                "value": "$V_2 = \\dfrac{8}{80} = 0.10$",
+                "value": "$V_2 = \\frac{8}{80} = 0.10$",
                 "points": 2
             },
             "4": {
@@ -414,11 +414,11 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "置信区间 $\\left(\\bar{x}-Z\\dfrac{\\sigma}{\\sqrt{n}},\\bar{x}+Z\\dfrac{\\sigma}{\\sqrt{n}}\\right)$",
+                "value": "置信区间 $\\left(\\bar{x}-Z\\frac{\\sigma}{\\sqrt{n}},\\bar{x}+Z\\frac{\\sigma}{\\sqrt{n}}\\right)$",
                 "points": 3
             },
             "2": {
-                "value": "标准误 $\\dfrac{\\sigma}{\\sqrt{n}} = \\dfrac{7.2}{\\sqrt{36}} = 1.20$",
+                "value": "标准误 $\\frac{\\sigma}{\\sqrt{n}} = \\frac{7.2}{\\sqrt{36}} = 1.20$",
                 "points": 2
             },
             "3": {
@@ -497,15 +497,15 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "三项移动平均 $M_t = \\dfrac{x_{t-1}+x_t+x_{t+1}}{3}$",
+                "value": "三项移动平均 $M_t = \\frac{x_{t-1}+x_t+x_{t+1}}{3}$",
                 "points": 2
             },
             "2": {
-                "value": "$M_2 = \\dfrac{26+29+27}{3}=27.3$",
+                "value": "$M_2 = \\frac{26+29+27}{3}=27.3$",
                 "points": 2
             },
             "3": {
-                "value": "$M_3 = \\dfrac{29+27+31}{3}=29.0;\\ M_4=30.3;\\ M_5=31.7;\\ M_6=32.7$",
+                "value": "$M_3 = \\frac{29+27+31}{3}=29.0;\\ M_4=30.3;\\ M_5=31.7;\\ M_6=32.7$",
                 "points": 4
             },
             "4": {
@@ -580,7 +580,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "拉氏数量指数 $\\bar{K}_q = \\dfrac{\\sum p_0 q_1}{\\sum p_0 q_0} \\times 100\\%$",
+                "value": "拉氏数量指数 $\\bar{K}_q = \\frac{\\sum p_0 q_1}{\\sum p_0 q_0} \\times 100\\%$",
                 "points": 2
             },
             "2": {
@@ -592,7 +592,7 @@
                 "points": 3
             },
             "4": {
-                "value": "$\\bar{K}_q = \\dfrac{3900}{3400} \\times 100\\% \\approx 114.71\\% \\, \\blacksquare$",
+                "value": "$\\bar{K}_q = \\frac{3900}{3400} \\times 100\\% \\approx 114.71\\% \\, \\blacksquare$",
                 "points": 3
             }
         }
@@ -663,7 +663,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "$r=\\dfrac{n\\sum xy-\\sum x\\sum y}{\\sqrt{[n\\sum x^2-(\\sum x)^2][n\\sum y^2-(\\sum y)^2]}}$",
+                "value": "$r=\\frac{n\\sum xy-\\sum x\\sum y}{\\sqrt{[n\\sum x^2-(\\sum x)^2][n\\sum y^2-(\\sum y)^2]}}$",
                 "points": 3
             },
             "2": {
@@ -675,7 +675,7 @@
                 "points": 2
             },
             "4": {
-                "value": "$r=\\dfrac{80}{80}=1.00 \\, \\blacksquare$",
+                "value": "$r=\\frac{80}{80}=1.00 \\, \\blacksquare$",
                 "points": 3
             }
         }
@@ -737,7 +737,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "加权调和平均 $\\bar{H}=\\dfrac{\\sum f}{\\sum \\dfrac{f}{x}}$",
+                "value": "加权调和平均 $\\bar{H}=\\frac{\\sum f}{\\sum \\frac{f}{x}}$",
                 "points": 2
             },
             "2": {
@@ -745,11 +745,11 @@
                 "points": 2
             },
             "3": {
-                "value": "$\\dfrac{f_1}{x_1}+\\dfrac{f_2}{x_2}+\\dfrac{f_3}{x_3}=\\dfrac{10}{20}+\\dfrac{20}{30}+\\dfrac{30}{40}\\approx1.9167$",
+                "value": "$\\frac{f_1}{x_1}+\\frac{f_2}{x_2}+\\frac{f_3}{x_3}=\\frac{10}{20}+\\frac{20}{30}+\\frac{30}{40}\\approx1.9167$",
                 "points": 3
             },
             "4": {
-                "value": "$\\bar{H}=\\dfrac{60}{1.9167}\\approx31.3 \\, \\blacksquare$",
+                "value": "$\\bar{H}=\\frac{60}{1.9167}\\approx31.3 \\, \\blacksquare$",
                 "points": 3
             }
         }
@@ -983,11 +983,11 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "样本容量公式 $n = \\left(\\dfrac{Z \\sigma}{E}\\right)^2$",
+                "value": "样本容量公式 $n = \\left(\\frac{Z \\sigma}{E}\\right)^2$",
                 "points": 2
             },
             "2": {
-                "value": "$n = \\left(\\dfrac{1.96 \\times 10}{2}\\right)^2 = 9.8^2$",
+                "value": "$n = \\left(\\frac{1.96 \\times 10}{2}\\right)^2 = 9.8^2$",
                 "points": 3
             },
             "3": {
@@ -1042,11 +1042,11 @@
                 "points": 2
             },
             "2": {
-                "value": "平均增长量 $\\bar{\\Delta} = \\dfrac{12+8+8}{3}$",
+                "value": "平均增长量 $\\bar{\\Delta} = \\frac{12+8+8}{3}$",
                 "points": 3
             },
             "3": {
-                "value": "$\\bar{\\Delta} = \\dfrac{28}{3} \\approx 9.33$",
+                "value": "$\\bar{\\Delta} = \\frac{28}{3} \\approx 9.33$",
                 "points": 2
             },
             "4": {
@@ -1097,11 +1097,11 @@
                 "points": 2
             },
             "2": {
-                "value": "$K_q = \\dfrac{K_{pq}}{K_p}$",
+                "value": "$K_q = \\frac{K_{pq}}{K_p}$",
                 "points": 2
             },
             "3": {
-                "value": "$K_q = \\dfrac{1.15}{1.08} \\approx 1.0648$",
+                "value": "$K_q = \\frac{1.15}{1.08} \\approx 1.0648$",
                 "points": 3
             },
             "4": {
@@ -1142,7 +1142,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "$b=\\dfrac{n\\sum xy - \\sum x \\sum y}{n\\sum x^2-(\\sum x)^2}$",
+                "value": "$b=\\frac{n\\sum xy - \\sum x \\sum y}{n\\sum x^2-(\\sum x)^2}$",
                 "points": 3
             },
             "2": {
@@ -1154,7 +1154,7 @@
                 "points": 2
             },
             "4": {
-                "value": "$b=\\dfrac{60}{240}=0.25 \\, \\blacksquare",
+                "value": "$b=\\frac{60}{240}=0.25 \\, \\blacksquare",
                 "points": 3
             }
         }
@@ -1262,7 +1262,7 @@
                 "points": 2
             },
             "3": {
-                "value": "组距 $d = \\dfrac{R}{k} = \\dfrac{84}{7} = 12$",
+                "value": "组距 $d = \\frac{R}{k} = \\frac{84}{7} = 12$",
                 "points": 3
             },
             "4": {
@@ -1316,7 +1316,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "缺上限开口组组中值 $= \\text{本组下限} + \\dfrac{\\text{相邻组距}}{2}$",
+                "value": "缺上限开口组组中值 $= \\text{本组下限} + \\frac{\\text{相邻组距}}{2}$",
                 "points": 3
             },
             "2": {
@@ -1324,7 +1324,7 @@
                 "points": 1
             },
             "3": {
-                "value": "组中值 $= 80 + \\dfrac{15}{2} = 87.5$",
+                "value": "组中值 $= 80 + \\frac{15}{2} = 87.5$",
                 "points": 3
             },
             "4": {
@@ -1382,11 +1382,11 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "$\\bar{x}=\\dfrac{12+15+18+21+24}{5}=18$",
+                "value": "$\\bar{x}=\\frac{12+15+18+21+24}{5}=18$",
                 "points": 2
             },
             "2": {
-                "value": "$\\sigma^2=\\dfrac{(12-18)^2+\\dots+(24-18)^2}{5}=18$",
+                "value": "$\\sigma^2=\\frac{(12-18)^2+\\dots+(24-18)^2}{5}=18$",
                 "points": 3
             },
             "3": {
@@ -1530,7 +1530,7 @@
                 "points": 1
             },
             "3": {
-                "value": "$d=\\dfrac{115}{7}\\approx16.43$，取整组距$d=17$",
+                "value": "$d=\\frac{115}{7}\\approx16.43$，取整组距$d=17$",
                 "points": 2
             },
             "4": {
@@ -1549,7 +1549,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "缺下限开口组组中值 $= \\text{本组上限} - \\dfrac{\\text{相邻组距}}{2}$",
+                "value": "缺下限开口组组中值 $= \\text{本组上限} - \\frac{\\text{相邻组距}}{2}$",
                 "points": 3
             },
             "2": {
@@ -1557,7 +1557,7 @@
                 "points": 1
             },
             "3": {
-                "value": "组中值 $= 30 - \\dfrac{12}{2} = 24$",
+                "value": "组中值 $= 30 - \\frac{12}{2} = 24$",
                 "points": 3
             },
             "4": {
@@ -1580,7 +1580,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "\\bar{x}=\\dfrac{10+20+30+40+50}{5}=30",
+                "value": "\\bar{x}=\\frac{10+20+30+40+50}{5}=30",
                 "points": 2
             },
             "2": {
@@ -1588,7 +1588,7 @@
                 "points": 3
             },
             "3": {
-                "value": "平均差 $A.D.=\\dfrac{\\sum|x-\\bar{x}|}{n}=\\dfrac{60}{5}=12$",
+                "value": "平均差 $A.D.=\\frac{\\sum|x-\\bar{x}|}{n}=\\frac{60}{5}=12$",
                 "points": 3
             },
             "4": {
@@ -1628,15 +1628,15 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "三项移动平均公式 $M_t=\\dfrac{x_{t-1}+x_t+x_{t+1}}{3}$",
+                "value": "三项移动平均公式 $M_t=\\frac{x_{t-1}+x_t+x_{t+1}}{3}$",
                 "points": 2
             },
             "2": {
-                "value": "$M_2=\\dfrac{12+15+19}{3}\\approx15.33,\\ M_3=\\dfrac{15+19+16}{3}\\approx16.67$",
+                "value": "$M_2=\\frac{12+15+19}{3}\\approx15.33,\\ M_3=\\frac{15+19+16}{3}\\approx16.67$",
                 "points": 3
             },
             "3": {
-                "value": "$M_4=\\dfrac{19+16+20}{3}\\approx18.33,\\ M_5=\\dfrac{16+20+18}{3}\\approx18.00,\\ M_6=\\dfrac{20+18+22}{3}=20.00$",
+                "value": "$M_4=\\frac{19+16+20}{3}\\approx18.33,\\ M_5=\\frac{16+20+18}{3}\\approx18.00,\\ M_6=\\frac{20+18+22}{3}=20.00$",
                 "points": 3
             },
             "4": {
@@ -1667,7 +1667,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "$\\bar{K}_q=\\dfrac{\\sum p_0 q_1}{\\sum p_0 q_0}\\times100\\%$",
+                "value": "$\\bar{K}_q=\\frac{\\sum p_0 q_1}{\\sum p_0 q_0}\\times100\\%$",
                 "points": 2
             },
             "2": {
@@ -1679,7 +1679,7 @@
                 "points": 3
             },
             "4": {
-                "value": "$\\bar{K}_q=\\dfrac{1160}{950}\\times100\\%\\approx122.11\\% \\, \\blacksquare$",
+                "value": "$\\bar{K}_q=\\frac{1160}{950}\\times100\\%\\approx122.11\\% \\, \\blacksquare$",
                 "points": 3
             }
         }
@@ -1712,7 +1712,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "$\\bar{K}_p=\\dfrac{\\sum p_1 q_1}{\\sum p_0 q_1}\\times100\\%$",
+                "value": "$\\bar{K}_p=\\frac{\\sum p_1 q_1}{\\sum p_0 q_1}\\times100\\%$",
                 "points": 2
             },
             "2": {
@@ -1724,7 +1724,7 @@
                 "points": 2
             },
             "4": {
-                "value": "$\\bar{K}_p=\\dfrac{1258}{1160}\\times100\\%\\approx108.45\\% \\, \\blacksquare$",
+                "value": "$\\bar{K}_p=\\frac{1258}{1160}\\times100\\%\\approx108.45\\% \\, \\blacksquare$",
                 "points": 4
             }
         }
@@ -1751,7 +1751,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "\\bar{x}=\\dfrac{65\\times10+75\\times20+85\\times10}{40}=75",
+                "value": "\\bar{x}=\\frac{65\\times10+75\\times20+85\\times10}{40}=75",
                 "points": 2
             },
             "2": {
@@ -1759,7 +1759,7 @@
                 "points": 3
             },
             "3": {
-                "value": "加权平均差 $A.D.=\\dfrac{\\sum f|x-\\bar{x}|}{\\sum f}=\\dfrac{200}{40}=5$",
+                "value": "加权平均差 $A.D.=\\frac{\\sum f|x-\\bar{x}|}{\\sum f}=\\frac{200}{40}=5$",
                 "points": 3
             },
             "4": {
@@ -1851,7 +1851,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "$Cov(x,y)=\\dfrac{\\sum(x-\\bar{x})(y-\\bar{y})}{n}$",
+                "value": "$Cov(x,y)=\\frac{\\sum(x-\\bar{x})(y-\\bar{y})}{n}$",
                 "points": 2
             },
             "2": {
@@ -1859,7 +1859,7 @@
                 "points": 2
             },
             "3": {
-                "value": "$Cov(x,y)=\\dfrac{12}{4}=3$",
+                "value": "$Cov(x,y)=\\frac{12}{4}=3$",
                 "points": 3
             },
             "4": {
@@ -1890,7 +1890,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "次数密度 $=\\dfrac{频数f}{组距d}$",
+                "value": "次数密度 $=\\frac{频数f}{组距d}$",
                 "points": 2
             },
             "2": {
@@ -1935,15 +1935,15 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "样本成数 $p=\\dfrac{186}{200}=0.93$",
+                "value": "样本成数 $p=\\frac{186}{200}=0.93$",
                 "points": 2
             },
             "2": {
-                "value": "$\\mu_p=\\sqrt{\\dfrac{p(1-p)}{n}}$",
+                "value": "$\\mu_p=\\sqrt{\\frac{p(1-p)}{n}}$",
                 "points": 2
             },
             "3": {
-                "value": "$\\mu_p=\\sqrt{\\dfrac{0.93\\times0.07}{200}}\\approx0.018$",
+                "value": "$\\mu_p=\\sqrt{\\frac{0.93\\times0.07}{200}}\\approx0.018$",
                 "points": 3
             },
             "4": {
@@ -1990,11 +1990,11 @@
                 "points": 2
             },
             "2": {
-                "value": "$\\hat{y}_6=\\dfrac{24+28+30}{3}$",
+                "value": "$\\hat{y}_6=\\frac{24+28+30}{3}$",
                 "points": 2
             },
             "3": {
-                "value": "$\\hat{y}_6=\\dfrac{82}{3}\\approx27.33$",
+                "value": "$\\hat{y}_6=\\frac{82}{3}\\approx27.33$",
                 "points": 3
             },
             "4": {
@@ -2340,7 +2340,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "\\bar{x}=\\dfrac{50\\times5+70\\times10+90\\times5}{20}=70",
+                "value": "\\bar{x}=\\frac{50\\times5+70\\times10+90\\times5}{20}=70",
                 "points": 2
             },
             "2": {
@@ -2393,7 +2393,7 @@
         "answer": {
             "steps": true,
             "1": {
-                "value": "正向标准化：$z=\\dfrac{x-\\min}{\\max-\\min}\\times100$",
+                "value": "正向标准化：$z=\\frac{x-\\min}{\\max-\\min}\\times100$",
                 "points": 2
             },
             "2": {
@@ -2466,6 +2466,52 @@
         "answer": {
             "reference": "1统计调查采集原始数据；2统计分组制表绘图整理；3描述统计计算均值、离散指标；4抽样推断用样本估计总体；5指数、时序、回归开展深度分析；6综合指标评价与趋势预测。",
             "min_match": 0.35
+        }
+    },
+    {
+        "sequence": 151,
+        "chapter": "第六章 时间数列分析",
+        "type": "calculation",
+        "difficulty": "medium",
+        "latex": true,
+        "question": "某农户全年1-12月鸡蛋产量（单位：kg）：32,36,45,42,50,48,55,53,49,44,38,35，配套月度产量折线图，采用三项移动平均消除月度随机波动，依次计算全部移动平均值",
+        "chart": {
+            "type": "line",
+            "data": [[1,32],[2,36],[3,45],[4,42],[5,50],[6,48],[7,55],[8,53],[9,49],[10,44],[11,38],[12,35]],
+            "xLabel": "月份",
+            "yLabel": "鸡蛋产量(kg)",
+            "title": "农户全年月度鸡蛋产量折线图"
+        },
+        "answer": {
+            "steps": true,
+            "1": {
+                "value": "三项移动平均公式：$M_t = \\frac{x_{t-1}+x_t+x_{t+1}}{3}$",
+                "points": 2
+            },
+            "2": {
+                "value": "$M_2=\\frac{32+36+45}{3}\\approx37.67,\\quad M_3=\\frac{36+45+42}{3}=41.00$",
+                "points": 2
+            },
+            "3": {
+                "value": "$M_4=\\frac{45+42+50}{3}\\approx45.67,\\quad M_5=\\frac{42+50+48}{3}\\approx46.67$",
+                "points": 2
+            },
+            "4": {
+                "value": "$M_6=\\frac{50+48+55}{3}\\approx51.00,\\quad M_7=\\frac{48+55+53}{3}\\approx52.00$",
+                "points": 2
+            },
+            "5": {
+                "value": "$M_8=\\frac{55+53+49}{3}\\approx52.33,\\quad M_9=\\frac{53+49+44}{3}\\approx48.67$",
+                "points": 2
+            },
+            "6": {
+                "value": "$M_{10}=\\frac{49+44+38}{3}\\approx43.67,\\quad M_{11}=\\frac{44+38+35}{3}\\approx39.00$",
+                "points": 2
+            },
+            "7": {
+                "value": "平滑序列：37.67,41.00,45.67,46.67,51.00,52.00,52.33,48.67,43.67,39.00 $\\, \\blacksquare$",
+                "points": 2
+            }
         }
     }
 ]

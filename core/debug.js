@@ -327,6 +327,7 @@
       var ans = q.answer || {};
       text = '【计算题答案】\n';
       Object.keys(ans).forEach(function(k) {
+        if (k === 'steps') return;  // 过滤步骤题标志位
         var a = ans[k];
         if (a.scope) text += '第' + k + '问: ' + a.scope[0] + ' ~ ' + a.scope[1];
         else if (a.value !== undefined) text += '第' + k + '问: ' + a.value;
@@ -356,7 +357,63 @@
       }
     }
     ansBox.textContent = text;
+    // 每次更新前清掉渲染标记（避免显示旧 data-latex-raw、跳过新内容渲染）
+    ansBox.classList.remove('latex-rendered');
+    ansBox.classList.remove('latex-skipped');
+    ansBox.removeAttribute('data-latex-raw');
+    ansBox.classList.add('latex-host');
+    // 渲染 LaTeX（$...$ 和 $$...$$）
+    if (window.latexizeAll) {
+      try { window.latexizeAll(ansBox); } catch (e) {}
+    }
     ansBox.classList.remove('hidden');
+  }
+
+  // 把当前题目的参考答案直接填到对应输入框（仅计算题/主观题生效）
+  function debugFillAnswers() {
+    if (!window.S.debugEnabled) return;
+    var q = window.S.quizQueue && window.S.quizQueue[window.S.currentIndex];
+    if (!q) return;
+    if (q.type === 'calculation') {
+      var ans = q.answer || {};
+      var isSteps = !!ans.steps;
+      var filledAny = false;
+      Object.keys(ans).forEach(function(k){
+        if (k === 'steps') return;
+        var sub = ans[k];
+        var input = document.getElementById('calc-input-' + k);
+        if (!input) return;
+        var val = '';
+        if (isSteps && sub && sub.value !== undefined) {
+          // 去掉首尾的 $ 包裹符（避免 LaTeX 输入框报错），内部 LaTeX 命令保留
+          val = String(sub.value).replace(/\$/g, '');
+        } else if (sub && sub.scope && sub.scope.length === 2) {
+          // 范围取中点
+          val = String(((sub.scope[0] + sub.scope[1]) / 2));
+        } else if (sub && sub.value !== undefined) {
+          val = String(sub.value).replace(/\$/g, '');
+        }
+        if (val) {
+          input.value = val;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          filledAny = true;
+        }
+      });
+      if (!filledAny) {
+        console.log('[debug] 找不到可填入的输入框（仅计算题/步骤题支持）');
+      }
+    } else if (q.type === 'subjective') {
+      var input2 = document.getElementById('subjective-input');
+      if (input2) {
+        var ref = (q.answer && q.answer.reference) || '';
+        input2.value = ref;
+        input2.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
+        console.log('[debug] 找不到主观题输入框');
+      }
+    } else {
+      console.log('[debug] 当前题目类型为 ' + q.type + '，"填入答案"仅对计算题/主观题生效');
+    }
   }
 
   function initDebugPanelDrag() {
@@ -986,6 +1043,7 @@
   window.resumeTimersForDebug = resumeTimersForDebug;
   window.debugHighlightAnswer = debugHighlightAnswer;
   window.debugShowAnswer = debugShowAnswer;
+  window.debugFillAnswers = debugFillAnswers;
   window.initDebugPanelDrag = initDebugPanelDrag;
   window.initDebugBall = initDebugBall;
   window.saveDebugBallPos = saveDebugBallPos;

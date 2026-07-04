@@ -38,6 +38,14 @@
     return { ticks: ticks, min: niceMin, max: niceMax };
   }
 
+  // 在刻度上额外留底部 padding（避免最小值柱/线高度为 0）
+  function padYRange(yRange, ratio) {
+    ratio = ratio || 0.05;
+    var span = yRange.max - yRange.min;
+    if (span <= 0) return yRange;
+    return { min: yRange.min - span * ratio, max: yRange.max };
+  }
+
   // 数值格式化（去除无意义的 0）
   function fmtNum(n) {
     if (Math.abs(n) >= 10000 || (Math.abs(n) < 0.01 && n !== 0)) {
@@ -92,25 +100,25 @@
     xTicks.ticks.forEach(function(v) {
       var px = pad.left + ((v - xRange.min) / xSpan) * chartW;
       svg.push('<line x1="' + px + '" y1="' + xAxisY + '" x2="' + px + '" y2="' + (xAxisY + 4) + '" stroke="#999"/>');
-      svg.push('<text x="' + px + '" y="' + (xAxisY + 16) + '" text-anchor="middle" font-size="11" fill="#666">' + fmtNum(v) + '</text>');
+      svg.push('<text x="' + px + '" y="' + (xAxisY + 16) + '" text-anchor="middle" font-size="11" fill="currentColor">' + fmtNum(v) + '</text>');
     });
     // Y 刻度
     var ySpan = yRange.max - yRange.min || 1;
     yTicks.ticks.forEach(function(v) {
       var py = pad.top + chartH - ((v - yRange.min) / ySpan) * chartH;
       svg.push('<line x1="' + (pad.left - 4) + '" y1="' + py + '" x2="' + pad.left + '" y2="' + py + '" stroke="#999"/>');
-      svg.push('<text x="' + (pad.left - 6) + '" y="' + (py + 4) + '" text-anchor="end" font-size="11" fill="#666">' + fmtNum(v) + '</text>');
+      svg.push('<text x="' + (pad.left - 6) + '" y="' + (py + 4) + '" text-anchor="end" font-size="11" fill="currentColor">' + fmtNum(v) + '</text>');
     });
 
     // 标签
     if (xLabel) {
-      svg.push('<text x="' + (pad.left + chartW / 2) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="12" fill="#333">' + xLabel + '</text>');
+      svg.push('<text x="' + (pad.left + chartW / 2) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="12" fill="currentColor">' + xLabel + '</text>');
     }
     if (yLabel) {
-      svg.push('<text x="' + 12 + '" y="' + (pad.top + chartH / 2) + '" text-anchor="middle" font-size="12" fill="#333" transform="rotate(-90 12 ' + (pad.top + chartH / 2) + ')">' + yLabel + '</text>');
+      svg.push('<text x="' + 12 + '" y="' + (pad.top + chartH / 2) + '" text-anchor="middle" font-size="12" fill="currentColor" transform="rotate(-90 12 ' + (pad.top + chartH / 2) + ')">' + yLabel + '</text>');
     }
     if (title) {
-      svg.push('<text x="' + (w / 2) + '" y="' + 18 + '" text-anchor="middle" font-size="14" font-weight="600" fill="#333">' + title + '</text>');
+      svg.push('<text x="' + (w / 2) + '" y="' + 18 + '" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">' + title + '</text>');
     }
   }
 
@@ -126,7 +134,7 @@
     var xTicks = niceTicks(xRange.min, xRange.max, 6);
     var yTicks = niceTicks(yRange.min, yRange.max, 5);
     xRange = { min: xTicks.min, max: xTicks.max };
-    yRange = { min: yTicks.min, max: yTicks.max };
+    yRange = padYRange({ min: yTicks.min, max: yTicks.max });
     var chartW = W - pad.left - pad.right;
     var chartH = H - pad.top - pad.bottom;
     var xSpan = xRange.max - xRange.min || 1;
@@ -186,7 +194,7 @@
     var xTicks = niceTicks(xRange.min, xRange.max, 6);
     var yTicks = niceTicks(yRange.min, yRange.max, 5);
     xRange = { min: xTicks.min, max: xTicks.max };
-    yRange = { min: yTicks.min, max: yTicks.max };
+    yRange = padYRange({ min: yTicks.min, max: yTicks.max });
     var chartW = W - pad.left - pad.right;
     var chartH = H - pad.top - pad.bottom;
     var xSpan = xRange.max - xRange.min || 1;
@@ -239,7 +247,7 @@
     var labels = data.map(function(d) { return d[0] != null ? d[0] : (d.label || ''); });
     var yRange = getRange(values);
     var yTicks = niceTicks(yRange.min, yRange.max, 5);
-    yRange = { min: yTicks.min, max: yTicks.max };
+    yRange = padYRange({ min: yTicks.min, max: yTicks.max });
     var chartW = W - pad.left - pad.right;
     var chartH = H - pad.top - pad.bottom;
     var ySpan = yRange.max - yRange.min || 1;
@@ -256,7 +264,7 @@
     yTicks.ticks.forEach(function(v) {
       var py = pad.top + chartH - ((v - yRange.min) / ySpan) * chartH;
       svg.push('<line x1="' + (yAxisX - 4) + '" y1="' + py + '" x2="' + yAxisX + '" y2="' + py + '" stroke="#999"/>');
-      svg.push('<text x="' + (yAxisX - 6) + '" y="' + (py + 4) + '" text-anchor="end" font-size="11" fill="#666">' + fmtNum(v) + '</text>');
+      svg.push('<text x="' + (yAxisX - 6) + '" y="' + (py + 4) + '" text-anchor="end" font-size="11" fill="currentColor">' + fmtNum(v) + '</text>');
     });
 
     // 柱
@@ -268,13 +276,13 @@
       var y0 = pad.top + chartH - h;
       svg.push('<rect class="qchart-bar" x="' + x0 + '" y="' + y0 + '" width="' + barW + '" height="' + h + '" fill="#4a90d9" data-i="' + i + '" data-x="' + label + '" data-y="' + val + '"/>');
       // 标签
-      svg.push('<text x="' + (x0 + barW/2) + '" y="' + (xAxisY + 14) + '" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-25 ' + (x0 + barW/2) + ' ' + (xAxisY + 14) + ')">' + label + '</text>');
+      svg.push('<text x="' + (x0 + barW/2) + '" y="' + (xAxisY + 14) + '" text-anchor="middle" font-size="11" fill="currentColor" transform="rotate(-25 ' + (x0 + barW/2) + ' ' + (xAxisY + 14) + ')">' + label + '</text>');
     });
     if (chart.yLabel) {
-      svg.push('<text x="' + 12 + '" y="' + (pad.top + chartH/2) + '" text-anchor="middle" font-size="12" fill="#333" transform="rotate(-90 12 ' + (pad.top + chartH/2) + ')">' + chart.yLabel + '</text>');
+      svg.push('<text x="' + 12 + '" y="' + (pad.top + chartH/2) + '" text-anchor="middle" font-size="12" fill="currentColor" transform="rotate(-90 12 ' + (pad.top + chartH/2) + ')">' + chart.yLabel + '</text>');
     }
     if (chart.title) {
-      svg.push('<text x="' + (W/2) + '" y="' + 18 + '" text-anchor="middle" font-size="14" font-weight="600" fill="#333">' + chart.title + '</text>');
+      svg.push('<text x="' + (W/2) + '" y="' + 18 + '" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">' + chart.title + '</text>');
     }
     svg.push('</svg>');
     container.innerHTML = svg.join('');
@@ -354,15 +362,11 @@
   }
 
   // 兼容：题目可能有 q.chart 或 q.table
+  // 注意：q.table 旧字段由 calc-table-wrap 独立渲染，这里不再兜底，避免重复
   function getChartSpec(q) {
     if (!q) return null;
     if (q.chart && q.chart.type) {
-      // 已经是标准 chart 字段
-      if (q.chart.type === 'table') return q.chart;
       return q.chart;
-    }
-    if (q.table) {
-      return { type: 'table', headers: q.table.headers || [], rows: q.table.rows || [], caption: q.table.caption || '' };
     }
     return null;
   }

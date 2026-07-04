@@ -164,4 +164,34 @@
     get: function() { return window.S.sourceSelection; },
     set: function(v) { window.S.sourceSelection = v; }
   });
+
+  // 子命名空间代理：让 S.debug.xxx、S.cylinder.xxx、S.infinite.xxx 等子键
+  // 桥接到顶层字段 S.debugXxx、S.cylinderXxx、S.infiniteXxx。
+  // 老代码 S.xxx 直接访问仍可用；新代码可写更可读的形式。
+  // 注意：Proxy 不参与序列化（localStorage 只看顶层字段），写入仍落到 S.debugXxx。
+  function makeNsProxy(target, prefix) {
+    return new Proxy({}, {
+      get: function(_, k) {
+        var real = prefix + k.charAt(0).toUpperCase() + k.slice(1);
+        return target[real];
+      },
+      set: function(_, k, v) {
+        var real = prefix + k.charAt(0).toUpperCase() + k.slice(1);
+        target[real] = v;
+        return true;
+      },
+      has: function(_, k) {
+        var real = prefix + k.charAt(0).toUpperCase() + k.slice(1);
+        return real in target;
+      },
+      deleteProperty: function(_, k) {
+        var real = prefix + k.charAt(0).toUpperCase() + k.slice(1);
+        delete target[real];
+        return true;
+      }
+    });
+  }
+  S.debug = makeNsProxy(S, 'debug');
+  S.cylinder = makeNsProxy(S, 'cylinder');
+  S.infinite = makeNsProxy(S, 'infinite');
 })();

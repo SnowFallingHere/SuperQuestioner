@@ -948,7 +948,8 @@ body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: va
   text-align: center;
 }
 .question-chart.hidden { display: none; }
-.qchart-svg { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto; }
+.qchart-svg { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto; color: var(--text); }
+.qchart-svg text { fill: currentColor !important; }
 .qchart-point { cursor: pointer; transition: r 0.15s; }
 .qchart-point:hover { r: 7; }
 .qchart-bar { cursor: pointer; transition: opacity 0.15s; }

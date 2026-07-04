@@ -254,6 +254,8 @@
     var allCorrect = true;
     var totalScore = 0, maxTotalScore = 0;
     var stepDetails = [];
+    // 输入框收集移到这里：步骤题与普通题都需记录用户答案到 wrongList
+    var inputs = document.querySelectorAll('.calc-input[data-qid]');
 
     if (isStepsMode) {
       // 步骤题评分：用 parseLatexTokens 匹配
@@ -289,7 +291,7 @@
       }
     } else {
       // 普通计算题评分：每问 decimals 容差校验
-      var inputs = document.querySelectorAll('.calc-input[data-qid]');
+      // inputs 已在 judgeCalculation 顶部收集，避免步骤题漏掉
       inputs.forEach(function(input) {
         var qid = input.dataset.qid;
         var decimals = parseInt(input.dataset.decimals || '2', 10);

@@ -55,6 +55,75 @@
     return attrs;
   }
 
+  /**
+   * 通用：单层柱状图（每个 bar 一个值，柱顶显示数字、柱底显示标签）
+   * 用于 type / chapter-correct / chapter-wrong / source 四个图。
+   * @param {Object} opts
+   * @param {string} opts.title     标题文字（不含 emoji）
+   * @param {number} [opts.W=600]   SVG viewBox 宽
+   * @param {number} [opts.H=420]   SVG viewBox 高
+   * @param {{top:number,right:number,bottom:number,left:number}} [opts.pad]
+   * @param {Array<{value:number,label:string,color:string,extraAttrs?:string,
+   *                barMin?:number,barMax?:number,barRatio?:number}>} opts.bars
+   * @param {number|null} [opts.labelAngle=null]  标签旋转角度，null 表示不旋转
+   * @param {number} [opts.labelOffset=35]        标签距 chartH 偏移（像素）
+   * @param {number} [opts.barOpacity=0.8]
+   * @param {number} [opts.barRx=2]
+   * @returns {string} HTML 字符串（含 h4 + svg + 滚动容器）
+   */
+  function drawSimpleBarChart(opts) {
+    var title = opts.title || '';
+    var W = opts.W || 600;
+    var H = opts.H || 420;
+    var PAD = opts.pad || { top: 40, right: 20, bottom: 110, left: 60 };
+    var bars = opts.bars || [];
+    var barOpacity = opts.barOpacity != null ? opts.barOpacity : 0.8;
+    var barRx = opts.barRx != null ? opts.barRx : 2;
+    var labelAngle = opts.labelAngle;
+    var labelOffset = opts.labelOffset || 35;
+    var labelFontSize = labelAngle != null ? 12 : 14;
+    var labelTextAnchor = labelAngle != null ? 'end' : 'middle';
+
+    var chartW = W - PAD.left - PAD.right;
+    var chartH = H - PAD.top - PAD.bottom;
+    var gap = chartW / Math.max(bars.length, 1);
+    var maxVal = Math.max.apply(null, bars.map(function(b) { return b.value; }).concat([1]));
+
+    var html = '<h4 style="margin:16px 0 6px;color:var(--text,#333)">📊 ' + escapeXml(title) + '</h4>'
+      + '<div style="max-width:100%;overflow-x:auto">'
+      + '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart-svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">'
+      + '<g transform="translate(' + PAD.left + ',' + PAD.top + ')">';
+
+    // Y 刻度
+    var yStep = Math.max(1, Math.ceil(maxVal / 5));
+    for (var v = 0; v <= maxVal + yStep; v += yStep) {
+      var y = chartH - (v / (maxVal || 1)) * chartH;
+      if (y < 0) continue;
+      html += '<line x1="0" y1="' + y + '" x2="' + chartW + '" y2="' + y + '" stroke="#ddd" stroke-dasharray="3,3"/>';
+      html += '<text x="-6" y="' + (y + 5) + '" text-anchor="end" font-size="14" fill="#999">' + v + '</text>';
+    }
+
+    // 柱
+    bars.forEach(function(b, i) {
+      var barH = (b.value / (maxVal || 1)) * chartH;
+      var cx = i * gap + gap / 2;
+      var bw = Math.max(b.barMin || 14, Math.min(b.barMax || 60, gap * (b.barRatio || 0.6)));
+      var labelY = chartH + labelOffset;
+      var rotate = labelAngle != null
+        ? ' transform="rotate(' + labelAngle + ',' + cx + ',' + labelY + ')"'
+        : '';
+      html += '<rect x="' + (cx - bw/2) + '" y="' + (chartH - barH) + '" width="' + bw + '" height="' + Math.max(barH, 1)
+        + '" fill="' + b.color + '" opacity="' + barOpacity + '" rx="' + barRx + '"' + (b.extraAttrs || '') + '/>';
+      html += '<text x="' + cx + '" y="' + (chartH - barH - 8) + '" text-anchor="middle" font-size="14" fill="'
+        + b.color + '" font-weight="600">' + b.value + '</text>';
+      html += '<text x="' + cx + '" y="' + labelY + '" text-anchor="' + labelTextAnchor + '" font-size="'
+        + labelFontSize + '" fill="#333"' + rotate + '>' + escapeXml(b.label) + '</text>';
+    });
+
+    html += '</g></svg></div>';
+    return html;
+  }
+
   // 单例 tooltip
   var _chartTooltipEl = null;
   function getChartTooltipEl() {
@@ -307,37 +376,21 @@
     var types = Object.keys(typeMap);
     if (types.length === 0) return '';
     var TYPE_LABELS = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观' };
-    var W = 600, H = 480, PAD = { top: 40, right: 20, bottom: 110, left: 60 };
-    var chartW = W - PAD.left - PAD.right;
-    var chartH = H - PAD.top - PAD.bottom;
-    var gap = chartW / Math.max(types.length, 1);
-    var maxVal = Math.max.apply(null, types.map(function(t) { return typeMap[t]; }).concat([1]));
-    var svg = '<h4 style="margin:16px 0 6px;color:var(--text,#333)">📊 各题型做题次数</h4>' +
-      '<div style="max-width:100%;overflow-x:auto">' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart-svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">' +
-      '<g transform="translate(' + PAD.left + ',' + PAD.top + ')">';
-    var yStep = Math.max(1, Math.ceil(maxVal / 5));
-    for (var v = 0; v <= maxVal + yStep; v += yStep) {
-      var y = chartH - (v / (maxVal || 1)) * chartH;
-      if (y < 0) continue;
-      svg += '<line x1="0" y1="' + y + '" x2="' + chartW + '" y2="' + y + '" stroke="#ddd" stroke-dasharray="3,3"/>';
-      svg += '<text x="-6" y="' + (y + 5) + '" text-anchor="end" font-size="14" fill="#999">' + v + '</text>';
-    }
-    types.forEach(function(t, i) {
-      var cnt = typeMap[t];
-      var barH = (cnt / (maxVal || 1)) * chartH;
-      var cx = i * gap + gap / 2;
-      var bw = Math.max(18, Math.min(60, gap * 0.6));
-      var item = { cnt: cnt, total: cnt };
-      var extraAttrs = chartBarAttrs('type', item, mostWrongIndex, mostCorrectIndex);
-      extraAttrs = extraAttrs.replace('class="chart-bar"', 'class="chart-bar" data-chart-type-label="' + escapeHtmlAttr(TYPE_LABELS[t] || t) + '"');
-      svg += '<rect x="' + (cx - bw/2) + '" y="' + (chartH - barH) + '" width="' + bw + '" height="' + Math.max(barH, 1) + '" fill="' + getColor(i) + '" opacity=".8" rx="2"' + extraAttrs + '/>';
-      svg += '<text x="' + cx + '" y="' + (chartH - barH - 8) + '" text-anchor="middle" font-size="14" fill="' + getColor(i) + '" font-weight="600">' + cnt + '</text>';
+    var bars = types.map(function(t, i) {
       var label = TYPE_LABELS[t] || t;
-      svg += '<text x="' + cx + '" y="' + (chartH + 35) + '" text-anchor="middle" font-size="14" fill="#333">' + label + '</text>';
+      var item = { cnt: typeMap[t], total: typeMap[t] };
+      var extraAttrs = chartBarAttrs('type', item, mostWrongIndex, mostCorrectIndex);
+      extraAttrs = extraAttrs.replace('class="chart-bar"', 'class="chart-bar" data-chart-type-label="' + escapeHtmlAttr(label) + '"');
+      return { value: typeMap[t], label: label, color: getColor(i), extraAttrs: extraAttrs, barMin: 18, barMax: 60 };
     });
-    svg += '</g></svg></div>';
-    return svg;
+    return drawSimpleBarChart({
+      title: '各题型做题次数',
+      W: 600, H: 480,
+      pad: { top: 40, right: 20, bottom: 110, left: 60 },
+      bars: bars,
+      labelAngle: null,
+      labelOffset: 35
+    });
   }
 
   function renderChapterCorrectChart(history, mostWrongIndex, mostCorrectIndex) {
@@ -345,35 +398,20 @@
     history.forEach(function(h) { if (h.correct) chMap[h.chapter] = (chMap[h.chapter] || 0) + 1; });
     var chapters = Object.keys(chMap).filter(function(ch) { return chMap[ch] > 0; });
     if (chapters.length === 0) return '';
-    var W = 600, H = 420, PAD = { top: 40, right: 20, bottom: 130, left: 60 };
-    var chartW = W - PAD.left - PAD.right;
-    var chartH = H - PAD.top - PAD.bottom;
-    var gap = chartW / Math.max(chapters.length, 1);
-    var maxVal = Math.max.apply(null, chapters.map(function(ch) { return chMap[ch]; }).concat([1]));
-    var svg = '<h4 style="margin:16px 0 6px;color:var(--text,#333)">📊 各章节正确次数</h4>' +
-      '<div style="max-width:100%;overflow-x:auto">' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart-svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">' +
-      '<g transform="translate(' + PAD.left + ',' + PAD.top + ')">';
-    var yStep = Math.max(1, Math.ceil(maxVal / 5));
-    for (var v = 0; v <= maxVal + yStep; v += yStep) {
-      var y = chartH - (v / (maxVal || 1)) * chartH;
-      if (y < 0) continue;
-      svg += '<line x1="0" y1="' + y + '" x2="' + chartW + '" y2="' + y + '" stroke="#ddd" stroke-dasharray="3,3"/>';
-      svg += '<text x="-6" y="' + (y + 5) + '" text-anchor="end" font-size="14" fill="#999">' + v + '</text>';
-    }
-    chapters.forEach(function(ch, i) {
+    var bars = chapters.map(function(ch) {
       var cnt = chMap[ch];
-      var barH = (cnt / (maxVal || 1)) * chartH;
-      var cx = i * gap + gap / 2;
-      var bw = Math.max(14, Math.min(60, gap * 0.6));
       var item = { chapter: ch, cnt: cnt };
       var extraAttrs = chartBarAttrs('chapter-correct', item, mostWrongIndex, mostCorrectIndex);
-      svg += '<rect x="' + (cx - bw/2) + '" y="' + (chartH - barH) + '" width="' + bw + '" height="' + Math.max(barH, 1) + '" fill="#27ae60" opacity=".8" rx="2"' + extraAttrs + '/>';
-      svg += '<text x="' + cx + '" y="' + (chartH - barH - 8) + '" text-anchor="middle" font-size="14" fill="#27ae60" font-weight="600">' + cnt + '</text>';
-      svg += '<text x="' + cx + '" y="' + (chartH + 42) + '" text-anchor="end" font-size="12" fill="#333" transform="rotate(-22,' + cx + ',' + (chartH + 42) + ')">' + ch + '</text>';
+      return { value: cnt, label: ch, color: '#27ae60', extraAttrs: extraAttrs, barMin: 14, barMax: 60 };
     });
-    svg += '</g></svg></div>';
-    return svg;
+    return drawSimpleBarChart({
+      title: '各章节正确次数',
+      W: 600, H: 420,
+      pad: { top: 40, right: 20, bottom: 130, left: 60 },
+      bars: bars,
+      labelAngle: -22,
+      labelOffset: 42
+    });
   }
 
   function renderChapterWrongChart(history, mostWrongIndex) {
@@ -381,35 +419,20 @@
     history.forEach(function(h) { if (!h.correct) chMap[h.chapter] = (chMap[h.chapter] || 0) + 1; });
     var chapters = Object.keys(chMap).filter(function(ch) { return chMap[ch] > 0; });
     if (chapters.length === 0) return '';
-    var W = 600, H = 420, PAD = { top: 40, right: 20, bottom: 130, left: 60 };
-    var chartW = W - PAD.left - PAD.right;
-    var chartH = H - PAD.top - PAD.bottom;
-    var gap = chartW / Math.max(chapters.length, 1);
-    var maxVal = Math.max.apply(null, chapters.map(function(ch) { return chMap[ch]; }).concat([1]));
-    var svg = '<h4 style="margin:16px 0 6px;color:var(--text,#333)">📊 各章节错误次数</h4>' +
-      '<div style="max-width:100%;overflow-x:auto">' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart-svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">' +
-      '<g transform="translate(' + PAD.left + ',' + PAD.top + ')">';
-    var yStep = Math.max(1, Math.ceil(maxVal / 5));
-    for (var v = 0; v <= maxVal + yStep; v += yStep) {
-      var y = chartH - (v / (maxVal || 1)) * chartH;
-      if (y < 0) continue;
-      svg += '<line x1="0" y1="' + y + '" x2="' + chartW + '" y2="' + y + '" stroke="#ddd" stroke-dasharray="3,3"/>';
-      svg += '<text x="-6" y="' + (y + 5) + '" text-anchor="end" font-size="14" fill="#999">' + v + '</text>';
-    }
-    chapters.forEach(function(ch, i) {
+    var bars = chapters.map(function(ch) {
       var cnt = chMap[ch];
-      var barH = (cnt / (maxVal || 1)) * chartH;
-      var cx = i * gap + gap / 2;
-      var bw = Math.max(14, Math.min(60, gap * 0.6));
       var item = { chapter: ch, cnt: cnt };
       var extraAttrs = chartBarAttrs('chapter-wrong', item, mostWrongIndex);
-      svg += '<rect x="' + (cx - bw/2) + '" y="' + (chartH - barH) + '" width="' + bw + '" height="' + Math.max(barH, 1) + '" fill="#e74c3c" opacity=".8" rx="2"' + extraAttrs + '/>';
-      svg += '<text x="' + cx + '" y="' + (chartH - barH - 8) + '" text-anchor="middle" font-size="14" fill="#e74c3c" font-weight="600">' + cnt + '</text>';
-      svg += '<text x="' + cx + '" y="' + (chartH + 42) + '" text-anchor="end" font-size="12" fill="#333" transform="rotate(-22,' + cx + ',' + (chartH + 42) + ')">' + ch + '</text>';
+      return { value: cnt, label: ch, color: '#e74c3c', extraAttrs: extraAttrs, barMin: 14, barMax: 60 };
     });
-    svg += '</g></svg></div>';
-    return svg;
+    return drawSimpleBarChart({
+      title: '各章节错误次数',
+      W: 600, H: 420,
+      pad: { top: 40, right: 20, bottom: 130, left: 60 },
+      bars: bars,
+      labelAngle: -22,
+      labelOffset: 42
+    });
   }
 
   function renderSourceCountChart(history, mostWrongIndex, mostCorrectIndex) {
@@ -417,35 +440,20 @@
     history.forEach(function(h) { srcMap[h.source] = (srcMap[h.source] || 0) + 1; });
     var sources = Object.keys(srcMap).filter(function(s) { return srcMap[s] > 0; });
     if (sources.length === 0) return '';
-    var W = 600, H = 460, PAD = { top: 40, right: 20, bottom: 170, left: 60 };
-    var chartW = W - PAD.left - PAD.right;
-    var chartH = H - PAD.top - PAD.bottom;
-    var gap = chartW / Math.max(sources.length, 1);
-    var maxVal = Math.max.apply(null, sources.map(function(s) { return srcMap[s]; }).concat([1]));
-    var svg = '<h4 style="margin:16px 0 6px;color:var(--text,#333)">📊 各题库做题次数</h4>' +
-      '<div style="max-width:100%;overflow-x:auto">' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart-svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">' +
-      '<g transform="translate(' + PAD.left + ',' + PAD.top + ')">';
-    var yStep = Math.max(1, Math.ceil(maxVal / 5));
-    for (var v = 0; v <= maxVal + yStep; v += yStep) {
-      var y = chartH - (v / (maxVal || 1)) * chartH;
-      if (y < 0) continue;
-      svg += '<line x1="0" y1="' + y + '" x2="' + chartW + '" y2="' + y + '" stroke="#ddd" stroke-dasharray="3,3"/>';
-      svg += '<text x="-6" y="' + (y + 5) + '" text-anchor="end" font-size="14" fill="#999">' + v + '</text>';
-    }
-    sources.forEach(function(s, i) {
+    var bars = sources.map(function(s, i) {
       var cnt = srcMap[s];
-      var barH = (cnt / (maxVal || 1)) * chartH;
-      var cx = i * gap + gap / 2;
-      var bw = Math.max(18, Math.min(100, gap * 0.6));
       var item = { source: s, cnt: cnt, total: cnt };
       var extraAttrs = chartBarAttrs('source', item, mostWrongIndex, mostCorrectIndex);
-      svg += '<rect x="' + (cx - bw/2) + '" y="' + (chartH - barH) + '" width="' + bw + '" height="' + Math.max(barH, 1) + '" fill="' + getColor(i) + '" opacity=".8" rx="2"' + extraAttrs + '/>';
-      svg += '<text x="' + cx + '" y="' + (chartH - barH - 8) + '" text-anchor="middle" font-size="14" fill="' + getColor(i) + '" font-weight="600">' + cnt + '</text>';
-      svg += '<text x="' + cx + '" y="' + (chartH + 52) + '" text-anchor="end" font-size="12" fill="#333" transform="rotate(-22,' + cx + ',' + (chartH + 52) + ')">' + s + '</text>';
+      return { value: cnt, label: s, color: getColor(i), extraAttrs: extraAttrs, barMin: 18, barMax: 100 };
     });
-    svg += '</g></svg></div>';
-    return svg;
+    return drawSimpleBarChart({
+      title: '各题库做题次数',
+      W: 600, H: 460,
+      pad: { top: 40, right: 20, bottom: 170, left: 60 },
+      bars: bars,
+      labelAngle: -22,
+      labelOffset: 52
+    });
   }
 
   // 章节顺序
@@ -603,6 +611,7 @@
   window.escapeXml = escapeXml;
   window.escapeAttr = escapeAttr;
   window.chartBarAttrs = chartBarAttrs;
+  window.drawSimpleBarChart = drawSimpleBarChart;
   window.getChartTooltipEl = getChartTooltipEl;
   window.hideChartTooltip = hideChartTooltip;
   window.showChartTooltipNear = showChartTooltipNear;
