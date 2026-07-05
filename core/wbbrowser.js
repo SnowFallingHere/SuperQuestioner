@@ -550,8 +550,8 @@
         var tipAttr = '';
         if (opt.tips) {
           var tipText = '';
-          if (opt.tips['属性']) tipText += '【' + opt.tips['属性'] + '】';
-          if (opt.tips['释义']) tipText += opt.tips['释义'];
+          if (opt.tips['attribution']) tipText += '【' + opt.tips['attribution'] + '】';
+          if (opt.tips['translation']) tipText += opt.tips['translation'];
           if (tipText) tipAttr = ' data-tip="' + esc(tipText) + '"';
         }
         html += '<div class="option' + (isCorrect ? ' correct' : '') + '" style="padding:10px 12px;margin:6px 0;border:1px solid #e5e5e5;border-radius:6px;cursor:default" ' + tipAttr + '>';

@@ -600,8 +600,8 @@
         var tipAttr = '';
         if (opt.tips) {
           var tipText = '';
-          if (opt.tips['属性']) tipText += '【' + opt.tips['属性'] + '】';
-          if (opt.tips['释义']) tipText += opt.tips['释义'];
+          if (opt.tips['attribution']) tipText += '【' + opt.tips['attribution'] + '】';
+          if (opt.tips['translation']) tipText += opt.tips['translation'];
           if (tipText) tipAttr = ' data-tip="' + escHtml(tipText) + '"';
         }
         html += '<div class="review-option' + (isCorrect ? ' correct' : ' neutral') + '" ' + tipAttr + '>' + label + (label ? '. ' : '') + window.formatOptionQuotes(escHtml(opt.text || '')) + (isCorrect ? ' ✓' : '') + '</div>';
