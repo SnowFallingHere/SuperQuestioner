@@ -1,0 +1,1830 @@
+[
+  {
+    "sequence": 1,
+    "chapter": "第一章 统计学总论",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "“ 统计 ”一词的基本含义是",
+    "answer": "D",
+    "options": [
+      {
+        "label": "A",
+        "text": "统计调查、统计整理、统计分析"
+      },
+      {
+        "label": "B",
+        "text": "统计设计、统计分组、统计计算"
+      },
+      {
+        "label": "C",
+        "text": "统计方法、统计分析、统计预测"
+      },
+      {
+        "label": "D",
+        "text": "统计科学、统计工作、统计资料"
+      }
+    ]
+  },
+  {
+    "sequence": 2,
+    "chapter": "第一章 统计学总论",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "调查某大学5000 名学生学习成绩，则总体单位是",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "5000 名学生"
+      },
+      {
+        "label": "B",
+        "text": "5000 名学生的学习成绩"
+      },
+      {
+        "label": "C",
+        "text": "每一名学生"
+      },
+      {
+        "label": "D",
+        "text": "每一名学生的学习成绩"
+      }
+    ]
+  },
+  {
+    "sequence": 3,
+    "chapter": "第一章 统计学总论",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列属于品质标志的是",
+    "answer": "B",
+    "options": [
+      {
+        "label": "A",
+        "text": "工人年龄"
+      },
+      {
+        "label": "B",
+        "text": "工人性别"
+      },
+      {
+        "label": "C",
+        "text": "工人体重"
+      },
+      {
+        "label": "D",
+        "text": "工人工资"
+      }
+    ]
+  },
+  {
+    "sequence": 4,
+    "chapter": "第一章 统计学总论",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列属于连续变量的是",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "职工人数"
+      },
+      {
+        "label": "B",
+        "text": "设备台数"
+      },
+      {
+        "label": "C",
+        "text": "职工工资总额"
+      },
+      {
+        "label": "D",
+        "text": "生猪存栏头数"
+      }
+    ]
+  },
+  {
+    "sequence": 5,
+    "chapter": "第一章 统计学总论",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列指标中，必须以整数形式进行统计，属于离散型变量的是",
+    "answer": "D",
+    "options": [
+      {
+        "label": "A",
+        "text": "工资总额"
+      },
+      {
+        "label": "B",
+        "text": "股价指数"
+      },
+      {
+        "label": "C",
+        "text": "恩格尔系数"
+      },
+      {
+        "label": "D",
+        "text": "设备台数"
+      }
+    ]
+  },
+  {
+    "sequence": 6,
+    "chapter": "第一章 统计学总论",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "品质标志表示事物的质的特征，数量标志表示事物的量的特征，所以",
+    "answer": "AD",
+    "options": [
+      {
+        "label": "A",
+        "text": "数量标志可以用数值表示"
+      },
+      {
+        "label": "B",
+        "text": "品质标志可以用数值表示"
+      },
+      {
+        "label": "C",
+        "text": "数量标志不可以用数值表示"
+      },
+      {
+        "label": "D",
+        "text": "品质标志不可以用数值表示"
+      }
+    ]
+  },
+  {
+    "sequence": 7,
+    "chapter": "第一章 统计学总论",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "某企业是总体单位，数量标志有",
+    "answer": "BCD",
+    "options": [
+      {
+        "label": "A",
+        "text": "职工人数"
+      },
+      {
+        "label": "B",
+        "text": "月平均工资"
+      },
+      {
+        "label": "C",
+        "text": "年工资总额"
+      },
+      {
+        "label": "D",
+        "text": "产品合格率"
+      }
+    ]
+  },
+  {
+    "sequence": 8,
+    "chapter": "第一章 统计学总论",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "总量指标的计量单位有",
+    "answer": "ABC",
+    "options": [
+      {
+        "label": "A",
+        "text": "实物单位"
+      },
+      {
+        "label": "B",
+        "text": "价值单位"
+      },
+      {
+        "label": "C",
+        "text": "劳动单位"
+      },
+      {
+        "label": "D",
+        "text": "变量单位"
+      }
+    ]
+  },
+  {
+    "sequence": 9,
+    "chapter": "第一章 统计学总论",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "参数是待定的未知常数，可通过普查等全面调查方式获得，也可通过随机抽样方式科学推断而来。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 10,
+    "chapter": "第一章 统计学总论",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "统计和数学研究的都是数据，两者没有什么差别。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 11,
+    "chapter": "第一章 统计学总论",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "所有统计数据都是用数字表示的。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 12,
+    "chapter": "第一章 统计学总论",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "绝对数表明现象所达到的规模或水平。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 13,
+    "chapter": "第一章 统计学总论",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "统计研究的对象是客观现象总体的数量特征及其联系，而非有关某一个体的具体情况。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 14,
+    "chapter": "第二章 统计调查",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "工业企业生产设备普查中，企业的每一 台生产设备是",
+    "answer": "B",
+    "options": [
+      {
+        "label": "A",
+        "text": "调查对象"
+      },
+      {
+        "label": "B",
+        "text": "调查单位"
+      },
+      {
+        "label": "C",
+        "text": "调查项目"
+      },
+      {
+        "label": "D",
+        "text": "填报单位"
+      }
+    ]
+  },
+  {
+    "sequence": 15,
+    "chapter": "第二章 统计调查",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "对某市占成交额比重大的 7 个大型集市贸易市场的成交额进行调查，这种调查的组织方式是",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "普查"
+      },
+      {
+        "label": "B",
+        "text": "抽样调查"
+      },
+      {
+        "label": "C",
+        "text": "重点调查"
+      },
+      {
+        "label": "D",
+        "text": "典型调查"
+      }
+    ]
+  },
+  {
+    "sequence": 16,
+    "chapter": "第二章 统计调查",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "统计调查按调查范围不同，可以分为全面调查和非全面调查。普查属于全面调查；抽样调查、重点调查和典型调查都属于非全面调查。调查大庆、胜利等几个油田来了解我国石油生产的基本情况，这种调查方式属于",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "普查"
+      },
+      {
+        "label": "B",
+        "text": "抽样调查"
+      },
+      {
+        "label": "C",
+        "text": "重点调查"
+      },
+      {
+        "label": "D",
+        "text": "典型调查"
+      }
+    ]
+  },
+  {
+    "sequence": 17,
+    "chapter": "第二章 统计调查",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "以下哪种统计调查组织方式是可主观选择对象，能对单位进行深入细致的调查，可以及时发现新情况、新问题，探索事物发展变化的趋势，进而形成科学的预见。",
+    "answer": "D",
+    "options": [
+      {
+        "label": "A",
+        "text": "普查"
+      },
+      {
+        "label": "B",
+        "text": "抽样调查"
+      },
+      {
+        "label": "C",
+        "text": "重点调查"
+      },
+      {
+        "label": "D",
+        "text": "典型调查"
+      }
+    ]
+  },
+  {
+    "sequence": 18,
+    "chapter": "第二章 统计调查",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "目前我国统计调查种类按组织方式分主要有",
+    "answer": "AB",
+    "options": [
+      {
+        "label": "A",
+        "text": "统计报表"
+      },
+      {
+        "label": "B",
+        "text": "专门调查"
+      },
+      {
+        "label": "C",
+        "text": "全面调查"
+      },
+      {
+        "label": "D",
+        "text": "经常性调查"
+      }
+    ]
+  },
+  {
+    "sequence": 19,
+    "chapter": "第二章 统计调查",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "普查一般属于",
+    "answer": "ABC",
+    "options": [
+      {
+        "label": "A",
+        "text": "全面调查"
+      },
+      {
+        "label": "B",
+        "text": "一次性调查"
+      },
+      {
+        "label": "C",
+        "text": "专门调查"
+      },
+      {
+        "label": "D",
+        "text": "经常性调查"
+      }
+    ]
+  },
+  {
+    "sequence": 20,
+    "chapter": "第二章 统计调查",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "为了了解工业企业的生产经营状况，进行工业企业普查，则每个工业企业是",
+    "answer": "BC",
+    "options": [
+      {
+        "label": "A",
+        "text": "调查单位"
+      },
+      {
+        "label": "B",
+        "text": "填报单位"
+      },
+      {
+        "label": "C",
+        "text": "总体单位"
+      },
+      {
+        "label": "D",
+        "text": "调查对象"
+      }
+    ]
+  },
+  {
+    "sequence": 21,
+    "chapter": "第二章 统计调查",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "统计调查过程必须达到以下基本要求",
+    "answer": "ABC",
+    "options": [
+      {
+        "label": "A",
+        "text": "准确性"
+      },
+      {
+        "label": "B",
+        "text": "及时性"
+      },
+      {
+        "label": "C",
+        "text": "完整性"
+      },
+      {
+        "label": "D",
+        "text": "经济性"
+      }
+    ]
+  },
+  {
+    "sequence": 22,
+    "chapter": "第二章 统计调查",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "问卷设计时，核心问题往往置于问卷开头部分。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 23,
+    "chapter": "第二章 统计调查",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "全面调查和非全面调查获得的资料都是全面的。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 24,
+    "chapter": "第二章 统计调查",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "为全面调查学生的学习成绩，向学生班级辅导员进行调查，由辅导员填报数据，则辅导员是调查单位。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 25,
+    "chapter": "第二章 统计调查",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "年初，A企业进行全公司经营状况进行分析，调查2023年1月1日-2023年12月31日的经营数据，该项工作要求在2024年1月15日前完成。那么2024年1月1日-2024年1月15日是调查时间。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 26,
+    "chapter": "第四章 统计指标分析",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列标志变异指标中易受极端值影响的是。",
+    "answer": "A",
+    "options": [
+      {
+        "label": "A",
+        "text": "全距"
+      },
+      {
+        "label": "B",
+        "text": "标准差系数"
+      },
+      {
+        "label": "C",
+        "text": "平均数"
+      },
+      {
+        "label": "D",
+        "text": "标准差"
+      }
+    ]
+  },
+  {
+    "sequence": 27,
+    "chapter": "第四章 统计指标分析",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列指标属于时期指标的是。",
+    "answer": "B",
+    "options": [
+      {
+        "label": "A",
+        "text": "商品库存量"
+      },
+      {
+        "label": "B",
+        "text": "商品销售额"
+      },
+      {
+        "label": "C",
+        "text": "职工人数"
+      },
+      {
+        "label": "D",
+        "text": "商品库存额"
+      }
+    ]
+  },
+  {
+    "sequence": 28,
+    "chapter": "第四章 统计指标分析",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "计算计划完成情况相对指标时，分子和分母的数值。",
+    "answer": "D",
+    "options": [
+      {
+        "label": "A",
+        "text": "只能是绝对数"
+      },
+      {
+        "label": "B",
+        "text": "只能是相对数"
+      },
+      {
+        "label": "C",
+        "text": "只能是平均数"
+      },
+      {
+        "label": "D",
+        "text": "既可以是绝对数，也可以是相对数或平均数"
+      }
+    ]
+  },
+  {
+    "sequence": 29,
+    "chapter": "第四章 统计指标分析",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "计划规定商品销售额较上年增长3%，实际增长 5%，则商品销售额计划完成情况相对指标的计算方法为。",
+    "answer": "A",
+    "options": [
+      {
+        "label": "A",
+        "text": "105%/103%"
+      },
+      {
+        "label": "B",
+        "text": "3%/5%"
+      },
+      {
+        "label": "C",
+        "text": "103%/105%"
+      },
+      {
+        "label": "D",
+        "text": "5%/3%"
+      }
+    ]
+  },
+  {
+    "sequence": 30,
+    "chapter": "第四章 统计指标分析",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "按照反映现象的时间状况不同，总量指标可以分为 (",
+    "answer": "A",
+    "options": [
+      {
+        "label": "A",
+        "text": "时期指标和时点指标"
+      },
+      {
+        "label": "B",
+        "text": "单位总量和标志总量"
+      },
+      {
+        "label": "C",
+        "text": "实物指标和价值指标"
+      },
+      {
+        "label": "D",
+        "text": "数量指标和质量指标"
+      }
+    ]
+  },
+  {
+    "sequence": 31,
+    "chapter": "第四章 统计指标分析",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "加权算数平均数中的权数为",
+    "answer": "D",
+    "options": [
+      {
+        "label": "A",
+        "text": "变量值"
+      },
+      {
+        "label": "B",
+        "text": "变量值的总和"
+      },
+      {
+        "label": "C",
+        "text": "次数的总和"
+      },
+      {
+        "label": "D",
+        "text": "次数的比重"
+      }
+    ]
+  },
+  {
+    "sequence": 32,
+    "chapter": "第四章 统计指标分析",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "将所有的变量值都减去5，则以下说法正确的是",
+    "answer": "ABC",
+    "options": [
+      {
+        "label": "A",
+        "text": "算数平均数减去5"
+      },
+      {
+        "label": "B",
+        "text": "方差不变"
+      },
+      {
+        "label": "C",
+        "text": "标准差不变"
+      },
+      {
+        "label": "D",
+        "text": "算数平均数不变"
+      }
+    ]
+  },
+  {
+    "sequence": 33,
+    "chapter": "第四章 统计指标分析",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "标志变异指标可以。",
+    "answer": "ABCD",
+    "options": [
+      {
+        "label": "A",
+        "text": "反映总体各单位标志值的差异程度"
+      },
+      {
+        "label": "B",
+        "text": "衡量平均数的代表性"
+      },
+      {
+        "label": "C",
+        "text": "反映社会经济活动过程的节奏性"
+      },
+      {
+        "label": "D",
+        "text": "反映社会经济活动过程的均衡性"
+      }
+    ]
+  },
+  {
+    "sequence": 34,
+    "chapter": "第四章 统计指标分析",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "将总体各单位标志值的差异抽象化，相对测定标志变异程度的指标有。",
+    "answer": "AC",
+    "options": [
+      {
+        "label": "A",
+        "text": "标准差系数"
+      },
+      {
+        "label": "B",
+        "text": "平均差"
+      },
+      {
+        "label": "C",
+        "text": "平均差系数"
+      },
+      {
+        "label": "D",
+        "text": "全距"
+      }
+    ]
+  },
+  {
+    "sequence": 35,
+    "chapter": "第四章 统计指标分析",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "比较相对指标可用于。",
+    "answer": "CD",
+    "options": [
+      {
+        "label": "A",
+        "text": "实际水平与计划水平的比较"
+      },
+      {
+        "label": "B",
+        "text": "不同时期的比较"
+      },
+      {
+        "label": "C",
+        "text": "落后水平与先进水平的比较"
+      },
+      {
+        "label": "D",
+        "text": "不同国家、地区、部门之间的比较"
+      }
+    ]
+  },
+  {
+    "sequence": 36,
+    "chapter": "第四章 统计指标分析",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "不同总体间的标准差不能进行简单对比，这是因为。",
+    "answer": "BC",
+    "options": [
+      {
+        "label": "A",
+        "text": "总体单位数不一致"
+      },
+      {
+        "label": "B",
+        "text": "计量单位不一致"
+      },
+      {
+        "label": "C",
+        "text": "平均数不一致"
+      },
+      {
+        "label": "D",
+        "text": "标准差不一致"
+      }
+    ]
+  },
+  {
+    "sequence": 37,
+    "chapter": "第四章 统计指标分析",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "标志变异指标是衡量。",
+    "answer": "CD",
+    "options": [
+      {
+        "label": "A",
+        "text": "平均数离散程度的尺度"
+      },
+      {
+        "label": "B",
+        "text": "平均数稳定性的尺度"
+      },
+      {
+        "label": "C",
+        "text": "平均数代表性的尺度"
+      },
+      {
+        "label": "D",
+        "text": "标志变异性的尺度"
+      }
+    ]
+  },
+  {
+    "sequence": 38,
+    "chapter": "第四章 统计指标分析",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "门店的库存数是总量指标中的时点指标。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 39,
+    "chapter": "第四章 统计指标分析",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "平均指标按其反映的时间状况不同 , 分为静态平均数和动态平均数。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 40,
+    "chapter": "第四章 统计指标分析",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "各个变量值与算术平均数的离差之和等于1。( )",
+    "answer": "错误"
+  },
+  {
+    "sequence": 41,
+    "chapter": "第四章 统计指标分析",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "众数是所研究的变量数列中最大次数的变量值。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 42,
+    "chapter": "第四章 统计指标分析",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "时期指标的数值是通过连续登记取得的 , 时点指标的数值是通过间断登记取得的。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 43,
+    "chapter": "第四章 统计指标分析",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "当数据分布偏度较大时，众数更能代表数据的平均水平。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 44,
+    "chapter": "第四章 统计指标分析",
+    "type": "calculation",
+    "difficulty": "easy",
+    "question": "对10名成年人和10名幼儿的身高进行抽样调查，数据如下（单位：厘米）：平均数 标准差 成年组 177172 166169 170180 174172 173168 172.1 4.21 幼儿组 68 68 70 69 71 73 75 73 74 72 71.3 2.49 请问：（1）要比较成年组和幼儿组的身高差异，你会采用什么指标？为什么？（2）请比较分析，哪一组的身高差异更大？",
+    "answer": {
+      "steps": true,
+      "1": {
+        "value": "应采用离散系数（标准差系数）进行比较。因为两组数据均值不同，计量单位虽相同但水平差异大，不能直接用标准差比较离散程度。离散系数公式：$V_\\sigma = \\frac{\\sigma}{\\bar{x}}$",
+        "points": 3
+      },
+      "2": {
+        "value": "成年组离散系数：$V_1 = \\frac{4.21}{172.1} \\approx 0.0245 = 2.45\\%$",
+        "points": 2
+      },
+      "3": {
+        "value": "幼儿组离散系数：$V_2 = \\frac{2.49}{71.3} \\approx 0.0349 = 3.49\\%$",
+        "points": 2
+      },
+      "4": {
+        "value": "$3.49\\% > 2.45\\%$，幼儿组身高差异更大 $\\, \\blacksquare$",
+        "points": 3
+      }
+    },
+    "table": {
+      "headers": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "平均数",
+        "标准差"
+      ],
+      "rows": [
+        [
+          "成年组",
+          "177",
+          "172",
+          "166",
+          "169",
+          "170",
+          "180",
+          "174",
+          "172",
+          "173",
+          "168",
+          "172.1",
+          "4.21"
+        ],
+        [
+          "幼儿组",
+          "68",
+          "68",
+          "70",
+          "69",
+          "71",
+          "73",
+          "75",
+          "73",
+          "74",
+          "72",
+          "71.3",
+          "2.49"
+        ]
+      ]
+    },
+    "sub_questions": [
+      {
+        "id": 1,
+        "text": "要比较成年组和幼儿组的身高差异，你会采用什么指标？为什么？"
+      },
+      {
+        "id": 2,
+        "text": "请比较分析，哪一组的身高差异更大？"
+      }
+    ],
+    "latex": true
+  },
+  {
+    "sequence": 45,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列标志变异指标中，最容易受极端值影响的是。",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "标准差"
+      },
+      {
+        "label": "B",
+        "text": "离散系数"
+      },
+      {
+        "label": "C",
+        "text": "全距"
+      },
+      {
+        "label": "D",
+        "text": "方差"
+      }
+    ]
+  },
+  {
+    "sequence": 46,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "计算企业连续 3 年利润增长率的平均水平，应采用",
+    "answer": "B",
+    "options": [
+      {
+        "label": "A",
+        "text": "中位数"
+      },
+      {
+        "label": "B",
+        "text": "几何平均数"
+      },
+      {
+        "label": "C",
+        "text": "调和平均数"
+      },
+      {
+        "label": "D",
+        "text": "算术平均数"
+      }
+    ]
+  },
+  {
+    "sequence": 47,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "某地为推广先进企业的生产经营管理经验，对效益最好的几个企业进行调查，此种调查属于( )。2",
+    "answer": "A",
+    "options": [
+      {
+        "label": "A",
+        "text": "典型调查"
+      },
+      {
+        "label": "B",
+        "text": "全面调查"
+      },
+      {
+        "label": "C",
+        "text": "抽样调查"
+      },
+      {
+        "label": "D",
+        "text": "重点调查"
+      }
+    ]
+  },
+  {
+    "sequence": 48,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "按某一标志分组的结果表现为( )。",
+    "answer": "B",
+    "options": [
+      {
+        "label": "A",
+        "text": "组内差异性，组间差异性"
+      },
+      {
+        "label": "B",
+        "text": "组内同质性，组间差异性"
+      },
+      {
+        "label": "C",
+        "text": "组内同质性，组间同质性"
+      },
+      {
+        "label": "D",
+        "text": "组内差异性，组间同质性"
+      }
+    ]
+  },
+  {
+    "sequence": 49,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "对组距数列 “500 元以下、500-600 元、600-700 元”，其中 “500 元以下” 组的组中值为。",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "550 元"
+      },
+      {
+        "label": "B",
+        "text": "无法计算"
+      },
+      {
+        "label": "C",
+        "text": "450 元"
+      },
+      {
+        "label": "D",
+        "text": "500 元"
+      }
+    ]
+  },
+  {
+    "sequence": 50,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "对企业先按经济类型分组，再按企业规模分组，这样的分组，属于( )。",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "平行分组"
+      },
+      {
+        "label": "B",
+        "text": "简单分组"
+      },
+      {
+        "label": "C",
+        "text": "复合分组"
+      },
+      {
+        "label": "D",
+        "text": "再分组"
+      }
+    ]
+  },
+  {
+    "sequence": 51,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列属于时点指标的是。",
+    "answer": "A",
+    "options": [
+      {
+        "label": "A",
+        "text": "年末人口数"
+      },
+      {
+        "label": "B",
+        "text": "月工资总额"
+      },
+      {
+        "label": "C",
+        "text": "季度总产值"
+      },
+      {
+        "label": "D",
+        "text": "全年销售额"
+      }
+    ]
+  },
+  {
+    "sequence": 52,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列调查方式中，按随机原则选取调查单位且能推断总体特征的是。",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "重点调查"
+      },
+      {
+        "label": "B",
+        "text": "普查"
+      },
+      {
+        "label": "C",
+        "text": "抽样调查"
+      },
+      {
+        "label": "D",
+        "text": "典型调查"
+      }
+    ]
+  },
+  {
+    "sequence": 53,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "某研究部门准备在东莞市200万个家庭中抽取2000个家庭，推断该城市所有职工家庭的年人均收入。这项研究的样本是( )",
+    "answer": "A",
+    "options": [
+      {
+        "label": "A",
+        "text": "2000个家庭"
+      },
+      {
+        "label": "B",
+        "text": "2000个家庭年人均收入"
+      },
+      {
+        "label": "C",
+        "text": "200万个家庭年人均收入"
+      },
+      {
+        "label": "D",
+        "text": "200万个家庭"
+      }
+    ]
+  },
+  {
+    "sequence": 54,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "广东科技学院的一位研究人员希望估计该大学一年级新生在教科书上的花费。为此，他观察了200名新生在教科书上的花费，发现他们每个学期平均在教科书上的花费是250元。在研究中，该研究人员感兴趣的变量是( )",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "该大学的学生数"
+      },
+      {
+        "label": "B",
+        "text": "大学生的生活成本"
+      },
+      {
+        "label": "C",
+        "text": "该大学一年级新生的教科书费用"
+      },
+      {
+        "label": "D",
+        "text": "该大学新生的年龄"
+      }
+    ]
+  },
+  {
+    "sequence": 55,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "某班学生中男生占比 52%，女生占比 48%，这类指标属于。",
+    "answer": "B",
+    "options": [
+      {
+        "label": "A",
+        "text": "比较相对指标"
+      },
+      {
+        "label": "B",
+        "text": "结构相对指标"
+      },
+      {
+        "label": "C",
+        "text": "强度相对指标"
+      },
+      {
+        "label": "D",
+        "text": "比例相对指标"
+      }
+    ]
+  },
+  {
+    "sequence": 56,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列指标中属于强度相对指标的是。",
+    "answer": "D",
+    "options": [
+      {
+        "label": "A",
+        "text": "职工平均工资"
+      },
+      {
+        "label": "B",
+        "text": "合格品率"
+      },
+      {
+        "label": "C",
+        "text": "性别比"
+      },
+      {
+        "label": "D",
+        "text": "人口密度"
+      }
+    ]
+  },
+  {
+    "sequence": 57,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "当数据存在极端值时，更能反映数据集中趋势的指标是。",
+    "answer": "D",
+    "options": [
+      {
+        "label": "A",
+        "text": "几何平均数"
+      },
+      {
+        "label": "B",
+        "text": "算术平均数"
+      },
+      {
+        "label": "C",
+        "text": "标准差"
+      },
+      {
+        "label": "D",
+        "text": "中位数"
+      }
+    ]
+  },
+  {
+    "sequence": 58,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "以1949年为基期，2000 年为报告期，计算产品产值的平均发展速度应开( ) 次方。",
+    "answer": "A",
+    "options": [
+      {
+        "label": "A",
+        "text": "51"
+      },
+      {
+        "label": "B",
+        "text": "52"
+      },
+      {
+        "label": "C",
+        "text": "49"
+      },
+      {
+        "label": "D",
+        "text": "50"
+      }
+    ]
+  },
+  {
+    "sequence": 59,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "统计学存在和发展的基础是。",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "总体"
+      },
+      {
+        "label": "B",
+        "text": "指标"
+      },
+      {
+        "label": "C",
+        "text": "变异"
+      },
+      {
+        "label": "D",
+        "text": "数据"
+      }
+    ]
+  },
+  {
+    "sequence": 60,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列分组中属于按品质标志分组的是( )",
+    "answer": "C",
+    "options": [
+      {
+        "label": "A",
+        "text": "企业按计划完成程度分组"
+      },
+      {
+        "label": "B",
+        "text": "家庭按年收入分组"
+      },
+      {
+        "label": "C",
+        "text": "产品按品种分组"
+      },
+      {
+        "label": "D",
+        "text": "学生按考试分数分组"
+      }
+    ]
+  },
+  {
+    "sequence": 61,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "把总体中特征相似的个体归为一组，特征不同的分开，让数据的内部结构、组间差异显形，为决策提供依据。这是哪一种统计学的研究方法？",
+    "answer": "A",
+    "options": [
+      {
+        "label": "A",
+        "text": "统计分组法"
+      },
+      {
+        "label": "B",
+        "text": "综合指标法"
+      },
+      {
+        "label": "C",
+        "text": "归纳推断法"
+      },
+      {
+        "label": "D",
+        "text": "大量观察法"
+      }
+    ]
+  },
+  {
+    "sequence": 62,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "统计调查方案中，“调查时间” 指的是。",
+    "answer": "D",
+    "options": [
+      {
+        "label": "A",
+        "text": "数据汇总的时间"
+      },
+      {
+        "label": "B",
+        "text": "问卷发放的时间"
+      },
+      {
+        "label": "C",
+        "text": "调查工作的起讫时间"
+      },
+      {
+        "label": "D",
+        "text": "调查资料所属的时间"
+      }
+    ]
+  },
+  {
+    "sequence": 63,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "对占煤炭开采量75%的大矿井进行劳动生产率调查。这种调查方式属于( )",
+    "answer": "D",
+    "options": [
+      {
+        "label": "A",
+        "text": "全面调查"
+      },
+      {
+        "label": "B",
+        "text": "典型调查"
+      },
+      {
+        "label": "C",
+        "text": "概率调查"
+      },
+      {
+        "label": "D",
+        "text": "重点调查"
+      }
+    ]
+  },
+  {
+    "sequence": 64,
+    "chapter": "综合测试一",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "统计分组的关键问题是( )。",
+    "answer": "B",
+    "options": [
+      {
+        "label": "A",
+        "text": "确定全距和组距"
+      },
+      {
+        "label": "B",
+        "text": "确定分组标志"
+      },
+      {
+        "label": "C",
+        "text": "确定组距和组数"
+      },
+      {
+        "label": "D",
+        "text": "确定组距和组中值"
+      }
+    ]
+  },
+  {
+    "sequence": 65,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "直方图和条形图的用途相同，均可用于展示品质变量的分布特征。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 66,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "加权算术平均数的大小仅取决于各组变量值的大小，与权数无关。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 67,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "结构相对指标的各部分比重之和必然等于 100%。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 68,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "重点调查的重点单位是指在总体中占比最大的单位，其结果可用于推断总体总量。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 69,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "算术平均数受极端值影响较大，而中位数和众数受极端值影响较小。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 70,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "时期指标的数值可以累计相加，时点指标的数值则不能累计相加。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 71,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "任何一组数据都存在众数，且众数的数值一定位于数据的取值范围内。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 72,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "统计总体和总体单位的划分是相对的，随研究目的变化而变化。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 73,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "普查属于经常性调查，其调查结果可以直接推断总体。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 74,
+    "chapter": "综合测试一",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "当对比两个均值不同的总体的离散程度时，应采用离散系数而非标准差。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 75,
+    "chapter": "综合测试一",
+    "type": "subjective",
+    "difficulty": "easy",
+    "question": "简述统计学的产生和发展。",
+    "answer": {
+      "reference": "统计学产生于17世纪中叶，经历了三个主要阶段：1.古典统计学时期（17-18世纪）：政治算术学派（威廉·配第）和国势学派（康令）；2.近代统计学时期（19世纪）：数理统计学派（凯特勒）和社会统计学派；3.现代统计学时期（20世纪至今）：推断统计迅速发展，贝叶斯统计、非参数统计等分支不断完善，计算机技术推动统计方法广泛应用。",
+      "min_match": 0.25
+    }
+  },
+  {
+    "sequence": 76,
+    "chapter": "综合测试一",
+    "type": "subjective",
+    "difficulty": "easy",
+    "question": "请回答指标与标志的区别与联系。",
+    "answer": {
+      "reference": "区别：1.标志是说明总体单位特征的名称，指标是说明总体数量特征的概念和数值；2.标志有品质标志和数量标志之分，指标都用数值表示；3.标志一般不具备时间、地点等条件，完整的指标必须有时间、地点、范围。联系：1.许多指标的数值是由总体单位的数量标志汇总而来；2.指标与数量标志之间存在变换关系，随研究目的不同，总体与总体单位可以相互转化。",
+      "min_match": 0.25
+    }
+  },
+  {
+    "sequence": 77,
+    "chapter": "综合测试一",
+    "type": "subjective",
+    "difficulty": "easy",
+    "question": "什么是统计整理?具体包含哪些步骤?",
+    "answer": {
+      "reference": "统计整理是根据统计研究的目的，对调查所搜集到的原始资料进行科学的分组、汇总，使其条理化、系统化的工作过程。步骤包括：1.设计和编制统计整理方案；2.对原始资料进行审核（准确性、完整性、及时性）；3.对原始资料进行分组和汇总；4.编制统计表、绘制统计图；5.统计资料的积累和保管。",
+      "min_match": 0.25
+    }
+  },
+  {
+    "sequence": 78,
+    "chapter": "综合测试一",
+    "type": "subjective",
+    "difficulty": "easy",
+    "question": "相对指标和平均指标的异同?它们分别有哪些种类?",
+    "answer": {
+      "reference": "相同点：都是抽象化的综合指标，都反映现象的数量特征。不同点：相对指标反映现象间的数量对比关系，平均指标反映现象的一般水平。相对指标种类：结构相对指标、比例相对指标、比较相对指标、强度相对指标、动态相对指标、计划完成程度相对指标。平均指标种类：算术平均数、调和平均数、几何平均数、众数、中位数。",
+      "min_match": 0.25
+    }
+  },
+  {
+    "sequence": 79,
+    "chapter": "综合测试一",
+    "type": "calculation",
+    "difficulty": "easy",
+    "question": "某学院2024-2025学年第一学期《管理学》课程共考核320名本科生，其中成绩为优秀（90-100分）的有48人、良好（80-89分）的有96人、中等（70-79分）的有112人、及格（60-69分）的有44人、不及格（60分以下）的有20人。请填写下表中空缺数值，完成该课程成绩等级分布统计表。（1）填写各成绩等级对应的人数；（2）填写各成绩等级占总考核人数的百分比。",
+    "table": {
+      "headers": [
+        "成绩等级",
+        "分数区间（分）",
+        "对应人数（人）",
+        "占总考核人数比例（%）"
+      ],
+      "rows": [
+        [
+          "优秀",
+          "90-100",
+          "",
+          ""
+        ],
+        [
+          "良好",
+          "80-89",
+          "",
+          ""
+        ],
+        [
+          "中等",
+          "70-79",
+          "",
+          ""
+        ],
+        [
+          "及格",
+          "60-69",
+          "",
+          ""
+        ],
+        [
+          "不及格",
+          "60以下",
+          "",
+          ""
+        ],
+        [
+          "合计",
+          "-",
+          "",
+          "100"
+        ]
+      ]
+    },
+    "sub_questions": [
+      {
+        "id": 1,
+        "text": "填写每个成绩等级对应的人数，以及总考核人数合计值。"
+      },
+      {
+        "id": 2,
+        "text": "填写每个成绩等级人数占总考核人数的百分比。"
+      }
+    ],
+    "answer": {
+      "reference": "1.人数依次：48、96、112、44、20、320；2.占比依次：15、30、35、13.75、6.25"
+    }
+  },
+  {
+    "sequence": 80,
+    "chapter": "综合测试一",
+    "type": "calculation",
+    "difficulty": "easy",
+    "question": "某电商平台连续5个月的月度销售额（单位：万元）分别为：30、40、50、60、70。同时，该平台某类商品的日销量分组数据（总统计天数30天）：日销量10~20件频数5天、20~30件频数10天、30~40件频数10天、40~50件频数5天。（1）计算5个月销售额的算术平均数、几何平均数；（2）计算该类商品日销量的中位数、众数；（3）判断该日销量数据的分布形态。",
+    "table": {
+      "headers": [
+        "日销量（件）",
+        "10~20",
+        "20~30",
+        "30~40",
+        "40~50"
+      ],
+      "rows": [
+        [
+          "频数（天）",
+          "5",
+          "10",
+          "10",
+          "5"
+        ]
+      ]
+    },
+    "sub_questions": [
+      {
+        "id": 1,
+        "text": "计算5个月月度销售额的算术平均数与几何平均数（结果保留两位小数）。"
+      },
+      {
+        "id": 2,
+        "text": "根据日销量分组频数表，计算该商品日销量的中位数与众数，并判断数据分布形态。"
+      }
+    ],
+    "answer": {
+      "reference": "1.算术平均数50万元，几何平均数≈49.18万元；2.中位数30件，双众数25件、35件，数据为对称分布"
+    }
+  },
+  {
+    "sequence": 81,
+    "chapter": "综合测试一",
+    "type": "calculation",
+    "difficulty": "easy",
+    "question": "某工商管理专业收集50名2024届毕业生初次就业月薪原始数据，按月薪分组4000-4500、4500-5000、5000-5500、5500-6000、6000-6500、6500-7000、7000-7500、7500-8000，根据已知各组频数，直接填写下表空缺数值，无需书写计算公式。",
+    "table": {
+      "headers": [
+        "月薪分组（元）",
+        "频数（人）",
+        "频率（%）",
+        "频数密度",
+        "频率密度（%）",
+        "向上累计频数（人）",
+        "向上累计频率（%）"
+      ],
+      "rows": [
+        [
+          "4000-4500",
+          "2",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "4500-5000",
+          "8",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "5000-5500",
+          "8",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "5500-6000",
+          "6",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "6000-6500",
+          "8",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "6500-7000",
+          "6",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "7000-7500",
+          "6",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "7500-8000",
+          "6",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "合计",
+          "50",
+          "100",
+          "/",
+          "/",
+          "50",
+          "100"
+        ]
+      ]
+    },
+    "sub_questions": [
+      {
+        "id": 1,
+        "text": "依次填写各组的频率、频数密度、频率密度、向上累计频数、向上累计频率。"
+      }
+    ],
+    "answer": {
+      "reference": "频率：4、16、16、12、16、12、12、12；频数密度：0.004、0.016、0.016、0.012、0.016、0.012、0.012、0.012；频率密度：0.8、3.2、3.2、2.4、3.2、2.4、2.4、2.4；向上累计频数：2、10、18、24、32、38、44、50；向上累计频率：4、20、36、48、64、76、88、100"
+    }
+  },
+  {
+    "sequence": 82,
+    "chapter": "综合测试一",
+    "type": "calculation",
+    "difficulty": "easy",
+    "question": "某企业连续3年利润增长率分别为5%、8%、10%，要求分步计算三年利润平均增长率，写出核心计算公式与每一步计算过程，最终结果保留两位小数。",
+    "table": {
+      "headers": [
+        "年份",
+        "利润增长率"
+      ],
+      "rows": [
+        [
+          "第1年",
+          "5%"
+        ],
+        [
+          "第2年",
+          "8%"
+        ],
+        [
+          "第3年",
+          "10%"
+        ]
+      ]
+    },
+    "sub_questions": [
+      {
+        "id": 1,
+        "text": "写出平均增长率对应的几何平均数计算公式；依次计算每年增长发展速度、总发展倍数、平均发展速度、平均增长率。"
+      }
+    ],
+    "answer": {
+      "reference": "公式：平均增长率=³√[(1+r₁)(1+r₂)(1+r₃)]-1；总倍数=1.05×1.08×1.1=1.2474；平均发展速度≈1.075；平均增长率=7.50%"
+    }
+  }
+]

@@ -314,7 +314,7 @@
     else if (window.S.mode === 'wrongbook') info = '错题本 | ' + (window.S.currentIndex + 1) + '/' + window.S.quizQueue.length;
     document.getElementById('quiz-info').textContent = info;
 
-    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观' })[q.type] || '';
+    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空' })[q.type] || '';
     var diff = getDifficulty(q);
     var metaParts = [];
     if (q.chapter) metaParts.push(q.chapter);
@@ -377,6 +377,14 @@
 
     if (q.type === 'calculation') {
       window.renderCalculation(q, area);
+      var fb0 = document.getElementById('answer-feedback');
+      if (fb0) { fb0.className = 'answer-feedback'; fb0.textContent = ''; }
+      window.renderNotePanel(q);
+      if (window.latexizeAll) { try { window.latexizeAll(area); } catch(e) {} }
+      return;
+    }
+    if (q.type === 'fill_blank') {
+      window.renderFillBlank(q, area);
       var fb0 = document.getElementById('answer-feedback');
       if (fb0) { fb0.className = 'answer-feedback'; fb0.textContent = ''; }
       window.renderNotePanel(q);

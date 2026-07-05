@@ -46,6 +46,7 @@ node scripts/server.js
 │   ├── render.js           — 题目渲染 + 工具函数
 │   ├── judge.js            — 答题判定 + 步骤评分
 │   ├── latexInput.js       — 可视化 LaTeX 符号输入器
+│   ├── fillblank.js        — 填空题题型（choice / type 两种模式）
 │   ├── result.js           — 结果页 + 错题回顾
 │   ├── wbbrowser.js        — 错题本浏览
 │   ├── streak.js           — 连击显示
@@ -273,6 +274,66 @@ const QUIZ_SOURCES = [
 
 > 向后兼容：也支持旧版 `groups`（分组匹配）和 `keywords`（平铺关键词）格式。
 
+#### 填空题（`fill_blank`）
+
+题干内嵌 `{$A}`、`{$B}` 等占位符，渲染为可点击的 `_______`。支持两种模式：
+
+```json
+{
+  "sequence": 1,
+  "chapter": "阅读理解",
+  "type": "fill_blank",
+  "mode": "choice",
+  "difficulty": "medium",
+  "question": "This change is {$A} by a growing desire. Material items offer {$B} satisfaction.",
+  "options": [
+    { "label": "A", "text": "confronted" },
+    { "label": "B", "text": "explored" },
+    { "label": "C", "text": "lodging" },
+    { "label": "D", "text": "visually" },
+    { "label": "E", "text": "fulfillment" },
+    { "label": "F", "text": "adventurous" },
+    { "label": "G", "text": "fleeting" },
+    { "label": "H", "text": "shipper" },
+    { "label": "I", "text": "constraints" },
+    { "label": "J", "text": "inclination" },
+    { "label": "K", "text": "driven" },
+    { "label": "L", "text": "bear" },
+    { "label": "M", "text": "showcase" },
+    { "label": "N", "text": "premium" },
+    { "label": "O", "text": "ruling" }
+  ],
+  "answer": {
+    "1": "K",
+    "2": "G"
+  }
+}
+```
+
+- `mode`：`choice`（底部浮窗选选项）或 `type`（直接输入，支持 LaTeX）
+- `options`（仅 choice 模式）— 选项数组，`label` 为字母，`text` 为全文
+- `answer` — 字典，键为占位符序号（1, 2, ...），值为选项字母（choice）或文字（type）
+- 占位符 `{$A}`、`{$B}`、... `{$Z}` → `{$ZA}` → `{$ZB}` → ... 无限扩展（类似 Excel 列标）
+
+**choice 模式交互**：
+
+- 点击题干内 `_______` → 底部玻璃浮窗弹出选项字母
+- 选项只显示字母，hover 显示全文，点击展开按钮查看全部
+- 选完后自动切换到下一个未填空位（绿色脉冲高亮提示）
+- 浮窗不自动关闭，可反复切换空位修改答案
+- 已选选项显示半透明标记（可重新选择）
+
+**type 模式交互**：
+
+- 点击空位 → 聚焦对应 textarea（支持 LaTeX 工具栏）
+- 直接输入文字或公式
+
+**错题详情显示**：
+
+- 题干内 `{$X}` 替换为选项全文（绿色高亮下划线）
+- 末尾附选项表格（正确答案行高亮）
+- 不显示逐空列表
+
 ## LaTeX 公式显示
 
 题目/选项/答案中可直接写 LaTeX 公式（KaTeX 异步渲染，约 80KB gzip）：
@@ -283,6 +344,28 @@ const QUIZ_SOURCES = [
 | `$$...$$` | 独占公式块 | `$$\int_0^1 x dx = \frac{1}{2}$$` |
 
 支持的语法：分数 `\frac{}{}`、根号 `\sqrt{}`、上下标 `x^2` / `x_n`、希腊字母 `\alpha`–`\omega`、求和 `\sum`、积分 `\int`、矩阵 `\begin{pmatrix}...\end{pmatrix}`、方程组 `\begin{cases}...\end{cases}` 等（KaTeX 全部语法）。
+
+## 文本格式
+
+### 换行
+
+题干、章节名、选项中支持 `\n` 换行：
+
+| 输入 | 效果 |
+|------|------|
+| `\n` | `<br>` 换行 |
+| `\n\n` | 段落分隔 `</p><p>` |
+| `\n\n\n+` | 折叠为单段落分隔 |
+
+### 首行缩进
+
+文本开头加 `\i`，所有段落自动首行缩进 2 字符，后续 `\n` 分段即可，无需重复写 `\i`：
+
+```
+"\i这是第一段，会缩进。\n这是第二段，也缩进。\n这是第三段，也缩进。"
+```
+
+适用于 `question`、`chapter`、`options[].text` 等所有文本字段。
 
 ## 可视化 LaTeX 输入器
 

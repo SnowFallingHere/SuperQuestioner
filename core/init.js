@@ -176,6 +176,9 @@
             questions = data.questions;
             // 若 json 没指定 name，用 QUIZ_SOURCES 中的 name
             if (!data.name && name) { /* 保持原 name */ }
+          } else if (data && !Array.isArray(data) && typeof data === 'object' && data.question) {
+            // 兼容单题对象格式（如 text.json）：{sequence, chapter, type, question, ...}
+            questions = [data];
           }
           if (!Array.isArray(questions)) {
             console.warn('题库格式无效（不是数组）:', name, data);

@@ -14,13 +14,15 @@
     if (!q.type) {
       if (q.answer === '正确' || q.answer === '错误') {
         q.type = 'true_false';
+      } else if (q.type === 'fill_blank') {
+        // 显式指定，保持
       } else if (q.answer.length > 1 && /^[A-Z]+$/.test(q.answer)) {
         q.type = 'multiple_choice';
       } else {
         q.type = 'single_choice';
       }
     }
-    if (q.type !== 'true_false' && !q.options) {
+    if (q.type !== 'true_false' && q.type !== 'fill_blank' && !q.options) {
       q.options = [];
     }
     // 新增字段规范化（可选，缺省时设默认值）
@@ -33,14 +35,40 @@
     }
   }
 
-  // ====== 引号高亮格式化 ======
+  // ====== 换行处理 ======
+  function nl2br(s) {
+    if (!s) return s;
+    return String(s).replace(/\n\n+/g, '</p><p>').replace(/\n/g, '<br>');
+  }
+
+  // ====== 缩进处理：文本开头 \i 表示所有段落首行缩进 ======
+  function applyIndent(text) {
+    if (!text) return text;
+    var indent = false;
+    var result = String(text);
+    if (result.startsWith('\\i')) {
+      indent = true;
+      result = result.slice(2);
+    }
+    if (indent) {
+      result = '<div class="text-indent">' + result + '</div>';
+    }
+    return result;
+  }
+
+  // ====== 引号高亮格式化（含 \i 缩进支持）======
   function formatQuestionQuotes(text) {
     if (!text) return text;
+    var indent = false;
+    var result = String(text);
+    if (result.startsWith('\\i')) {
+      indent = true;
+      result = result.slice(2);
+    }
     var quotePattern = /([\u201C\u0022])([^\u201C\u201D\u0022]+)([\u201D\u0022])/g;
-    var result = text;
-    var match;
     var quotes = [];
-    while ((match = quotePattern.exec(text)) !== null) {
+    var match;
+    while ((match = quotePattern.exec(result)) !== null) {
       quotes.push({ full: match[0], content: match[2], index: match.index, length: match[2].length });
     }
     for (var i = quotes.length - 1; i >= 0; i--) {
@@ -56,6 +84,10 @@
         }
         result = before + '<span class="quote-block"><span class="quote-content">' + q.content + '</span></span>' + afterClean;
       }
+    }
+    result = nl2br(result);
+    if (indent) {
+      result = '<div class="text-indent">' + result + '</div>';
     }
     return result;
   }

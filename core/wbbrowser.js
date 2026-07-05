@@ -198,35 +198,61 @@
       '<span class="wb-detail-close" onclick="wbCloseDetail()">×</span>' +
       '</div>';
     html += '<div class="wb-detail-meta">' + meta.join(' · ') + '</div>';
-    html += '<div class="wb-detail-q">' + fmtQ(esc(q.question)) + '</div>';
 
-    if (q.type === 'calculation') {
-      var subQuestions = q.sub_questions || [];
-      subQuestions.forEach(function(sq) {
-        var aText = '';
-        if (sq.answer) {
-          if (sq.answer.value !== undefined) aText = String(sq.answer.value);
-          else if (sq.answer.scope) aText = sq.answer.scope[0] + '~' + sq.answer.scope[1];
-        }
-        html += '<div class="detail-opt">' + esc(sq.text) +
-          '<br><span style="font-size:12px;color:#888">参考答案：' + esc(aText) + '</span></div>';
+    if (q.type === 'fill_blank') {
+      var fbAnswers = q.answer || {};
+      var fbOptions = q.options || [];
+      var fbBlanks = q.blanks || [];
+      if (fbBlanks.length === 0) {
+        Object.keys(fbAnswers).filter(function(k){ return k !== 'steps'; }).forEach(function(k, i) {
+          fbBlanks.push({ id: parseInt(k) || (i + 1), text: '' });
+        });
+      }
+      // 把 {$X} 替换为选项全文
+      var questionHtml = fmtQ(esc(q.question));
+      questionHtml = questionHtml.replace(/\{\$([A-Z]+)\}/g, function(match, lbl) {
+        var opt = fbOptions.find(function(o) { return o.label === lbl; });
+        return '<span class="fillblank-answer-text">' + (opt ? esc(opt.text) : lbl) + '</span>';
       });
-      html += '<div class="detail-opt correct">正确答案：' + esc(fa(q)) + ' ✓</div>';
-    } else if (q.type === 'subjective') {
-      var ref = (q.answer && q.answer.reference) ? q.answer.reference : '';
-      html += '<div class="detail-opt correct">参考答案：' + esc(ref) + '</div>';
-    } else if (q.type === 'true_false') {
-      [{ label: '正确', text: '正确' }, { label: '错误', text: '错误' }].forEach(function(opt) {
-        var ok = opt.label === q.answer;
-        html += '<div class="detail-opt' + (ok ? ' correct' : '') + '">' + opt.label + (ok ? ' ✓' : '') + '</div>';
+      html += '<div class="wb-detail-q">' + questionHtml + '</div>';
+      // 末尾附选项表格
+      html += '<table class="fillblank-options-table"><thead><tr><th>选项</th><th>内容</th></tr></thead><tbody>';
+      fbOptions.forEach(function(opt) {
+        var isCorrect = Object.keys(fbAnswers).some(function(k) { return fbAnswers[k] === opt.label; });
+        html += '<tr class="' + (isCorrect ? 'correct-row' : '') + '"><td class="fillblank-opt-label">' + esc(opt.label) + '</td><td>' + esc(opt.text) + '</td></tr>';
       });
+      html += '</tbody></table>';
     } else {
-      (q.options || []).forEach(function(opt) {
-        var isCorrect = q.type === 'multiple_choice' ? (q.answer || '').indexOf(opt.label) >= 0 : opt.label === q.answer;
-        html += '<div class="detail-opt' + (isCorrect ? ' correct' : '') + '">' +
-          (opt.label ? opt.label + '. ' : '') + fmtO(esc(opt.text || '')) + (isCorrect ? ' ✓' : '') + '</div>';
-      });
-      html += '<div class="detail-opt correct">正确答案：' + esc(q.answer || '') + '</div>';
+      html += '<div class="wb-detail-q">' + fmtQ(esc(q.question)) + '</div>';
+
+      if (q.type === 'calculation') {
+        var subQuestions = q.sub_questions || [];
+        subQuestions.forEach(function(sq) {
+          var aText = '';
+          if (sq.answer) {
+            if (sq.answer.value !== undefined) aText = String(sq.answer.value);
+            else if (sq.answer.scope) aText = sq.answer.scope[0] + '~' + sq.answer.scope[1];
+          }
+          html += '<div class="detail-opt">' + esc(sq.text) +
+            '<br><span style="font-size:12px;color:#888">参考答案：' + esc(aText) + '</span></div>';
+        });
+        html += '<div class="detail-opt correct">正确答案：' + esc(fa(q)) + ' ✓</div>';
+      } else if (q.type === 'subjective') {
+        var ref = (q.answer && q.answer.reference) ? q.answer.reference : '';
+        html += '<div class="detail-opt correct">参考答案：' + esc(ref) + '</div>';
+      } else if (q.type === 'true_false') {
+        [{ label: '正确', text: '正确' }, { label: '错误', text: '错误' }].forEach(function(opt) {
+          var ok = opt.label === q.answer;
+          html += '<div class="detail-opt' + (ok ? ' correct' : '') + '">' + opt.label + (ok ? ' ✓' : '') + '</div>';
+        });
+      } else {
+        (q.options || []).forEach(function(opt) {
+          var isCorrect = q.type === 'multiple_choice' ? (q.answer || '').indexOf(opt.label) >= 0 : opt.label === q.answer;
+          html += '<div class="detail-opt' + (isCorrect ? ' correct' : '') + '">' +
+            (opt.label ? opt.label + '. ' : '') + fmtO(esc(opt.text || '')) + (isCorrect ? ' ✓' : '') + '</div>';
+        });
+        html += '<div class="detail-opt correct">正确答案：' + esc(q.answer || '') + '</div>';
+      }
     }
 
     var noteVal = notesStore[key];

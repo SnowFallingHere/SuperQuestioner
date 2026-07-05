@@ -1,94 +1,36 @@
-[
-  {
-    "sequence": 1,
-    "chapter": "第一章 极限的定义与证明",
-    "type": "calculation",
-    "difficulty": "hard",
-    "latex": true,
-    "question": "用 $\\varepsilon$-$N$ 语言证明：$\\lim\\limits_{x \\to \\infty} \\dfrac{1}{x} = 0$",
-    "answer": {
-      "steps": true,
-      "1": {
-        "value": "\\forall \\varepsilon > 0, \\, N = \\lceil 1/\\varepsilon \\rceil",
-        "points": 3
-      },
-      "2": {
-        "value": "x > N \\Rightarrow |1/x| < 1/N \\le \\varepsilon",
-        "points": 3
-      },
-      "3": {
-        "value": "\\lim_{x \\to \\infty} 1/x = 0 \\, \\blacksquare",
-        "points": 2
-      }
-    }
-  },
-  {
-    "sequence": 2,
-    "chapter": "第一章 极限的定义与证明",
-    "type": "calculation",
-    "difficulty": "hard",
-    "latex": true,
-    "question": "用 $\\varepsilon$-$N$ 语言证明：$\\lim\\limits_{n \\to \\infty} \\dfrac{n}{n+1} = 1$",
-    "answer": {
-      "steps": true,
-      "1": {
-        "value": "|n/(n+1) - 1| = 1/(n+1)",
-        "points": 2
-      },
-      "2": {
-        "value": "N = \\lceil 1/\\varepsilon \\rceil, \\, n > N \\Rightarrow 1/(n+1) < \\varepsilon",
-        "points": 3
-      },
-      "3": {
-        "value": "\\lim_{n \\to \\infty} n/(n+1) = 1 \\, \\blacksquare",
-        "points": 2
-      }
-    }
-  },
-  {
-    "sequence": 3,
-    "chapter": "第二章 重要极限",
-    "type": "calculation",
-    "difficulty": "hard",
-    "latex": true,
-    "question": "用夹逼定理证明第一重要极限：$\\lim\\limits_{x \\to 0} \\dfrac{\\sin x}{x} = 1$",
-    "answer": {
-      "steps": true,
-      "1": {
-        "value": "\\cos x \\le \\sin x / x \\le 1 \\, (x \\ne 0)",
-        "points": 2
-      },
-      "2": {
-        "value": "\\lim_{x \\to 0} \\cos x = 1",
-        "points": 3
-      },
-      "3": {
-        "value": "\\lim_{x \\to 0} \\sin x / x = 1 \\, \\blacksquare",
-        "points": 2
-      }
-    }
-  },
-  {
-    "sequence": 4,
-    "chapter": "第三章 等差数列求和",
-    "type": "calculation",
-    "difficulty": "hard",
-    "latex": true,
-    "question": "用数学归纳法证明：$\\sum\\limits_{i=1}^{n} i = \\dfrac{n(n+1)}{2}$",
-    "answer": {
-      "steps": true,
-      "1": {
-        "value": "n=1: \\, 1 = 1 \\times 2 / 2",
-        "points": 2
-      },
-      "2": {
-        "value": "\\sum_{i=1}^{k+1} i = k(k+1)/2 + (k+1) = (k+1)(k+2)/2",
-        "points": 3
-      },
-      "3": {
-        "value": "\\sum_{i=1}^{n} i = n(n+1)/2 \\, \\blacksquare",
-        "points": 2
-      }
-    }
+{
+  "sequence": 1,
+  "chapter": "阅读理解",
+  "type": "fill_blank",
+  "mode": "choice",
+  "difficulty": "medium",
+  "question": "In recent years, experiential spending rises as people prefer investing in experiences over material goods. This change is {$A} by a growing desire for creating lasting memories. The rise of experiential spending reflects the change of consumers' values. People now have recognized that material items can only offer {$B} satisfaction, whereas the memory can last. Moreover, social media also boosts the growth of experiential spending as people can {$C} their experience online, thus further encouraging them to spend money on activities that are both memorable and {$D} striking. Economic factors like gig economy and remote work free people from the {$E} of a fixed location, enabling them to adopt a lifestyle that prioritises flexible, {$F} spending.\n\nThe travel sector thrives as consumers shift their spending toward immersive experiences over material goods. And low-cost carriers and alternative {$G} choices make travel affordable. This experiential spending also extends to dining, where pop-up restaurants and food festivals gain widespread appeal, and people show an {$H} to invest in unforgettable dining than the food itself. Meanwhile, the entertainment sector booms as live shows, concerts, and sports games can create lasting memory. Music festivals like Coachella blend creativity and social connection, attracting global audiences willing to invest in {$I} tickets and travel for unforgettable experiences.",
+  "options": [
+    {"label": "A", "text": "confronted"},
+    {"label": "B", "text": "explored"},
+    {"label": "C", "text": "lodging"},
+    {"label": "D", "text": "visually"},
+    {"label": "E", "text": "fulfillment"},
+    {"label": "F", "text": "adventurous"},
+    {"label": "G", "text": "fleeting"},
+    {"label": "H", "text": "shipper"},
+    {"label": "I", "text": "constraints"},
+    {"label": "J", "text": "inclination"},
+    {"label": "K", "text": "driven"},
+    {"label": "L", "text": "bear"},
+    {"label": "M", "text": "showcase"},
+    {"label": "N", "text": "premium"},
+    {"label": "O", "text": "ruling"}
+  ],
+  "answer": {
+    "1": "K",
+    "2": "G",
+    "3": "M",
+    "4": "D",
+    "5": "I",
+    "6": "F",
+    "7": "C",
+    "8": "J",
+    "9": "N"
   }
-]
+}

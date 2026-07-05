@@ -10,7 +10,7 @@
     { file: 'data/Statistic.json', name: '统计学' },
     { file: 'data/Excel.json', name: 'Excel' },
     { file: 'data/IndustryEnglish.json', name: '行业英语' },
-    { file: 'data/text.json', name: '高数证明' }
+    { file: 'data/text.json', name: '测试' },
     // { file: 'math.json', name: '高等数学' },
     // { file: 'history.json', name: '历史' },
     // { file: 'geography.json', name: '地理' },
