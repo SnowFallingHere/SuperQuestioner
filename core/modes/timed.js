@@ -46,7 +46,7 @@
     var typeSection = document.getElementById('config-type-section');
     if (allTypes.length > 0) {
       typeSection.classList.remove('hidden');
-      var typeLabels = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观' };
+      var typeLabels = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空' };
       document.getElementById('type-chips').innerHTML =
         allTypes.map(function(t) { return '<div class="chip" data-val="' + t + '" onclick="toggleChip(this)">' + (typeLabels[t] || t) + '</div>'; }).join('');
     } else {

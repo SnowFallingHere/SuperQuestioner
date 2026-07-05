@@ -191,10 +191,20 @@
     if (!el) return;
     if (el.classList.contains('latex-rendered') || el.classList.contains('latex-skipped')) return;
 
-    // 处理 data-latex-raw：如果有 raw 而元素无 text 节点，先填充
-    var raw = el.getAttribute('data-latex-raw');
-    if (raw != null) {
-      // 检查元素是否为空（无 text 节点）
+    // 处理 data-latex-raw：
+    // 如果元素已经有子元素（如填空题的 HTML 内容），跳过 raw 追加避免重复
+    // 如果元素无子节点且已有 raw，用 raw 填充
+    // 如果无 raw，用 textContent 设置 raw
+    if (!el.getAttribute('data-latex-raw')) {
+      el.setAttribute('data-latex-raw', el.textContent);
+    }
+    // 如果元素已有子元素（如填空题预渲染的 HTML），不追加 raw
+    var hasChildElement = false;
+    for (var ci = 0; ci < el.childNodes.length; ci++) {
+      if (el.childNodes[ci].nodeType === 1) { hasChildElement = true; break; }
+    }
+    if (!hasChildElement) {
+      // 无子元素时，检查是否有文本节点，没有则用 raw 填充
       var hasTextNode = false;
       for (var i = 0; i < el.childNodes.length; i++) {
         if (el.childNodes[i].nodeType === 3 && (el.childNodes[i].nodeValue || '').trim() !== '') {
@@ -202,11 +212,9 @@
         }
       }
       if (!hasTextNode) {
-        // 元素为空，根据 raw 填充（用 createTextNode 避免 HTML 字符被转义）
-        el.appendChild(document.createTextNode(raw));
+        var raw = el.getAttribute('data-latex-raw');
+        if (raw) el.appendChild(document.createTextNode(raw));
       }
-    } else {
-      el.setAttribute('data-latex-raw', el.textContent);
     }
 
     if (!window.LatexReady) {

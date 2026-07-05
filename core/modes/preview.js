@@ -57,7 +57,7 @@
     if (allTypes.length > 0) {
       typeSection.classList.remove('hidden');
       var savedTypes = window.S.previewSavedSelection ? window.S.previewSavedSelection.types : null;
-      var typeLabels = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观' };
+      var typeLabels = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空' };
       document.getElementById('preview-type-chips').innerHTML =
         allTypes.map(function(t) {
           var active = savedTypes ? (savedTypes.indexOf(t) >= 0) : true;
@@ -810,7 +810,7 @@
     if (startIdx === window.S.virtualListState.startIndex && endIdx === window.S.virtualListState.endIndex) return;
     window.S.virtualListState.startIndex = startIdx;
     window.S.virtualListState.endIndex = endIdx;
-    var typeLabels = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观' };
+    var typeLabels = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空' };
     var html = '';
     html += '<div style="height:' + (startIdx * window.S.virtualListState.itemHeight) + 'px"></div>';
     for (var i = startIdx; i <= endIdx && i < window.S.previewList.length; i++) {
