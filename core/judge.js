@@ -562,6 +562,7 @@
 
   function nextQuestion() {
     window.S.currentIndex++;
+    console.log('nextQuestion: currentIndex after increment:', window.S.currentIndex, 'mode:', window.S.mode);
     if (window.S.mode === 'infinite' && typeof window.saveInfiniteProgress === 'function') {
       window.saveInfiniteProgress();
     }

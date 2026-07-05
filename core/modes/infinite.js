@@ -72,10 +72,16 @@
   }
 
   function infiniteNextIndex() {
+    console.log('infiniteNextIndex: currentIndex:', window.S.currentIndex, 'queue length:', window.S.quizQueue.length);
     for (var i = window.S.currentIndex; i < window.S.quizQueue.length; i++) {
-      if (window.S.infiniteMap[window.qKey(window.S.quizQueue[i])].correctCount < 3) return i;
+      if (window.S.infiniteMap[window.qKey(window.S.quizQueue[i])].correctCount < 3) {
+        console.log('infiniteNextIndex: found question at i=' + i + ', key=' + window.qKey(window.S.quizQueue[i]));
+        return i;
+      }
     }
+    console.log('infiniteNextIndex: no unmastered question found in current scan');
     var remaining = window.S.quizQueue.filter(function(q) { return window.S.infiniteMap[window.qKey(q)].correctCount < 3; });
+    console.log('infiniteNextIndex: remaining unmastered:', remaining.length);
     if (remaining.length === 0) return -1;
     window.S.quizQueue = window.S.quizQueue.concat(window.shuffle(remaining));
     return window.S.currentIndex;

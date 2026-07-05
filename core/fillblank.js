@@ -517,7 +517,8 @@
     } else {
       window.S.autoNextTimeout = setTimeout(function() {
         if (window.S.mode === 'timed') window.S.timerPaused = false;
-        window.renderQuestion();
+        console.log('fillblank auto-next: calling nextQuestion(), currentIndex before:', window.S.currentIndex, 'quizQueue length:', window.S.quizQueue.length);
+        window.nextQuestion();
       }, 1500);
     }
 
