@@ -183,5 +183,60 @@
       "9": "C",
       "10": "H"
     }
+  },
+  {
+    "sequence": 6,
+    "chapter": "文段翻译",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "@i近年来，越来越多年轻人更愿意为能带来情感价值的商品或体验买单。\n\n调查显示，有64%的消费者在购物时会优先考虑情感满足，年轻群体尤为明显。\n\n与购房、购车等大额支出相比，他们更倾向于选择盲盒、动漫周边、演唱会门票或者短途旅行等产品，以获得即时的快乐和心理上的满足感。\n\n这种以情绪驱动的消费模式，正在成为年轻人新的生活方式，也反映出他们对个人情感体验的重视。",
+    "answer": {
+      "reference": "In recent years, a growing number of young people are more willing to pay for goods or experiences that bring them emotional value. Surveys show that 64% of consumers give priority to emotional satisfaction while shopping, especially young groups. Compared with large expenses such as housing and car purchases, they tend to choose products like blind boxes, anime peripherals, concert tickets or short-distance trips to gain instant joy and psychological satisfaction. This emotion-driven consumption pattern has become a new lifestyle for young people, which also reflects their great emphasis on personal emotional experiences.",
+      "min_match": 0.15
+    }
+  },
+  {
+    "sequence": 7,
+    "chapter": "文段翻译",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "@i企业在制定营销策略时，越来越重视线上与线下渠道的融合。全渠道营销是指通过整合不同平台，为消费者提供无缝的购物体验。例如，顾客可以在社交媒体上获取产品信息，到门店试用商品，最后通过电商平台完成购买。\n\n这种方式不仅提升了购物的便利性，也增强了用户对品牌的信任与忠诚。\n\n全渠道营销正在成为零售行业的重要发展方向，帮助企业建立更稳固的客户关系。",
+    "answer": {
+      "reference": "When working out marketing strategies, enterprises attach increasing importance to the integration of online and offline channels. Omnichannel marketing means offering consumers a seamless shopping experience by integrating various platforms. For example, customers can get product information on social media, try goods in physical stores, and finish purchases via e-commerce platforms. This mode not only improves shopping convenience, but also strengthens users' trust and loyalty to brands. As an important development trend in the retail industry, omnichannel marketing helps companies build firmer customer relationships.",
+      "min_match": 0.15
+    }
+  },
+  {
+    "sequence": 8,
+    "chapter": "文段翻译",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "@i人力资源管理是企业发展的第一战略资源，核心任务在于吸纳、留存并培育顶尖人才。高效的人力资源战略能够提升员工的敬业度与满意度，进而提高生产效率、降低人员流动率。\n\n通过将员工的能力与业务目标对齐，人力资源部门可确保企业能够适应瞬息万变的市场环境，并维持竞争优势。\n\n此外，完善的人力资源实践有助于构建积极的企业文化，推动协作与创新，而这些正是企业在复杂商业环境中实现长期稳健发展、保持核心竞争力的基石。",
+    "answer": {
+      "reference": "Human resource management serves as the top strategic asset for corporate development, with its core task to attract, retain and cultivate top talents. Effective human resource strategies can boost employees' dedication and satisfaction, thus raising production efficiency and cutting employee turnover. By aligning staff capabilities with business goals, human resource departments enable companies to adapt to fast-changing market environments and maintain a competitive edge. Besides, sound human resource practices help build positive corporate cultures and promote cooperation and innovation. These elements form the cornerstone of enterprises' long-term stable growth and sustained core competitiveness amid complex business environments.",
+      "min_match": 0.12
+    }
+  },
+  {
+    "sequence": 9,
+    "chapter": "文段翻译",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "@i近三年来，疫情推动全球线上购物迅猛发展，也带动了中国跨境电商的腾飞。目前中国企业出海主要采用两条路径：平台电商与DTC电商。前者主要依托于电商平台销售，后者则是直接向终端消费者销售产品。\n\n而DTC已成为当前跨境电商的主流模式。\n\n企业借助数字平台直抵全球顾客，去掉中间环节。DTC模式使得企业利润更高，消费者也能以更低价格购买。企业利用数据分析了解市场需求，改善购物体验。这种模式对新兴品牌开拓国际市场很有帮助。",
+    "answer": {
+      "reference": "Over the past three years, the pandemic has fueled the rapid expansion of global online shopping and boosted the boom of cross-border e-commerce in China. At present, Chinese companies mainly adopt two overseas sales approaches: platform e-commerce and DTC e-commerce. The former relies on third-party e-commerce platforms for sales, while the latter sells goods directly to end consumers. DTC has become the mainstream model of cross-border e-commerce. By reaching global customers directly through digital platforms and removing intermediate links, the DTC model brings higher profits to enterprises and enables consumers to buy products at lower prices. Companies use data analysis to grasp market demands and improve shopping experiences, which greatly helps emerging brands explore international markets.",
+      "min_match": 0.12
+    }
+  },
+  {
+    "sequence": 10,
+    "chapter": "文段翻译",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "@i智能物流在提升效率、降低成本和优化用户体验方面具有显著优势。通过使用自动化设备和智能系统，企业可以实现货物的快速分拣与精准配送，大幅减少人工错误。\n\n同时，物流数据的实时监控和分析，有助于企业更好地管理库存和安排运输路线，提高整体运营效率。\n\n对于消费者而言，智能物流带来了更快捷、透明的服务体验。\n\n随着技术的不断进步，智能物流正成为推动现代供应链转型的重要力量。",
+    "answer": {
+      "reference": "Intelligent logistics boasts obvious strengths in boosting efficiency, cutting costs and upgrading user experiences. With automated equipment and intelligent systems, enterprises can realize fast sorting and precise delivery of goods, greatly reducing manual errors. Meanwhile, real-time monitoring and analysis of logistics data support companies in better inventory management and transport route planning, lifting overall operational efficiency. For consumers, intelligent logistics delivers faster and more transparent service experiences. With continuous technological advances, intelligent logistics has become a key driving force behind the transformation of modern supply chains.",
+      "min_match": 0.15
+    }
   }
 ]
