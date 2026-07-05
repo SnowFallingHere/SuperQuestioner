@@ -276,7 +276,7 @@ const QUIZ_SOURCES = [
 
 #### 填空题（`fill_blank`）
 
-题干内嵌 `{$A}`、`{$B}` 等占位符，渲染为可点击的 `_______`。支持两种模式：
+题干内嵌 `{$1}`、`{$2}` 等占位符，渲染为可点击的 `_______`。支持两种模式：
 
 ```json
 {
@@ -285,7 +285,7 @@ const QUIZ_SOURCES = [
   "type": "fill_blank",
   "mode": "choice",
   "difficulty": "medium",
-  "question": "This change is {$A} by a growing desire. Material items offer {$B} satisfaction.",
+  "question": "This change is {$1} by a growing desire. Material items offer {$2} satisfaction.",
   "options": [
     { "label": "A", "text": "confronted" },
     { "label": "B", "text": "explored" },
@@ -359,13 +359,23 @@ const QUIZ_SOURCES = [
 
 ### 首行缩进
 
-文本开头加 `\i`，所有段落自动首行缩进 2 字符，后续 `\n` 分段即可，无需重复写 `\i`：
+文本开头加 `@i`，所有段落自动首行缩进 2 字符，后续 `\n` 分段即可，无需重复写 `@i`：
 
 ```
-"\i这是第一段，会缩进。\n这是第二段，也缩进。\n这是第三段，也缩进。"
+"@i这是第一段，会缩进。\n这是第二段，也缩进。\n这是第三段，也缩进。"
 ```
 
 适用于 `question`、`chapter`、`options[].text` 等所有文本字段。
+
+### 禁用引号高亮
+
+引号前加 `@d`，该引号内容不会被重点强调样式渲染：
+
+```
+"Airbnb's \"@dLive and Work Anywhere\" policy"
+```
+
+适用于 `question` 字段中的引号内容。
 
 ## 可视化 LaTeX 输入器
 

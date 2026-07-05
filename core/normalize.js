@@ -56,26 +56,35 @@
     return result;
   }
 
-  // ====== 引号高亮格式化（含 \i 缩进支持）======
+  // ====== 引号高亮格式化（含 @i 缩进、@d 禁用高亮支持）======
   function formatQuestionQuotes(text) {
     if (!text) return text;
     var indent = false;
     var result = String(text);
-    if (result.startsWith('\\i')) {
+    // 检测 @i 缩进标记
+    if (result.startsWith('@i')) {
       indent = true;
       result = result.slice(2);
     }
-    var quotePattern = /([\u201C\u0022])([^\u201C\u201D\u0022]+)([\u201D\u0022])/g;
+    // escHtml 会把 " 转义为 &quot;，先还原以便正则匹配
+    result = result.replace(/&quot;/g, '"');
+    // 匹配引号，内容以 @d 开头的跳过 @d 且不应用高亮
+    var quotePattern = /([\u201C\u0022])(@d)?([^\u201C\u201D\u0022]+)([\u201D\u0022])/g;
     var quotes = [];
     var match;
     while ((match = quotePattern.exec(result)) !== null) {
-      quotes.push({ full: match[0], content: match[2], index: match.index, length: match[2].length });
+      var noHighlight = !!match[2]; // @d 标记存在
+      var content = match[3];
+      quotes.push({ full: match[0], content: content, index: match.index, length: match[0].length, noHighlight: noHighlight });
     }
     for (var i = quotes.length - 1; i >= 0; i--) {
       var q = quotes[i];
       var before = result.slice(0, q.index);
-      var after = result.slice(q.index + q.full.length);
-      if (q.length < 10) {
+      var after = result.slice(q.index + q.length);
+      if (q.noHighlight) {
+        // @d 标记：保留引号但不高亮（用普通文本显示）
+        result = before + '"' + q.content + '"' + after;
+      } else if (q.content.length < 10) {
         result = before + '<span class="quote-inline-short">' + q.content + '</span>' + after;
       } else {
         var afterClean = after;

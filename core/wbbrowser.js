@@ -202,26 +202,24 @@
     if (q.type === 'fill_blank') {
       var fbAnswers = q.answer || {};
       var fbOptions = q.options || [];
-      var fbBlanks = q.blanks || [];
-      if (fbBlanks.length === 0) {
-        Object.keys(fbAnswers).filter(function(k){ return k !== 'steps'; }).forEach(function(k, i) {
-          fbBlanks.push({ id: parseInt(k) || (i + 1), text: '' });
-        });
-      }
-      // 把 {$X} 替换为选项全文
+      // 把 {$N} 替换为正确答案全文（绿色）
       var questionHtml = fmtQ(esc(q.question));
-      questionHtml = questionHtml.replace(/\{\$([A-Z]+)\}/g, function(match, lbl) {
-        var opt = fbOptions.find(function(o) { return o.label === lbl; });
-        return '<span class="fillblank-answer-text">' + (opt ? esc(opt.text) : lbl) + '</span>';
+      questionHtml = questionHtml.replace(/\{\$(\d+)\}/g, function(match, numStr) {
+        var id = parseInt(numStr);
+        var correctLabel = fbAnswers[id] || '';
+        var opt = fbOptions.find(function(o) { return o.label === correctLabel; });
+        return '<span class="fillblank-answer-text fillblank-correct">' + (opt ? esc(opt.text) : correctLabel) + '</span>';
       });
       html += '<div class="wb-detail-q">' + questionHtml + '</div>';
-      // 末尾附选项表格
-      html += '<table class="fillblank-options-table"><thead><tr><th>选项</th><th>内容</th></tr></thead><tbody>';
-      fbOptions.forEach(function(opt) {
-        var isCorrect = Object.keys(fbAnswers).some(function(k) { return fbAnswers[k] === opt.label; });
-        html += '<tr class="' + (isCorrect ? 'correct-row' : '') + '"><td class="fillblank-opt-label">' + esc(opt.label) + '</td><td>' + esc(opt.text) + '</td></tr>';
+      // 末尾附完整文章（填空已替换为正确答案文本）
+      var fullArticle = q.question || '';
+      fullArticle = fullArticle.replace(/\{\$(\d+)\}/g, function(match, numStr) {
+        var id = parseInt(numStr);
+        var correctLabel = fbAnswers[id] || '';
+        var opt = fbOptions.find(function(o) { return o.label === correctLabel; });
+        return opt ? opt.text : correctLabel;
       });
-      html += '</tbody></table>';
+      html += '<div class="fillblank-full-article">' + fmtQ(esc(fullArticle)) + '</div>';
     } else {
       html += '<div class="wb-detail-q">' + fmtQ(esc(q.question)) + '</div>';
 
@@ -548,7 +546,15 @@
       html += '<div class="options" style="margin-bottom:12px">';
       q.options.forEach(function(opt, i) {
         var isCorrect = opt.label === q.answer;
-        html += '<div class="option' + (isCorrect ? ' correct' : '') + '" style="padding:10px 12px;margin:6px 0;border:1px solid #e5e5e5;border-radius:6px;cursor:default">';
+        // tips 悬浮提示
+        var tipAttr = '';
+        if (opt.tips) {
+          var tipText = '';
+          if (opt.tips['属性']) tipText += '【' + opt.tips['属性'] + '】';
+          if (opt.tips['释义']) tipText += opt.tips['释义'];
+          if (tipText) tipAttr = ' data-tip="' + esc(tipText) + '"';
+        }
+        html += '<div class="option' + (isCorrect ? ' correct' : '') + '" style="padding:10px 12px;margin:6px 0;border:1px solid #e5e5e5;border-radius:6px;cursor:default" ' + tipAttr + '>';
         html += '<span style="font-weight:bold;margin-right:8px">' + (opt.label || (String.fromCharCode(65 + i))) + '</span>' + fmtO(esc(opt.text || ''));
         if (isCorrect) html += ' <span style="color:#27ae60;margin-left:6px;font-weight:bold">✓</span>';
         html += '</div>';

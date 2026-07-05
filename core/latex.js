@@ -91,59 +91,95 @@
 
   // 解析 LaTeX 段落：将文本拆分为 [text, latex, text, latex, ...]
   // 支持 $...$ （行内）和 $$...$$ （独占）
-  // 健壮性：自动补全未闭合的 $（如 "$x = 1" 缺右 $，自动当作 latex "x = 1" 处理）
+  // 健壮性：
+  // 1. 自动补全未闭合的 $（如 "$x = 1" 缺右 $，自动当作 latex "x = 1" 处理）
+  // 2. 保护连续下划线（如 _______）不被 KaTeX 解析报错
+  // 3. 美元金额格式（$9 trillion）不当作 LaTeX 处理
   function parseLatexSegments(text) {
     if (!text) return [{ type: 'text', content: '' }];
+    
+    // 预处理1：保护美元金额格式（$后面是数字或空格+数字）
+    // 将 $9、$ 9 等替换为临时占位符，避免被当作 LaTeX
+    var dollarAmountMap = {};
+    var protectedText = text.replace(/\$(\s?\d+)/g, function(match) {
+      var key = 'DOLLARAMOUNT' + Object.keys(dollarAmountMap).length;
+      dollarAmountMap[key] = match;
+      return key;
+    });
+    
+    // 预处理2：保护连续下划线（至少 3 个）
+    var underscoreMap = {};
+    protectedText = protectedText.replace(/_{3,}/g, function(match) {
+      var key = 'UNDERSCOREPH' + Object.keys(underscoreMap).length;
+      underscoreMap[key] = match;
+      return key;
+    });
     // 预处理：如果 $ 数量是奇数（未闭合），自动在末尾补一个 $
     // 不用 lookbehind 以兼容老浏览器：手动数 $
     var dollarCount = 0;
-    for (var k = 0; k < text.length; k++) {
-      if (text[k] === '$' && text[k-1] !== '\\') dollarCount++;
+    for (var k = 0; k < protectedText.length; k++) {
+      if (protectedText[k] === '$' && protectedText[k-1] !== '\\') dollarCount++;
     }
-    if (dollarCount % 2 === 1) text = text + '$';
+    if (dollarCount % 2 === 1) protectedText = protectedText + '$';
     var segments = [];
     var i = 0;
-    var n = text.length;
+    var n = protectedText.length;
     while (i < n) {
       // 优先匹配 $$...$$ 块级
-      if (text[i] === '$' && text[i+1] === '$') {
-        var endBlock = text.indexOf('$$', i + 2);
+      if (protectedText[i] === '$' && protectedText[i+1] === '$') {
+        var endBlock = protectedText.indexOf('$$', i + 2);
         if (endBlock > i + 2) {
-          segments.push({ type: 'latex', display: true, content: text.substring(i + 2, endBlock) });
+          var latexContent = protectedText.substring(i + 2, endBlock);
+          // LaTeX 内容中的占位符需要恢复为下划线（但 LaTeX 渲染时可能报错，这里保留占位符让用户看到错误）
+          segments.push({ type: 'latex', display: true, content: latexContent });
           i = endBlock + 2;
           continue;
         }
       }
       // 行内 $...$
-      if (text[i] === '$') {
+      if (protectedText[i] === '$') {
         // 跳过转义 \$
-        if (i > 0 && text[i-1] === '\\') {
+        if (i > 0 && protectedText[i-1] === '\\') {
           // 当作普通字符
         } else {
           var endInline = -1;
           var j = i + 1;
           while (j < n) {
-            if (text[j] === '\\') { j += 2; continue; }
-            if (text[j] === '$') { endInline = j; break; }
+            if (protectedText[j] === '\\') { j += 2; continue; }
+            if (protectedText[j] === '$') { endInline = j; break; }
             j++;
           }
           if (endInline > i + 1) {
-            segments.push({ type: 'latex', display: false, content: text.substring(i + 1, endInline) });
+            var latexContent = protectedText.substring(i + 1, endInline);
+            segments.push({ type: 'latex', display: false, content: latexContent });
             i = endInline + 1;
             continue;
           }
         }
       }
       // 普通文本，累加到下一个 $
-      var nextDollar = text.indexOf('$', i + 1);
+      var nextDollar = protectedText.indexOf('$', i + 1);
       if (nextDollar < 0) {
-        segments.push({ type: 'text', content: text.substring(i) });
+        segments.push({ type: 'text', content: protectedText.substring(i) });
         i = n;
       } else {
-        segments.push({ type: 'text', content: text.substring(i, nextDollar) });
+        segments.push({ type: 'text', content: protectedText.substring(i, nextDollar) });
         i = nextDollar;
       }
     }
+    // 恢复占位符：遍历所有 text 类型的 segment，将占位符替换回原始内容
+    segments.forEach(function(seg) {
+      if (seg.type === 'text' && seg.content) {
+        // 恢复下划线
+        Object.keys(underscoreMap).forEach(function(key) {
+          seg.content = seg.content.replace(key, underscoreMap[key]);
+        });
+        // 恢复美元金额
+        Object.keys(dollarAmountMap).forEach(function(key) {
+          seg.content = seg.content.replace(key, dollarAmountMap[key]);
+        });
+      }
+    });
     return segments;
   }
 

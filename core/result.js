@@ -161,12 +161,28 @@
 
       var brief = q.question.length > 30 ? q.question.substring(0, 30) + '...' : q.question;
       var questionText = window.formatQuestionQuotes ? window.formatQuestionQuotes(escHtml(q.question)) : escHtml(q.question);
-      // fill_blank 题型：把 {$X} 替换为选项全文
+      // fill_blank 题型：把 {$N} 替换为选项全文，根据用户答案标色
       if (q.type === 'fill_blank') {
+        var fbAnswers = q.answer || {};
         var fbOptions = q.options || [];
-        questionText = questionText.replace(/\{\$([A-Z]+)\}/g, function(match, lbl) {
-          var opt = fbOptions.find(function(o) { return o.label === lbl; });
-          return '<span class="fillblank-answer-text">' + (opt ? escHtml(opt.text) : lbl) + '</span>';
+        // 解析用户答案（格式 "A=K,B=G,..." 中 A 是 blankLabel，K 是选项 label）
+        var userMap = {};
+        if (sel) {
+          sel.split(',').forEach(function(pair) {
+            var parts = pair.split('=');
+            if (parts.length === 2) userMap[parts[0].trim()] = parts[1].trim();
+          });
+        }
+        questionText = questionText.replace(/\{\$(\d+)\}/g, function(match, numStr) {
+          var id = parseInt(numStr);
+          var correctLabel = fbAnswers[id] !== undefined ? String(fbAnswers[id]) : '';
+          var opt = fbOptions.find(function(o) { return o.label === correctLabel; });
+          // 用户答案：userMap 的键是 blankLabel（A/B/C...），值是选项 label
+          var userLabel = window.blankLabel ? window.blankLabel(id) : String.fromCharCode(64 + id);
+          var userVal = userMap[userLabel] || '';
+          var isCorrect = userVal === correctLabel;
+          var cls = isCorrect ? 'fillblank-answer-text fillblank-correct' : 'fillblank-answer-text fillblank-wrong';
+          return '<span class="' + cls + '">' + (opt ? escHtml(opt.text) : correctLabel) + '</span>';
         });
       }
       html += '<div class="wrong-item">' +
@@ -180,18 +196,6 @@
       if (q.type === 'fill_blank') {
         var fbAnswers = q.answer || {};
         var fbOptions = q.options || [];
-        var fbBlanks = q.blanks || [];
-        if (fbBlanks.length === 0) {
-          Object.keys(fbAnswers).filter(function(k){ return k !== 'steps'; }).forEach(function(k, i) {
-            fbBlanks.push({ id: parseInt(k) || (i + 1), text: '' });
-          });
-        }
-        // 建立 label -> id 映射
-        var labelToId = {};
-        fbBlanks.forEach(function(b) {
-          var lbl = b.label || (window.blankLabel ? window.blankLabel(b.id) : String(b.id));
-          labelToId[lbl] = b.id;
-        });
         // 解析用户答案
         var userMap = {};
         if (sel) {
@@ -201,21 +205,43 @@
           });
         }
         // 不显示逐空列表，直接显示用户答案 vs 正确答案
-        var userParts = fbBlanks.map(function(b) {
-          var lbl = b.label || (window.blankLabel ? window.blankLabel(b.id) : String(b.id));
+        var userParts = Object.keys(fbAnswers).filter(function(k){ return k !== 'steps'; }).map(function(k) {
+          var id = parseInt(k);
+          var lbl = window.blankLabel ? window.blankLabel(id) : String.fromCharCode(64 + id);
           var userVal = userMap[lbl] || '未回答';
-          var correctVal = fbAnswers[b.id] !== undefined ? String(fbAnswers[b.id]) : '?';
+          var correctVal = String(fbAnswers[k]);
           return '<span class="fillblank-label-inline">' + lbl + '</span>: ' +
             '<span style="color:' + (userVal === correctVal ? '#27ae60' : '#e74c3c') + '">' + escHtml(userVal) + '</span>';
         });
         html += '<div class="wrong-item-ans-inline"><span class="wrong-sel">' + userParts.join(' | ') + '</span></div>';
-        // 末尾附选项表格
-        html += '<table class="fillblank-options-table"><thead><tr><th>选项</th><th>内容</th></tr></thead><tbody>';
-        fbOptions.forEach(function(opt) {
-          var isCorrect = Object.keys(fbAnswers).some(function(k) { return fbAnswers[k] === opt.label; });
-          html += '<tr class="' + (isCorrect ? 'correct-row' : '') + '"><td class="fillblank-opt-label">' + escHtml(opt.label) + '</td><td>' + escHtml(opt.text) + '</td></tr>';
+        // 末尾附完整文章（填空已替换为正确答案文本）
+        var fullArticle = q.question || '';
+        // 先替换 {$N} 为带 class 的 span（答案文本要转义，但 span 标签不要转义）
+        var safe = fullArticle.replace(/\{\$(\d+)\}/g, function(match, numStr) {
+          var id = parseInt(numStr);
+          var correctLabel = fbAnswers[id] !== undefined ? String(fbAnswers[id]) : '';
+          var opt = fbOptions.find(function(o) { return o.label === correctLabel; });
+          var answerText = opt ? opt.text : correctLabel;
+          return '<span class="fillblank-answer-text fillblank-correct">' + escHtml(answerText) + '</span>';
         });
-        html += '</tbody></table>';
+        // 转义其余文本（不转义已插入的 HTML 标签）
+        // 方法：先标记 HTML 标签，转义，再恢复
+        var htmlTagPattern = /<span class="fillblank-answer-text fillblank-correct">([\s\S]*?)<\/span>/g;
+        var placeholders = [];
+        safe = safe.replace(htmlTagPattern, function(match, content) {
+          var idx = placeholders.length;
+          placeholders.push(match);
+          return '___HTML_PLACEHOLDER_' + idx + '___';
+        });
+        // 转义剩余文本
+        safe = escHtml(safe);
+        // 恢复 HTML 标签
+        placeholders.forEach(function(ph, idx) {
+          safe = safe.replace('___HTML_PLACEHOLDER_' + idx + '___', ph);
+        });
+        // 换行处理
+        safe = String(safe).replace(/\n\n+/g, '</p><p>').replace(/\n/g, '<br>');
+        html += '<div class="fillblank-full-article"><p>' + safe + '</p></div>';
       } else {
         html += '<div class="wrong-item-ans-inline"><span class="wrong-sel">' + escHtml(sel || '未回答') + '</span> → <span class="correct-ans">答 ' + escHtml(ans || '未设置') + '</span></div>';
       }

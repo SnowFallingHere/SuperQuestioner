@@ -517,7 +517,7 @@
     if (window.S.previewIndex >= window.S.previewList.length) window.S.previewIndex = window.S.previewList.length - 1;
     var q = window.S.previewList[window.S.previewIndex];
     if (!q) return;
-    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观' })[q.type] || '';
+    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空' })[q.type] || '';
     var metaParts = [];
     if (q.chapter) metaParts.push(q.chapter);
     if (typeLabel) metaParts.push(typeLabel);
@@ -540,7 +540,29 @@
     } else if (q.type === 'true_false') {
       answerTag = ' <span class="preview-answer-tag">' + (q.answer === '正确' ? '正确' : q.answer === '错误' ? '错误' : '') + '</span>';
     }
-    html += '<div class="question-text">' + window.formatQuestionQuotes(escHtml(q.question)) + answerTag + '</div>';
+    // 填空题：先处理引号格式化，再替换 {$N} 为可点击的空白
+    var qText = q.question || '';
+    if (q.type === 'fill_blank') {
+      // 先处理 @i/@d 和引号格式化（返回 HTML）
+      var formattedHtml = window.formatQuestionQuotes(qText);
+      // 用占位符保护 {$N}（在 HTML 中替换）
+      formattedHtml = formattedHtml.replace(/\{\$(\d+)\}/g, function(m, id) {
+        return '___FILLBLANK_PH_' + id + '___';
+      });
+      // 恢复占位符为可点击 span
+      var ans = q.answer || {};
+      var opts = q.options || [];
+      formattedHtml = formattedHtml.replace(/___FILLBLANK_PH_(\d+)___/g, function(m, id) {
+        var label = ans[id] || '?';
+        var opt = opts.find(function(o) { return o.label === label; });
+        var answerText = opt ? opt.text : label;
+        return '<span class="fillblank-preview-blank" data-id="' + id + '" data-label="' + label + '" data-answer="' + escHtml(answerText) + '" onclick="window.toggleFillBlankPreview(this)">_______</span>';
+      });
+      html += '<div class="question-text">' + formattedHtml + '</div>';
+    } else {
+      // 其他题型：先 escHtml，再 formatQuestionQuotes
+      html += '<div class="question-text" onclick="window.togglePreviewAnswer(event)">' + window.formatQuestionQuotes(escHtml(qText)) + answerTag + '</div>';
+    }
 
     // 内嵌图表（折线/散点/柱状/表格）
     var chartSpec = window.getChartSpec ? window.getChartSpec(q) : null;
@@ -574,12 +596,20 @@
       q.options.forEach(function(opt) {
         var label = opt.label || '';
         var isCorrect = q.type === 'multiple_choice' ? (q.answer || '').indexOf(label) >= 0 : label === q.answer;
-        html += '<div class="review-option' + (isCorrect ? ' correct' : ' neutral') + '">' + label + (label ? '. ' : '') + window.formatOptionQuotes(escHtml(opt.text || '')) + (isCorrect ? ' ✓' : '') + '</div>';
+        // tips 悬浮提示
+        var tipAttr = '';
+        if (opt.tips) {
+          var tipText = '';
+          if (opt.tips['属性']) tipText += '【' + opt.tips['属性'] + '】';
+          if (opt.tips['释义']) tipText += opt.tips['释义'];
+          if (tipText) tipAttr = ' data-tip="' + escHtml(tipText) + '"';
+        }
+        html += '<div class="review-option' + (isCorrect ? ' correct' : ' neutral') + '" ' + tipAttr + '>' + label + (label ? '. ' : '') + window.formatOptionQuotes(escHtml(opt.text || '')) + (isCorrect ? ' ✓' : '') + '</div>';
       });
       html += '</div>';
     }
-    if (q.type === 'calculation' || q.type === 'subjective') {
-      html += '<div class="preview-answer" id="preview-answer">';
+    if (q.type === 'calculation' || q.type === 'subjective' || q.type === 'fill_blank') {
+      html += '<div class="preview-answer hidden" id="preview-answer">';
       html += buildPreviewAnswerHtml(q);
       html += '</div>';
     }
@@ -630,6 +660,24 @@
       var ref = ansData.reference || '';
       html += '<div class="review-answer correct-ans">参考答案：' + escHtml(ref || JSON.stringify(ansData)) + '</div>';
       if (ansData.min_match) html += '<div style="font-size:12px;color:#888;margin-top:4px">最低匹配度：' + Math.round(ansData.min_match * 100) + '%</div>';
+    } else if (q.type === 'fill_blank') {
+      var ans = q.answer || {};
+      var opts = q.options || [];
+      // 完整文章：{$N} 替换为选项全文
+      var fullText = (q.question || '').replace(/\{\$(\d+)\}/g, function(m, id) {
+        var label = ans[id] || '?';
+        var opt = opts.find(function(o) { return o.label === label; });
+        return '<span class="fillblank-answer-text fillblank-correct">' + escHtml(opt ? opt.text : label) + '</span>';
+      });
+      html += '<div class="review-answer correct-ans">正确答案：';
+      Object.keys(ans).forEach(function(k) {
+        var label = ans[k];
+        var opt = opts.find(function(o) { return o.label === label; });
+        // 显示字母编号（如 A=resilient）而非 {$N}
+        html += '<span class="fillblank-answer-text fillblank-correct">' + label + '=' + escHtml(opt ? opt.text : label) + '</span> ';
+      });
+      html += '</div>';
+      html += '<div class="fillblank-full-article">' + window.formatQuestionQuotes(fullText) + '</div>';
     } else {
       html += '<div class="review-answer correct-ans">正确答案：' + escHtml(q.answer) + '</div>';
     }
@@ -637,7 +685,7 @@
   }
 
   function renderPreviewList() {
-    var typeLabels = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观' };
+    var typeLabels = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空' };
     window.S.virtualListState.startIndex = 0;
     window.S.virtualListState.endIndex = 0;
     window.S.virtualListState.enabled = window.S.previewList.length > 500 && !window.S.cylinderModeEnabled;
@@ -901,6 +949,38 @@
     }
   }
 
+  // 点击空白处切换答案显示
+  function togglePreviewAnswer(e) {
+    var ans = document.getElementById('preview-answer');
+    if (!ans) return;
+    var isHidden = ans.classList.contains('hidden');
+    // 答案隐藏时：点击题干空白区域（排除选项、表格、子问等）显示答案
+    // 答案可见时：点击任何区域都隐藏答案（允许重复点击）
+    if (isHidden) {
+      if (e.target.closest('.preview-options, .calc-table-wrap, .preview-sub-q, .review-option, .step-row, .review-answer, .fillblank-full-article')) return;
+      ans.classList.remove('hidden');
+      if (window.latexizeAll) {
+        try { window.latexizeAll(ans); } catch(err) {}
+      }
+    } else {
+      ans.classList.add('hidden');
+    }
+  }
+
+  // 填空题预览模式：点击空白处直接显示/隐藏答案
+  function toggleFillBlankPreview(el) {
+    var isRevealed = el.classList.contains('fillblank-revealed');
+    if (isRevealed) {
+      // 隐藏答案，显示空白
+      el.classList.remove('fillblank-revealed');
+      el.textContent = '_______';
+    } else {
+      // 显示答案
+      el.classList.add('fillblank-revealed');
+      el.textContent = el.dataset.answer;
+    }
+  }
+
   window.loadPreviewSelection = loadPreviewSelection;
   window.savePreviewSelection = savePreviewSelection;
   window.showPreviewConfig = showPreviewConfig;
@@ -940,4 +1020,6 @@
   window.showJumpDialog = showJumpDialog;
   window.previewPrev = previewPrev;
   window.previewNext = previewNext;
+  window.togglePreviewAnswer = togglePreviewAnswer;
+  window.toggleFillBlankPreview = toggleFillBlankPreview;
 })();

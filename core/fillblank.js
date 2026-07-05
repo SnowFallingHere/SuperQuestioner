@@ -1,5 +1,5 @@
 // core/fillblank.js — 填空题题型（choice / type 两种模式）
-// 题干内嵌 {$A}、{$B} 占位符，渲染为可点击的 _______
+// 题干内嵌 {$1}、{$2} 占位符，渲染为可点击的 _______
 (function(){
   'use strict';
 
@@ -15,20 +15,17 @@
   }
 
   // ====== 从题干中提取占位符 ======
-  // 匹配 {$A}、{$B}、{$ZA} 等，返回 [{label:'A', id:1}, {label:'B', id:2}, ...]
+  // 匹配 {$1}、{$2}、{$10} 等，返回 [{id:1}, {id:2}, ...]
   function extractBlanks(question) {
-    var re = /\{\$([A-Z]+)\}/g;
-    var map = {}; // label -> id
-    var m;
+    var re = /\{\$(\d+)\}/g;
     var order = [];
+    var m;
     while ((m = re.exec(question)) !== null) {
-      var lbl = m[1];
-      if (!map[lbl]) {
-        map[lbl] = Object.keys(map).length + 1;
-      }
-      if (order.indexOf(lbl) < 0) order.push(lbl);
+      var id = parseInt(m[1]);
+      if (order.indexOf(id) < 0) order.push(id);
     }
-    return order.map(function(lbl) { return { label: lbl, id: map[lbl] }; });
+    order.sort(function(a, b) { return a - b; });
+    return order.map(function(id) { return { id: id, label: blankLabel(id) }; });
   }
 
   // ====== 渲染填空题 ======
@@ -57,11 +54,17 @@
     var questionTextEl = document.getElementById('question-text');
     if (questionTextEl) {
       var raw = q.question || '';
-      // 先做引号高亮和换行
-      var formatted = window.formatQuestionQuotes ? window.formatQuestionQuotes(raw) : raw;
-      // 替换 {$X} 为可点击 span
-      formatted = formatted.replace(/\{\$([A-Z]+)\}/g, function(match, lbl) {
-        var id = labelToId[lbl] || 1;
+      // 先替换 {$N} 为占位符标记（避免被 formatQuestionQuotes 破坏）
+      var withPlaceholders = raw.replace(/\{\$(\d+)\}/g, function(match, numStr) {
+        var id = parseInt(numStr);
+        var lbl = blankLabel(id);
+        return '___FILLBLANK_' + id + '_' + lbl + '___';
+      });
+      // 再做引号高亮、换行、缩进
+      var formatted = window.formatQuestionQuotes ? window.formatQuestionQuotes(withPlaceholders) : withPlaceholders;
+      // 恢复占位符为可点击 span
+      formatted = formatted.replace(/___FILLBLANK_(\d+)_([A-Z]+)___/g, function(match, idStr, lbl) {
+        var id = parseInt(idStr);
         return '<span class="fillblank-inline" data-blank-id="' + id + '" data-label="' + lbl + '" ' +
           'onclick="window.fillBlankInlineClick(this)">' +
           '<span class="fillblank-inline-value" id="fillblank-val-' + id + '">_______</span></span>';
@@ -506,6 +509,17 @@
     }
     var submitBtn = document.getElementById('btn-submit-fillblank');
     if (submitBtn) submitBtn.style.display = 'none';
+
+    // 自动跳转下一题（1.5 秒后）
+    if (window.S.autoNextTimeout) clearTimeout(window.S.autoNextTimeout);
+    if (window.S.autoNextTimeout === -1) {
+      window.S.autoNextTimeout = null;
+    } else {
+      window.S.autoNextTimeout = setTimeout(function() {
+        if (window.S.mode === 'timed') window.S.timerPaused = false;
+        window.renderQuestion();
+      }, 1500);
+    }
 
     if (typeof window.renderNotePanel === 'function') window.renderNotePanel(q);
   }
