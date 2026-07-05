@@ -558,7 +558,7 @@
         var answerText = opt ? opt.text : label;
         return '<span class="fillblank-preview-blank" data-id="' + id + '" data-label="' + label + '" data-answer="' + escHtml(answerText) + '" onclick="window.toggleFillBlankPreview(this)">_______</span>';
       });
-      html += '<div class="question-text">' + formattedHtml + '</div>';
+      html += '<div class="question-text latex-skipped">' + formattedHtml + '</div>';
     } else {
       // 其他题型：先 escHtml，再 formatQuestionQuotes
       html += '<div class="question-text" onclick="window.togglePreviewAnswer(event)">' + window.formatQuestionQuotes(escHtml(qText)) + answerTag + '</div>';
