@@ -3456,6 +3456,8 @@ body.dt-open .container { max-width: 1360px; }
   white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal;
   tab-size: 4; z-index: -1;
 }
+/* 灰色结构模板（空编辑器未聚焦时显示，点击/输入后消失） */
+.dt-ghost-text { color: var(--text-tertiary); opacity: .78; }
 /* 高亮生效后 textarea 只保留光标与选区，文字由下层承担 */
 .dt-editor-wrap.hl-on .dt-code {
   position: relative; z-index: 1;

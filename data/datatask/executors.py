@@ -531,6 +531,39 @@ def run_relation(spec):
     return result, chart
 
 
+def run_quick(spec):
+    """基础小练：几行代码就能完成的小任务（改名/筛选/计数 + 小图）。"""
+    df = _read_raw(spec['table']).copy()
+    op = spec['op']
+    dim = spec['dim']
+    topN = int(spec.get('topN') or 3)
+    if op == 'rename_top':
+        new = spec['newName']
+        df = df.rename(columns={spec['measure']: new})
+        g = df.groupby(dim, as_index=False)[new].agg(spec.get('agg', 'sum')).dropna(subset=[new])
+        result = g.sort_values(new, ascending=False).head(topN).round(2).reset_index(drop=True)
+        value_col = new
+    elif op == 'filter_bar':
+        sub = _filter(df, spec['filter'])
+        m = spec['measure']
+        g = sub.groupby(dim, as_index=False)[m].agg(spec.get('agg', 'sum')).dropna(subset=[m])
+        result = g.sort_values(m, ascending=False).head(topN).round(2).reset_index(drop=True)
+        value_col = m
+    else:  # count_pie
+        counts = df[dim].value_counts().reset_index()
+        counts.columns = [dim, '数量']
+        result = counts.head(topN)
+        value_col = '数量'
+    ctype = spec.get('chartType') or ('pie' if op == 'count_pie' else 'bar')
+    if ctype == 'pie':
+        chart = {'type': 'pie', 'data': [{'name': str(r[dim]), 'value': _round(r[value_col], 2)}
+                                         for _, r in result.iterrows()]}
+    else:
+        chart = {'type': ctype, 'x': result[dim].astype(str).tolist(),
+                 'series': [{'name': value_col, 'data': [_round(v, 2) for v in result[value_col].tolist()]}]}
+    return result, chart
+
+
 EXECUTORS = {
     'trend': run_trend,
     'compare': run_compare,
@@ -538,6 +571,7 @@ EXECUTORS = {
     'filter': run_filter,
     'join': run_join,
     'relation': run_relation,
+    'quick': run_quick,
 }
 
 
@@ -772,6 +806,22 @@ STEP_WHYS = [
     (r"^\s+\.sort_values\(ascending=False\)\.head\((\d+)\)\.reset_index\(\)\)$",
      "按值降序后取前 %s 名（TopN），分组标签还原成普通列"),
 
+    # ---- 基础小练（quick）
+    (r"^df = df\.rename\(columns=\{'(.+?)': '(.+?)'\}\)$",
+     "把「%s」列改名为「%s」，只用改列名不改变数据"),
+    (r"^sub = df\[df\['(.+?)'\] (>=|<=|>|<) (.+?)\]$",
+     "条件筛选：只保留「%s」%s %s 的记录"),
+    (r"^g = sub\.groupby\('(.+?)', as_index=False\)\['(.+?)'\]\.(\w+)\(\)\.round\(2\)$",
+     lambda m: "分组聚合：按「%s」对「%s」做%s，保留 2 位小数" % (m.group(1), m.group(2), _agg_cn(m.group(3)))),
+    (r"^result = g\.sort_values\('(.+?)', ascending=False\)\.head\((\d+)\)\.reset_index\(drop=True\)$",
+     "按「%s」降序排，取前 %s 名（TopN），并重置行索引"),
+    (r"^counts = df\['(.+?)'\]\.value_counts\(\)\.reset_index\(\)$",
+     "用 value_counts 统计「%s」每个取值出现的次数，reset_index 变回表格"),
+    (r"^counts\.columns = \['(.+?)', '数量'\]$",
+     "给统计结果的两列起名：%s 与 数量"),
+    (r"^result = counts\.head\((\d+)\)$",
+     "取前 %s 个类别作为交付结果"),
+
     # ---- 兜底
     (r"^result = df$",
      "清洗完成的整张表就是交付物，直接命名为 result"),
@@ -990,6 +1040,8 @@ def _grain_line(spec):
 
 
 def _chart_type(spec):
+    if spec['intent'] == 'quick':
+        return spec.get('chartType') or ('pie' if spec.get('op') == 'count_pie' else 'bar')
     return {'trend': 'line', 'compare': 'bar', 'share': 'pie',
             'filter': 'bar', 'join': 'bar', 'relation': 'scatter'}[spec['intent']]
 
@@ -998,9 +1050,36 @@ def _chart_class(spec):
     return {'line': 'Line', 'bar': 'Bar', 'pie': 'Pie', 'scatter': 'Scatter'}[_chart_type(spec)]
 
 
+def quick_apis(spec):
+    op = spec.get('op')
+    if op == 'rename_top':
+        L = ['rename', 'groupby', 'sort_values', 'head', 'round']
+    elif op == 'filter_bar':
+        L = ['groupby', 'sort_values', 'head', 'round']
+    else:
+        L = ['value_counts', 'reset_index', 'head']
+    ctype = _chart_type(spec)
+    if spec.get('lib') == 'pyecharts':
+        L.append({'bar': 'Bar', 'line': 'Line', 'pie': 'Pie'}[ctype])
+        if ctype == 'pie':
+            L += ['add', 'round']
+        else:
+            L += ['add_xaxis', 'add_yaxis']
+    else:
+        L += ['tolist']
+    seen, out = set(), []
+    for t in L:
+        if t not in seen:
+            seen.add(t)
+            out.append(t)
+    return out[:9]
+
+
 def apis(spec):
     if spec['intent'] == 'clean':
         return clean_apis(spec)
+    if spec['intent'] == 'quick':
+        return quick_apis(spec)
     intent = spec['intent']
     L = []
     if intent == 'trend':
@@ -1204,9 +1283,63 @@ def _pyecharts_lines(spec):
     return L
 
 
+def _quick_lines(spec):
+    """基础小练参考解：读文件 → 两三步数据处理 → 一张小图。"""
+    L = ['import pandas as pd', '']
+    L += _read_lines(spec['table'])
+    op = spec['op']
+    dim = spec['dim']
+    topN = int(spec.get('topN') or 3)
+    if op == 'rename_top':
+        new = spec['newName']
+        L.append("df = df.rename(columns={'%s': '%s'})" % (spec['measure'], new))
+        L.append("g = df.groupby('%s', as_index=False)['%s'].%s().round(2)"
+                 % (dim, new, spec.get('agg', 'sum')))
+        L.append("result = g.sort_values('%s', ascending=False).head(%d).reset_index(drop=True)" % (new, topN))
+        val = new
+    elif op == 'filter_bar':
+        flt = spec['filter']
+        L.append("sub = df[df['%s'] %s %s]" % (flt['field'], flt['op'], flt['value']))
+        L.append("g = sub.groupby('%s', as_index=False)['%s'].%s().round(2)"
+                 % (dim, spec['measure'], spec.get('agg', 'sum')))
+        L.append("result = g.sort_values('%s', ascending=False).head(%d).reset_index(drop=True)"
+                 % (spec['measure'], topN))
+        val = spec['measure']
+    else:
+        L.append("counts = df['%s'].value_counts().reset_index()" % dim)
+        L.append("counts.columns = ['%s', '数量']" % dim)
+        L.append("result = counts.head(%d)" % topN)
+        val = '数量'
+    ctype = _chart_type(spec)
+    if spec.get('lib') == 'pyecharts':
+        cls = {'bar': 'Bar', 'line': 'Line', 'pie': 'Pie'}[ctype]
+        L.append('from pyecharts.charts import %s' % cls)
+        L.append('chart = %s()' % cls)
+        if ctype == 'pie':
+            L.append("chart.add('', [(str(n), round(float(v), 2)) for n, v in zip(result['%s'], result['%s'])])"
+                     % (dim, val))
+        else:
+            L.append("chart.add_xaxis(result['%s'].astype(str).tolist())" % dim)
+            L.append("chart.add_yaxis('%s', result['%s'].round(2).tolist())" % (val, val))
+    else:
+        L.append('option = {')
+        if ctype == 'pie':
+            L.append("    'series': [{'type': 'pie', 'data': [{'name': str(n), 'value': v}")
+            L.append("               for n, v in zip(result['%s'], result['%s'])]}]," % (dim, val))
+        else:
+            L.append("    'xAxis': {'type': 'category', 'data': result['%s'].astype(str).tolist()}," % dim)
+            L.append("    'yAxis': {'type': 'value'},")
+            L.append("    'series': [{'type': '%s', 'name': '%s', 'data': result['%s'].round(2).tolist()}],"
+                     % (ctype, val, val))
+        L.append('}')
+    return L
+
+
 def solution(spec):
     if spec['intent'] == 'clean':
         return clean_solution(spec)
+    if spec['intent'] == 'quick':
+        return '\n'.join(_quick_lines(spec)) + '\n'
     L = ['import pandas as pd', '']
     L += _read_lines(spec['table'])
     L += _clean_lines(spec['table'], _used_cols(spec))

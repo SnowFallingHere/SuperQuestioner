@@ -291,6 +291,7 @@
     }).join('');
 
     // 编辑器
+    DT.currentFiles = q.files || [];
     var code = '';
     try { code = localStorage.getItem(DT.draftPrefix + q.id) || ''; } catch (e) {}
     $('dt-code').value = code;
@@ -313,7 +314,6 @@
     $('dt-fill-btn').classList.add('hidden');
 
     // 数据预览
-    DT.currentFiles = q.files || [];
     $('dt-col-search').value = '';
     loadPreview(DT.currentFiles);
 
@@ -1012,10 +1012,60 @@
     return { line: L, col: col, visualRow: visualRow, localRow: localRow };
   }
 
+  // 灰色结构模板：编辑器为空且未聚焦时显示，点击/开始输入后消失
+  function ghostTemplateText() {
+    var files = DT.currentFiles || [];
+    var file = files.length ? files[0] : 'data/...csv';
+    var needChart = true;
+    var chartVar = 'option';
+    if (DT.mode === 'random') {
+      needChart = !!(DT.meta && DT.meta.allowed && DT.meta.allowed.length);
+      chartVar = (DT.spec && DT.spec.lib === 'pyecharts') ? 'chart' : 'option';
+    } else {
+      var q = DT.questions && DT.questions[DT.idx];
+      var outs = (q && q.outputs) || [];
+      needChart = outs.some(function(o) { return o && (o.var === 'option' || o.var === 'chart'); });
+      if (outs.some(function(o) { return o && o.var === 'chart'; })) chartVar = 'chart';
+    }
+    var L = ['# 参考结构（点击或开始输入后消失）', 'import pandas as pd', ''];
+    L.push("df = pd.read_csv('" + file + "')");
+    if (files.length > 1) L.push('# 本题共 ' + files.length + ' 个数据文件，可用 pd.concat 合并');
+    L.push('');
+    L.push('# ……写你的处理步骤（筛选 / 分组 / 排序 / 汇总）……');
+    L.push('result = ...  # 最终表格（变量名必须是 result）');
+    if (needChart) {
+      L.push('');
+      if (chartVar === 'chart') {
+        L.push('# 用 pyecharts 生成图表（变量名必须是 chart）');
+        L.push('chart = ...');
+      } else {
+        L.push('option = {');
+        L.push('    # 用 ECharts option 配置图表（变量名必须是 option）');
+        L.push('}');
+      }
+    }
+    return L.join('\n');
+  }
+
   function refreshHighlight() {
     var ta = $('dt-code');
     var pre = $('dt-hl');
     if (!ta || !pre) return;
+    var showGhost = !ta.value && document.activeElement !== ta;
+    if (showGhost) {
+      var ghost = ghostTemplateText();
+      var gkey = 'ghost\u0000' + ghost + '\u0003' + ta.clientWidth;
+      if (gkey !== DT.hlKey) {
+        DT.hlKey = gkey;
+        DT.fnRects = [];
+        DT.blankRects = [];
+        pre.innerHTML = '<span class="dt-ghost-text">' + esc(ghost) + '</span> ';
+        if (ta.parentNode) ta.parentNode.classList.add('hl-on', 'dt-ghost-on');
+      }
+      syncHlScroll(ta, pre);
+      return;
+    }
+    if (ta.parentNode) ta.parentNode.classList.remove('dt-ghost-on');
     var ns = namespaceNames();
     var key = ta.value + '\u0000' + Object.keys(ns.cols).sort().join('\u0001') +
       '\u0002' + Object.keys(ns.files).sort().join('\u0001') + '\u0003' + ta.clientWidth;
@@ -1377,6 +1427,11 @@
     var ta = $('dt-code');
     if (!ta) return;
     initEditorTeach();
+    ta.placeholder = ''; // 用灰色结构模板替代原生 placeholder
+    ta.addEventListener('focus', refreshHighlight);
+    ta.addEventListener('blur', function() {
+      setTimeout(refreshHighlight, 0);
+    });
     ta.addEventListener('input', function() {
       syncGutter();
       setSaveState(false);
@@ -1565,6 +1620,7 @@
       return '<span class="dt-file-chip" title="' + esc(f) + '">' + esc(shortName(f)) + '</span>';
     }).join('');
 
+    DT.currentFiles = meta.files || [];
     $('dt-code').value = '';
     syncGutter();
     setSaveState(true);
@@ -1576,7 +1632,6 @@
     if (DT.worker && DT.ready) DT.worker.postMessage({ type: 'reset-ns' });
 
     $('dt-col-search').value = '';
-    DT.currentFiles = meta.files || [];
     loadPreview(DT.currentFiles);
 
     $('dt-check-meta').textContent = '0 / ' + randomChecks(meta).length;
@@ -1759,7 +1814,9 @@
       var colOk = cols.length === exp.columns.length && cols.every(function(c, i) { return c === exp.columns[i]; });
       verdicts.c1 = colOk
         ? { ok: true, detail: '' }
-        : { ok: false, detail: '列不一致：期望 [' + exp.columns.join(', ') + ']，实际 [' + cols.join(', ') + ']' };
+        : { ok: false, detail: payload.preview
+          ? '列不一致：期望 [' + exp.columns.join(', ') + ']，实际 [' + cols.join(', ') + ']'
+          : '没有找到变量 result（需要把最终表格保存为名为 result 的 DataFrame）' };
 
       verdicts.c2 = rowsMatch(payload.rows, exp.rows, !!meta.ordered);
 

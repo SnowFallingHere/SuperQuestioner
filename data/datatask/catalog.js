@@ -83,6 +83,7 @@ window.DT_CATALOG = {
     }
   },
   intents: {
+    quick: { label: '基础小练', charts: ['bar', 'line', 'pie'] },
     trend: { label: '时间趋势', charts: ['line'], ordered: true },
     compare: { label: '多指标对比', charts: ['bar'] },
     share: { label: '分类占比', charts: ['pie'] },
@@ -227,6 +228,94 @@ window.DT_CATALOG = {
     if (spec.intent === 'relation') score += 1;
     if (tbl.cleaning && tbl.cleaning.length >= 2) score += 1;
     return score <= 2 ? '基础' : score === 3 ? '进阶' : '挑战';
+  }
+
+  // ---------------------------------------------------------------- 基础小练（quick）
+  // 只用单文件、字段干净的表，结果控制在 3~4 行，参考解 5~6 行。
+  var QUICK_TABLES = {
+    weather: {
+      dims: [{ field: '城市', label: '城市', card: 3 }],
+      measures: [
+        { field: '平均温', label: '平均气温', alias: '均温', aggs: ['mean'] },
+        { field: '最高温', label: '最高气温', alias: '最高温度', aggs: ['mean', 'max'] },
+        { field: '日照时数', label: '日照时数', alias: '日照', aggs: ['sum', 'mean'] }
+      ],
+      filters: [{ field: '平均温', op: '>', value: 10 }, { field: '最高温', op: '>', value: 20 }]
+    },
+    ads: {
+      dims: [{ field: '渠道', label: '渠道', card: 4 }, { field: '设备', label: '设备', card: 3 }],
+      measures: [
+        { field: '停留秒数', label: '停留时长', alias: '停留时间', aggs: ['mean', 'max'] },
+        { field: '订单金额', label: '订单金额', alias: '成交金额', aggs: ['sum', 'mean'] }
+      ],
+      filters: [{ field: '停留秒数', op: '>', value: 20 }, { field: '订单金额', op: '>', value: 100 }]
+    },
+    trade: {
+      dims: [{ field: '品类', label: '品类', card: 4 }],
+      measures: [
+        { field: '旧物回收价', label: '旧物回收价', alias: '回收价', aggs: ['mean', 'max'] },
+        { field: '新物出厂价', label: '新物出厂价', alias: '出厂价', aggs: ['mean', 'sum'] },
+        { field: '重量', label: '重量', alias: '重量值', aggs: ['mean'] }
+      ],
+      filters: [{ field: '旧物回收价', op: '>', value: 1000 }, { field: '新物出厂价', op: '>', value: 5000 }]
+    }
+  };
+
+  var CHART_CN = { bar: '柱状图', line: '折线图', pie: '饼图' };
+
+  function buildQuick() {
+    var key = pick(Object.keys(QUICK_TABLES));
+    var tbl = QUICK_TABLES[key];
+    var dim = pick(tbl.dims);
+    var m = pick(tbl.measures);
+    var op = pick(['rename_top', 'filter_bar', 'count_pie']);
+    var n = Math.min(dim.card || 4, pick([3, 4]));
+    var chartType = op === 'count_pie' ? 'pie' : (op === 'rename_top' ? pick(['bar', 'line']) : 'bar');
+    var lib = libFor();
+    var spec = {
+      intent: 'quick', op: op, table: key, lib: lib,
+      dim: dim.field, dimLabel: dim.label, measure: m.field,
+      chartType: chartType, topN: n
+    };
+    var title, outputs, chartText;
+    if (op === 'rename_top') {
+      var agg = pick(m.aggs);
+      spec.newName = m.alias;
+      spec.agg = agg;
+      title = '把「' + m.field + '」列改名为「' + m.alias + '」，按' + dim.label +
+        '汇总' + AGG_TEXT[agg] + '后，取前 ' + n + ' 名用' + CHART_CN[chartType] + '展示。';
+      outputs = ['result：' + dim.label + ' / ' + m.alias + '（前 ' + n + ' 行，降序）'];
+      chartText = CHART_CN[chartType] + '，x 轴为' + dim.label + '，一条数据系列';
+    } else if (op === 'filter_bar') {
+      var agg2 = pick(m.aggs);
+      var flt = pick(tbl.filters);
+      spec.agg = agg2;
+      spec.filter = { field: flt.field, op: flt.op, value: flt.value };
+      title = '只看「' + flt.field + '」' + flt.op + ' ' + flt.value + ' 的记录，按' + dim.label +
+        '统计' + m.label + AGG_TEXT[agg2] + '，取前 ' + n + ' 名用柱状图展示。';
+      outputs = ['result：' + dim.label + ' / ' + m.field + '（前 ' + n + ' 行，降序）'];
+      chartText = '柱状图，x 轴为' + dim.label + '，一条数据系列';
+    } else {
+      title = '统计各' + dim.label + '的记录条数，取数量最多的前 ' + n + ' 个，用饼图展示占比。';
+      outputs = ['result：' + dim.label + ' / 数量（前 ' + n + ' 行，降序）'];
+      chartText = '饼图，series.data 为 {name, value} 数组';
+    }
+    if (lib === 'pyecharts') {
+      title += ' 可视化用 pyecharts 完成（' + LIB_CLASS[chartType] + '）。';
+      outputs.push('chart：' + chartText + '；交付 pyecharts 图表对象，变量名 chart');
+    } else {
+      title += ' 可视化用原生 ECharts option 完成。';
+      outputs.push('option：' + chartText);
+    }
+    return {
+      spec: spec,
+      meta: {
+        title: title,
+        outputs: outputs,
+        allowed: [chartType], ordered: op !== 'count_pie',
+        files: C.tables[key].files, difficulty: '小练'
+      }
+    };
   }
 
   // ---------------------------------------------------------------- 各意图的 spec 生成
@@ -531,6 +620,7 @@ window.DT_CATALOG = {
   }
 
   var BUILDERS = {
+    quick: buildQuick,
     trend: buildTrend, compare: buildCompare, share: buildShare,
     filter: buildFilter, join: buildJoin, relation: buildRelation, clean: buildClean
   };
@@ -550,13 +640,28 @@ window.DT_CATALOG = {
     try { localStorage.setItem('dtSeen', JSON.stringify(list)); } catch (e) {}
   }
 
-  // 难度节奏：基础/基础/进阶/进阶/挑战 循环，避免连着出同档题
+  // 难度节奏：小练穿插在基础/进阶之间，循序渐进
   function targetDifficulty() {
-    var plan = ['基础', '基础', '进阶', '进阶', '挑战'];
+    var plan = ['小练', '基础', '基础', '小练', '进阶', '进阶', '挑战'];
     var n = 0;
     try { n = parseInt(localStorage.getItem('dtLevelN') || '0', 10) || 0; } catch (e) {}
     try { localStorage.setItem('dtLevelN', String(n + 1)); } catch (e) {}
     return plan[n % plan.length];
+  }
+
+  function nonQuickKeys() {
+    return Object.keys(BUILDERS).filter(function(k) { return k !== 'quick'; });
+  }
+
+  // 在题面里明确写出变量命名要求，避免答题者不知道结果该存成什么变量
+  function withRequirementNote(out) {
+    if (!out || !out.meta || !out.spec) return out;
+    var needChart = out.meta.allowed && out.meta.allowed.length;
+    var note = '【变量要求】把最终表格保存为变量 result';
+    if (needChart) note += '，图表保存为变量 ' + (out.spec.lib === 'pyecharts' ? 'chart' : 'option');
+    note += '（变量名不对无法判分）。';
+    out.meta.title = out.meta.title + ' ' + note;
+    return out;
   }
 
   // 生成一个不重复且尽量匹配目标难度的题目
@@ -564,10 +669,13 @@ window.DT_CATALOG = {
     var seen = seenList();
     var target = targetDifficulty();
     var fallback = null;
+    var forced = window.DT_FORCE_INTENT && BUILDERS[window.DT_FORCE_INTENT] ? window.DT_FORCE_INTENT : null;
 
     for (var i = 0; i < 40; i++) {
-      var forced = window.DT_FORCE_INTENT && BUILDERS[window.DT_FORCE_INTENT] ? window.DT_FORCE_INTENT : null;
-      var builder = BUILDERS[forced || pick(Object.keys(BUILDERS))];
+      var builder;
+      if (forced) builder = BUILDERS[forced];
+      else if (target === '小练') builder = buildQuick;
+      else builder = BUILDERS[pick(nonQuickKeys())];
       var out;
       try { out = builder(); } catch (e) { continue; }
       if (!out || !out.spec || !out.meta) continue;
@@ -577,20 +685,20 @@ window.DT_CATALOG = {
       if (out.meta.difficulty === target) {
         markSeen(h);
         out.spec.hash = h;
-        return out;
+        return withRequirementNote(out);
       }
     }
     if (fallback) {
       markSeen(fallback.hash);
       fallback.out.spec.hash = fallback.hash;
-      return fallback.out;
+      return withRequirementNote(fallback.out);
     }
     var lastName = (window.DT_FORCE_INTENT && BUILDERS[window.DT_FORCE_INTENT])
       ? window.DT_FORCE_INTENT : pick(Object.keys(BUILDERS));
     var last = BUILDERS[lastName]();
     last.spec.hash = specHash(last.spec);
     markSeen(last.spec.hash);
-    return last;
+    return withRequirementNote(last);
   };
 
   window.DTCatalogStats = function() {
