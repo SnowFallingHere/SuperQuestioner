@@ -23,6 +23,8 @@ PORT=8080 npm start  # 自定义端口
 
 服务器特性：自动生成自签名证书（口令随机，存于系统临时目录）、静态资源 gzip 压缩 + ETag 缓存、拒绝 `.git` 等 dotfile 访问。仅想检查语法时可执行 `npm run check`。
 
+数据实战 / 随机实战用的 Python 运行时（Pyodide）是纯静态资源，放在 `assets/pyodide/`，不需要服务器配合，GitHub Pages 上同样能跑。
+
 ## 文件结构
 
 ```
@@ -55,6 +57,9 @@ PORT=8080 npm start  # 自定义端口
 │   ├── wbbrowser.js        — 错题本浏览
 │   ├── streak.js           — 连击显示
 │   ├── debug.js            — 调试工具
+│   ├── datatask.js         — 数据实战工作区（编辑器 / 补全 / 判分 / 图表）
+│   ├── datatask/
+│   │   └── worker.js       — Pyodide Worker（运行时、执行代码、生成参考解）
 │   ├── init.js             — 应用初始化入口
 │   └── modes/              — 答题模式
 │       ├── challenge.js    — 闯关
@@ -66,10 +71,15 @@ PORT=8080 npm start  # 自定义端口
 │   ├── lib/
 │   │   ├── katex.min.js         — KaTeX 库（LaTeX 公式渲染）
 │   │   ├── katex.min.css        — KaTeX 样式
+│   │   ├── echarts.min.js       — ECharts（数据实战图表 / pyecharts 渲染）
 │   │   ├── fonts/               — KaTeX 字体（17 个 .woff2）
 │   │   ├── qrcodegen.min.js     — 二维码生成（多端同步）
 │   │   ├── jsqr.min.js          — 二维码识别（多端同步）
 │   │   └── vision_bundle.mjs    — MediaPipe 视觉库（摄像头手势）
+│   ├── pyodide/                 — Python 运行时（约 48MB，离线托管）
+│   │   ├── pyodide.js / pyodide.asm.* / python_stdlib.zip
+│   │   ├── numpy-*.whl / pandas-*.whl / 依赖 whl
+│   │   └── pkgs/pyecharts_bundle.zip — pyecharts 2.1.0 + 纯 Python 依赖
 │   ├── sounds/
 │   │   └── *.ogg                — 音效文件（可选）
 │   └── wasm/                    — MediaPipe WASM 模型文件
@@ -88,7 +98,9 @@ PORT=8080 npm start  # 自定义端口
 │   ├── fix_brackets.py      — 题干括号清理
 │   └── fix_questions.py     — 题干前缀/difficulty修复
 ├── data/
-│   └── *.json               — 题库数据
+│   ├── *.json                   — 题库数据
+│   ├── chartsource/             — 数据实战业务表 + 维表 + schema.md
+│   └── datatask/                — catalog.js（出题）/ executors.py（执行器）/ demo.json（固定题）
 └── README.md
 ```
 
@@ -105,8 +117,87 @@ PORT=8080 npm start  # 自定义端口
 | 📖 预览模式  | 浏览全部题目，支持列表/卡片/滚轮视图                  |
 | 📡 数据同步  | 标题旁的二维码按钮，扫码/文本跨设备同步所有进度         |
 | 🎖 荣誉殿堂  | 标题旁的奖牌按钮，查看连击成就与历史记录               |
+| 🧪 数据实战  | 浏览器内 pandas 工作区，3 道固定题，可看答案对照练习         |
+| 🎲 随机实战  | 随机生成自然语言需求（图表 / pyecharts / 清洗），运行即判分  |
 
 顶部右上角按钮：日月图标为日夜模式切换，齿轮图标为连击设置与调试工具，奖牌图标为荣誉殿堂，二维码图标为数据同步。
+
+## 数据实战 / 随机实战
+
+首页底部的两张卡片会打开一个代码工作区：左侧是任务说明、数据预览、变量与验收清单，右侧是代码编辑器、运行结果与实时图表。全部 Python 在浏览器里跑，无后端，GitHub Pages 同样可用。
+
+### 运行环境
+
+- Pyodide 0.26.2 本地托管于 `assets/pyodide/`（约 48MB：解释器 + numpy 1.26 + pandas 2.2），离线可用，本地包缺失时自动回退 CDN
+- 代码在独立 Web Worker 中执行并禁网；单次运行超过 12 秒会终止并重建运行时
+- pyecharts 2.1.0 与 jinja2 / prettytable 等纯 Python 依赖打包成 `assets/pyodide/pkgs/pyecharts_bundle.zip`（约 380KB），首次出到 pyecharts 题时解包并挂到 `sys.path`
+
+### 编辑器
+
+| 能力 | 说明 |
+|------|------|
+| 语法高亮 | 注释 / 字符串 / 数字 / 关键字 / 内置名 / 函数调用分色 |
+| 命名空间加粗 | 字符串里正好是**列名**或**数据文件路径**时加粗（橙色）；自建列、注释里的同名文字不加粗 |
+| 补全 | `Tab` 或 `Ctrl+Space`：文件路径、`pd.` / `np.` 模块函数、DataFrame 变量属性、列名 |
+| 快捷键 | `Ctrl+Enter` 运行、`Tab` 行首缩进 / 词中补全、`Shift+Tab` 反向缩进 |
+| 变量面板 | 运行后列出命名空间变量与类型，DataFrame 显示列数 |
+| 数据预览 | 多表按标签分页，可按字段名筛选，只读前 8 行 |
+
+### 数据目录
+
+`data/chartsource/` 下是 5 张业务表 + 2 张维表，均带真实脏点（缺测、越界、重复行、格式混用、空值），字段字典见 `data/chartsource/schema.md`。
+
+| 表 | 文件 | 规模 | 典型脏点 |
+|---|---|---|---|
+| 天气 | `weather/weather.csv` | 1098 行 | 降雨量为负、风速 60 越界、降雪日与雪量矛盾 |
+| 广告投放 | `ads/ads_funnel.csv` | 5000 行 | 购买未点击、购买无金额、停留为负、重复行 |
+| 图书销售 | `bookstore/book_sales_{beijing,shanghai,guangdong}.csv` | 3000 行 | 金额带 `¥`/千分位、可补算、负数量、书名与门店代码空格、重复行 |
+| 员工出勤 | `attendance/attendance.csv` | 2040 行 | 工号/部门空格、打卡缺前导零、重复行 |
+| 以旧换新 | `trade/trade_in.csv` | 1200 行 | 回收价高于原价、重量缺失、日期混用、重复行 |
+
+维表：`bookstore/dim_stores.csv`（30 行）、`attendance/dim_employees.csv`（43 行）。
+
+### 随机出题
+
+每次「随机实战」都由 `data/datatask/catalog.js` 抽一个 spec（表 + 字段组合 + 意图 + 难度），再由 `data/datatask/executors.py` 现算参考答案并生成自然语言题面。
+
+| 意图 | 题面 | 图表 |
+|---|---|---|
+| 时间趋势 | 按天/月/季度汇总指标，可分维度拆多条线 | 折线 |
+| 多指标对比 | 按维度对比两个指标 | 柱状 |
+| 分类占比 | 某指标在各维度上的占比 | 饼图 |
+| TopN 筛选 | 带条件筛出前 N 名 | 柱状 |
+| 两表关联 | 门店代码关联维表后按区域汇总 | 柱状 |
+| 相关性散点 | 两个指标相关性 + 样本量/相关系数 | 散点 |
+| 数据清洗 | 按给定要求把整表洗干净，只交付 `result` | 无 |
+
+- **双库轮换**：图表题 50% 要求原生 ECharts `option`，50% 要求 pyecharts 图表对象 `chart`，题面与参考解随库切换
+- **难度节奏**：基础 / 基础 / 进阶 / 进阶 / 挑战 循环，并尽量避开最近出过的题
+- **交付物**：`result`（DataFrame）必交，图表按题面交 `option` 或 `chart`
+
+### 判分口径
+
+| 题型 | 5 项检查 |
+|---|---|
+| 图表题 | 列名 → 数据（容差 0.02）→ 图表类型 → X 轴/类别 → 数据系列 |
+| 清洗题 | 列名与列顺序 → 行数 → 逐格数据（容差 0.02）→ 各列缺失值数量 → 数值列合计 |
+
+- 只看交付结果，不检查用了哪些 API；题面要求排序时严格按序，其余行序不限
+- 清洗题整表在 Worker 内比对，行顺序不同也算通过；空串 / NaN / None 视为同值
+- 图表判分前会把 `option` 与 `pyecharts.dump_options()` 归一化（`xAxis` list/dict、`{value}`、pyecharts 把 x 轴值拼进 data 的形态）
+
+### 参考解
+
+失败 3 次解锁「填空版」，通过后解锁「完整答案」，「关键 API」始终可看。参考解由执行器按 spec 生成，与判分口径天然一致。
+
+### 固定 Demo
+
+「数据实战」卡片是 3 道固定题（天气 / 广告 / 图书），可「看答案 → 填入编辑器」对照练习，每题 2 项断言（表格 + 图表）。
+
+### 调试入口
+
+- URL 参数：`?dtintent=trend|compare|share|filter|join|relation|clean`、`?dtlib=option|pyecharts` 可强制出题方向
+- 调试面板（齿轮 → 调试工具）：「填入数据实战答案（不提交）」会把当前题参考解贴进编辑器，不计通过次数
 
 ## 添加题库
 
@@ -636,6 +727,9 @@ const QUIZ_SOURCES = [
 | `Enter` | 提交 / 下一题 | 计算/主观题 |
 | `Esc` | 退出答题 | 任意答题页 |
 | `Ctrl+Z` / `Ctrl+Y` | 撤销 / 重做 | LaTeX 输入器 |
+| `Ctrl+Enter` | 运行代码 | 数据实战编辑器 |
+| `Ctrl+Space` | 唤出补全 | 数据实战编辑器 |
+| `Tab` | 补全 / 缩进 | 数据实战编辑器 |
 | `?` | 帮助 | 全局 |
 
 ## 扩展开发
@@ -650,7 +744,9 @@ state → audio → segmentit → normalize → latex → chart → steps
 → navigation → importExport
 → modes/challenge → infinite → wrongbook → timed → preview
 → render → judge → latexInput
-→ result → wbbrowser → streak → debug → init
+→ result → wbbrowser → streak → debug
+→ data/datatask/catalog.js → core/datatask.js
+→ init
 → honor → transportation → camera → motion
 → app.js
 ```
@@ -683,4 +779,8 @@ A: 默认容差 `± 0.5 × 10^(-decimals)`，如 `decimals=3` 容差 `±0.0005`�
 **Q: GitHub Pages 部署后图表 / LaTeX 不显示？**
 A: 确保 `assets/lib/katex.min.js` 等已上传；`motion.js` 域名为 `snowfallinghere.github.io` 时会自动跳过 POST（避免 405）。
 
-## 进度管理
+**Q: 随机实战第一次出到 pyecharts 题很慢？**
+A: 首次要加载 Python 运行时，并把 `assets/pyodide/pkgs/pyecharts_bundle.zip` 解包进虚拟文件系统（约 30~40 秒，视机器而定）；同一次会话内的换题与运行都是秒级。
+
+**Q: 提示“运行环境加载失败”？**
+A: 检查 `assets/pyodide/` 是否完整（解释器 + numpy / pandas whl）。本地包缺失时会自动回退 CDN，离线环境必须保留本地包。
