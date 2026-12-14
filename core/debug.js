@@ -48,11 +48,8 @@
   };
 
   function onComboGearClick() {
-    if (window.S && window.S.debugEntryRevealed) {
-      openDebugPanel();
-    } else {
-      window.showComboSettings();
-    }
+    // 齿轮始终打开连击设置；调试工具走调试球入口，不再抢占设置入口
+    if (typeof window.showComboSettings === 'function') window.showComboSettings();
   }
 
   function initDebugTrigger() {
@@ -78,7 +75,7 @@
     window.S.debugEntryRevealed = true;
     var gear = document.getElementById('combo-gear-btn');
     if (gear) {
-      gear.title = '调试工具（已解锁）';
+      gear.title = '连击设置（调试工具已解锁）';
       gear.style.color = '#6c5ce7';
       gear.style.textShadow = '0 0 6px rgba(108,92,231,0.5)';
       gear.style.transition = 'transform .3s';
