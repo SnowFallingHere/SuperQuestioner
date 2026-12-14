@@ -219,6 +219,8 @@
     if (!q) return;
 
     var done = doneSet();
+    var page = $('page-datatask');
+    if (page) page.classList.remove('dt-random-mode');
     $('dt-title').textContent = q.title;
     $('dt-sub').textContent = '第 ' + (idx + 1) + ' / ' + DT.questions.length + ' 题 · ' +
       q.level + ' · 已完成 ' + Object.keys(done).length + ' 题';
@@ -243,6 +245,7 @@
     // 命名空间快照（按题恢复）与补全
     restoreCompletions(q.id);
     renderVars();
+    refreshHighlight();
     hideComplete();
     if (DT.worker && DT.ready) DT.worker.postMessage({ type: 'reset-ns' });
 
@@ -250,7 +253,7 @@
     $('dt-hint').classList.add('hidden');
     $('dt-hint').textContent = q.hint || '';
     $('dt-solution').classList.add('hidden');
-    $('dt-solution').textContent = q.solution || '';
+    highlightInto($('dt-solution'), q.solution || '');
     $('dt-fill-btn').classList.add('hidden');
     $('dt-sol-open-btn').classList.remove('hidden');
 
@@ -311,6 +314,7 @@
       meta.textContent = '';
       table.innerHTML = '';
       if (tabs) tabs.innerHTML = '';
+      refreshHighlight();
       return;
     }
     meta.textContent = '加载中…';
@@ -331,6 +335,7 @@
       DT.previews = list;
       renderDataTabs();
       showPreviewAt(0, '');
+      refreshHighlight(); // 列名/文件名就绪后重新着色
     });
   }
 
@@ -700,6 +705,7 @@
     }
     DT.completions = data;
     renderVars();
+    refreshHighlight();
     var q = DT.questions[DT.idx];
     if (q) {
       try { localStorage.setItem(DT.nsPrefix + q.id, JSON.stringify(data)); } catch (e) {}
@@ -719,6 +725,107 @@
 
   // ---------------------------------------------------------------- 编辑器
 
+  // ---------------------------------------------------------------- 语法高亮
+  // 轻量词法着色：注释 / 字符串 / 数字 / 关键字 / 内置名 / 函数调用 / 命名空间变量（加粗）
+  // 运行时命名空间里的变量名会加粗，运行一次后自动生效。
+
+  var PY_KEYWORDS = {};
+  ('False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|'
+    + 'except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|'
+    + 'return|try|while|with|yield').split('|').forEach(function(k) { PY_KEYWORDS[k] = 1; });
+
+  var PY_BUILTINS = {};
+  ('abs|all|any|bool|dict|divmod|enumerate|filter|float|format|getattr|hasattr|int|isinstance|'
+    + 'iter|len|list|map|max|min|object|open|print|range|repr|reversed|round|set|setattr|'
+    + 'sorted|str|sum|tuple|type|zip|pd|np').split('|').forEach(function(k) { PY_BUILTINS[k] = 1; });
+
+  var HL_RE = /(#[^\n]*)|((?:[rbfuRBFU]{0,2})(?:'''[\s\S]*?'''|"""[\s\S]*?"""|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"))|(\b(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b)|([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)/g;
+
+  // 命名空间 = 可补全的列名与数据文件路径（不是 Python 变量名）
+  function namespaceNames() {
+    var cols = {}, files = {};
+    (DT.previews || []).forEach(function(p) {
+      (p.head || []).forEach(function(c) { cols[String(c)] = 1; });
+      if (p.file) files[p.file] = 1;
+    });
+    ((DT.completions && DT.completions.vars) || []).forEach(function(v) {
+      (v.columns || []).forEach(function(c) { cols[String(c)] = 1; });
+    });
+    (DT.currentFiles || []).forEach(function(f) { files[f] = 1; });
+    return { cols: cols, files: files };
+  }
+
+  function isNamespaceText(text, ns) {
+    var t = String(text).trim();
+    if (!t) return false;
+    return !!(ns.cols[t] || ns.files[t]);
+  }
+
+  function highlightCode(text, ns) {
+    var out = '';
+    var last = 0;
+    var m;
+    HL_RE.lastIndex = 0;
+    while ((m = HL_RE.exec(text))) {
+      if (m.index > last) out += esc(text.slice(last, m.index));
+      var tok = m[0];
+      var piece;
+      if (m[1]) {
+        piece = '<span class="dt-tk-com">' + esc(tok) + '</span>';
+      } else if (m[2]) {
+        // 字符串里若正好是列名或数据文件路径，按命名空间加粗
+        var parts = tok.match(/^([rbfuRBFU]{0,2})('''|"""|'|")([\s\S]*)(\2)$/);
+        if (parts && isNamespaceText(parts[3], ns)) {
+          piece = '<span class="dt-tk-str">' + esc(parts[1] + parts[2]) + '</span>' +
+            '<span class="dt-tk-ns">' + esc(parts[3]) + '</span>' +
+            '<span class="dt-tk-str">' + esc(parts[4]) + '</span>';
+        } else {
+          piece = '<span class="dt-tk-str">' + esc(tok) + '</span>';
+        }
+      } else if (m[3]) {
+        piece = '<span class="dt-tk-num">' + esc(tok) + '</span>';
+      } else if (PY_KEYWORDS[tok]) {
+        piece = '<span class="dt-tk-kw">' + esc(tok) + '</span>';
+      } else if (PY_BUILTINS[tok]) {
+        piece = '<span class="dt-tk-bi">' + esc(tok) + '</span>';
+      } else if (/^\s*\(/.test(text.slice(HL_RE.lastIndex))) {
+        piece = '<span class="dt-tk-fn">' + esc(tok) + '</span>';
+      } else {
+        piece = esc(tok);
+      }
+      out += piece;
+      last = HL_RE.lastIndex;
+    }
+    if (last < text.length) out += esc(text.slice(last));
+    return out;
+  }
+
+  function syncHlScroll(ta, pre) {
+    pre.scrollTop = ta.scrollTop;
+    pre.scrollLeft = ta.scrollLeft;
+  }
+
+  function refreshHighlight() {
+    var ta = $('dt-code');
+    var pre = $('dt-hl');
+    if (!ta || !pre) return;
+    var ns = namespaceNames();
+    var key = ta.value + '\u0000' + Object.keys(ns.cols).sort().join('\u0001') +
+      '\u0002' + Object.keys(ns.files).sort().join('\u0001');
+    if (key !== DT.hlKey) {
+      DT.hlKey = key;
+      pre.innerHTML = highlightCode(ta.value, ns) + ' ';
+      if (ta.parentNode) ta.parentNode.classList.add('hl-on');
+    }
+    syncHlScroll(ta, pre);
+  }
+
+  // 参考解面板复用同一套着色
+  function highlightInto(el, text) {
+    if (!el) return;
+    el.innerHTML = highlightCode(text || '', namespaceNames()) + ' ';
+  }
+
   function syncGutter() {
     var ta = $('dt-code');
     var gutter = $('dt-gutter');
@@ -728,6 +835,7 @@
     for (var i = 1; i <= Math.max(lines, 1); i++) html += '<div>' + i + '</div>';
     gutter.innerHTML = html;
     gutter.scrollTop = ta.scrollTop;
+    refreshHighlight();
   }
 
   function persistDraft() {
@@ -830,6 +938,7 @@
         }
       }
     });
+    refreshHighlight();
   }
 
   // ---------------------------------------------------------------- 随机实战（Catalog 驱动）
@@ -841,7 +950,16 @@
     return (list || []).map(function(t) { return CHART_NAMES[t] || t; }).join(' / ');
   }
 
-  function randomChecks() {
+  function randomChecks(meta) {
+    if (meta && meta.kind === 'clean') {
+      return [
+        { id: 'c1', desc: 'result 的列名与列顺序与参考一致' },
+        { id: 'c2', desc: '行数与参考一致' },
+        { id: 'c3', desc: '清洗后的数据与参考一致（数值容差 0.02）' },
+        { id: 'c4', desc: '各列缺失值数量与参考一致' },
+        { id: 'c5', desc: '数值列合计与参考一致' }
+      ];
+    }
     return [
       { id: 'c1', desc: '生成了 result（DataFrame），列与参考一致' },
       { id: 'c2', desc: '数据计算正确（数值容差 0.02）' },
@@ -884,6 +1002,8 @@
 
   function renderRandomShell(built) {
     var meta = built.meta;
+    var page = $('page-datatask');
+    if (page) page.classList.add('dt-random-mode');
     var intentLabel = (window.DT_CATALOG && window.DT_CATALOG.intents[built.spec.intent])
       ? window.DT_CATALOG.intents[built.spec.intent].label : built.spec.intent;
     DT.intentLabel = intentLabel;
@@ -895,11 +1015,17 @@
       '<span class="dt-step" role="button" tabindex="0" onclick="dtNewRandom()"><i>↻</i><b>换一题</b></span>';
 
     var orderNote = meta.ordered ? '结果需按需求中指定的顺序排列。' : '行的顺序不限。';
+    var vizNote = (meta.allowed && meta.allowed.length)
+      ? '允许的图表类型：' + chartNames(meta.allowed) + '。' + orderNote
+      : '本题不需要画图，只需交付清洗后的 result。';
     $('dt-goal').innerHTML = '<p>' + esc(meta.title).replace(/\n/g, '<br>') + '</p>' +
-      '<p>允许的图表类型：' + esc(chartNames(meta.allowed)) + '。' + esc(orderNote) + '</p>';
-    $('dt-outputs').innerHTML = (meta.outputs || []).map(function(d, i) {
-      return '<div class="dt-output-item"><code>' + (i === 0 ? 'result' : 'option') + '</code>' +
-        '<span>' + esc(d.replace(/^(result|option)：/, '')) + '</span></div>';
+      '<p>' + esc(vizNote) + '</p>';
+    $('dt-outputs').innerHTML = (meta.outputs || []).map(function(d) {
+      var i = d.indexOf('：');
+      var name = i > 0 ? d.slice(0, i) : '';
+      var desc = i > 0 ? d.slice(i + 1) : d;
+      return '<div class="dt-output-item"><code>' + esc(name) + '</code>' +
+        '<span>' + esc(desc) + '</span></div>';
     }).join('');
     $('dt-files').innerHTML = (meta.files || []).map(function(f) {
       return '<span class="dt-file-chip" title="' + esc(f) + '">' + esc(shortName(f)) + '</span>';
@@ -912,6 +1038,7 @@
     hideComplete();
     restoreCompletions('__random__');
     renderVars();
+    refreshHighlight();
     if (DT.worker && DT.ready) DT.worker.postMessage({ type: 'reset-ns' });
 
     $('dt-col-search').value = '';
@@ -919,7 +1046,7 @@
     loadPreview(DT.currentFiles);
 
     $('dt-check-meta').textContent = '0 / 5';
-    $('dt-checks').innerHTML = randomChecks().map(function(c) {
+    $('dt-checks').innerHTML = randomChecks(meta).map(function(c) {
       return '<div class="dt-check" data-check="' + c.id + '">' +
         '<span class="dt-check-icon">○</span><span class="dt-check-desc">' + esc(c.desc) + '</span></div>';
     }).join('');
@@ -933,7 +1060,21 @@
     $('dt-jump-btn').classList.add('hidden');
     $('dt-diag').open = false;
     clearChart();
+    if (meta.kind === 'clean') {
+      $('dt-chart').innerHTML = '<div class="dt-empty">本题不需要图表，交付清洗后的 result 即可</div>';
+    }
     $('dt-footer-status').textContent = '随机实战 · 本次已完成 ' + DT.randomSolved + ' 题';
+
+    DT.failCount = 0;
+    DT.solved = false;
+    DT.solution = '';
+    DT.apis = [];
+    DT.exercise = '';
+    if ($('dt-sol-code')) {
+      $('dt-sol-code').classList.add('hidden');
+      $('dt-sol-code').textContent = '';
+    }
+    updateSolPanel();
   }
 
   function handleGenResult(payload) {
@@ -953,9 +1094,13 @@
     }
     DT.genTries = 0;
     DT.expected = payload;
+    DT.solution = payload.solution || '';
+    DT.apis = payload.apis || [];
+    DT.exercise = payload.exercise || '';
+    updateSolPanel();
     var diff = DT.meta ? DT.meta.difficulty : '';
-    $('dt-sub').textContent = '随机生成 · ' + diff + ' · 参考结果已就绪（' +
-      (payload.rows ? payload.rows.length : 0) + ' 行）';
+    var expRows = payload.rowCount != null ? payload.rowCount : ((payload.rows || []).length);
+    $('dt-sub').textContent = '随机生成 · ' + diff + ' · 参考结果已就绪（' + expRows + ' 行）';
     setRunState('参考结果已就绪', 'ok');
   }
 
@@ -995,10 +1140,65 @@
     return Array.isArray(s) ? s : (s ? [s] : []);
   }
 
-  function xList(option) {
-    var x = option && option.xAxis;
-    var ax = Array.isArray(x) ? x[0] : x;
+  function axisList(axis) {
+    var ax = Array.isArray(axis) ? axis[0] : axis;
     return (ax && ax.data) || [];
+  }
+
+  function chartNum(v) {
+    if (typeof v === 'number') return v;
+    if (v && typeof v === 'object' && typeof v.value === 'number') return v.value;
+    if (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))) return Number(v);
+    return v;
+  }
+
+  // pyecharts 会把 x 轴取值拼进 data（[x, y] / [x, y1, y2]），这里统一还原成数值
+  function seriesValue(v) {
+    if (Array.isArray(v)) return v.length ? chartNum(v[v.length - 1]) : null;
+    return chartNum(v);
+  }
+
+  function scatterPoint(v) {
+    if (!Array.isArray(v)) return v;
+    if (v.length >= 3) return [chartNum(v[v.length - 2]), chartNum(v[v.length - 1])];
+    return v.map(chartNum);
+  }
+
+  // 把交付的图表统一成 {type, x, series, data}，同时兼容原生 option 与 pyecharts 的 dump_options()
+  function canonicalChart(option) {
+    if (!option) return null;
+    var raw = seriesList(option);
+    var series = raw.map(function(s) {
+      return {
+        name: s && s.name != null ? String(s.name) : '',
+        type: s && s.type,
+        data: ((s && s.data) || []).map(seriesValue)
+      };
+    });
+    var type = option.type || (raw[0] && raw[0].type) || '';
+    if (type === 'pie') {
+      // 参考答案的饼图数据在顶层 data，交付的 option / dump_options 在 series[0].data
+      var items = Array.isArray(option.data) ? option.data : ((raw[0] && raw[0].data) || []);
+      return {
+        type: 'pie',
+        data: items.map(function(it) {
+          return {
+            name: it && it.name != null ? String(it.name) : '',
+            value: chartNum(it && it.value)
+          };
+        })
+      };
+    }
+    if (type === 'scatter') {
+      var pts = Array.isArray(option.data) ? option.data : ((raw[0] && raw[0].data) || []);
+      return { type: 'scatter', data: pts.map(scatterPoint) };
+    }
+    var xs = option.x ? option.x : axisList(option.xAxis);
+    return {
+      type: type,
+      x: xs.map(function(v) { return String(v); }),
+      series: series
+    };
   }
 
   function judgeRandom(payload) {
@@ -1007,7 +1207,17 @@
     var verdicts = {};
 
     if (!exp) {
-      randomChecks().forEach(function(c) { verdicts[c.id] = { ok: false, detail: '参考结果未就绪，请稍候重试' }; });
+      randomChecks(meta).forEach(function(c) { verdicts[c.id] = { ok: false, detail: '参考结果未就绪，请稍候重试' }; });
+    } else if (meta.kind === 'clean') {
+      var cc = payload.cleanCheck || {};
+      randomChecks(meta).forEach(function(c) {
+        if (cc.error) {
+          verdicts[c.id] = { ok: false, detail: '清洗结果比对失败：' + cc.error };
+          return;
+        }
+        var v = cc[c.id];
+        verdicts[c.id] = v ? { ok: !!v.ok, detail: v.detail || '' } : { ok: false, detail: '未拿到比对结果，请重新运行' };
+      });
     } else {
       var cols = (payload.preview && payload.preview.columns) || [];
       var colOk = cols.length === exp.columns.length && cols.every(function(c, i) { return c === exp.columns[i]; });
@@ -1017,18 +1227,18 @@
 
       verdicts.c2 = rowsMatch(payload.rows, exp.rows, !!meta.ordered);
 
-      var option = payload.chart;
+      var option = canonicalChart(payload.chart);
       var allowed = meta.allowed || [];
-      var series = seriesList(option);
-      var type = series[0] && series[0].type;
+      var series = (option && option.series) || [];
+      var type = option && option.type;
       verdicts.c3 = (option && type && allowed.indexOf(type) >= 0)
         ? { ok: true, detail: '' }
         : { ok: false, detail: '图表类型需要是 ' + allowed.join(' / ') + '，实际 ' + JSON.stringify(type || null) };
 
-      var expChart = exp.chart || {};
+      var expChart = canonicalChart(exp.chart) || {};
       if (expChart.type === 'pie') {
         var want = expChart.data || [];
-        var got = (series[0] && series[0].data) || [];
+        var got = (option && option.data) || [];
         var gotMap = {};
         got.forEach(function(d) { if (d && d.name != null) gotMap[String(d.name)] = d.value; });
         var missing = want.filter(function(d) { return gotMap[String(d.name)] === undefined; });
@@ -1041,7 +1251,7 @@
           : { ok: true, detail: '' };
       } else if (expChart.type === 'scatter') {
         var ptsWant = (expChart.data || []).slice().sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
-        var ptsGot = ((series[0] && series[0].data) || []).slice().sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
+        var ptsGot = ((option && option.data) || []).slice().sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
         var same = ptsWant.length === ptsGot.length && ptsWant.every(function(p, i) {
           return approxEqual(ptsGot[i] && ptsGot[i][0], p[0]) && approxEqual(ptsGot[i] && ptsGot[i][1], p[1]);
         });
@@ -1049,7 +1259,7 @@
         verdicts.c5 = same ? { ok: true, detail: '' } : { ok: false, detail: '系列数据与结果不对应' };
       } else {
         var xw = expChart.x || [];
-        var xg = xList(option);
+        var xg = (option && option.x) || [];
         verdicts.c4 = (xg.length === xw.length && xw.every(function(v, i) { return String(xg[i]) === String(v); }))
           ? { ok: true, detail: '' }
           : { ok: false, detail: 'X 轴与参考不一致' };
@@ -1081,7 +1291,7 @@
     }
 
     var pass = 0;
-    randomChecks().forEach(function(c) {
+    randomChecks(meta).forEach(function(c) {
       var v = verdicts[c.id] || { ok: false, detail: '' };
       if (v.ok) pass++;
       updateCheck(c.id, v.ok, v.detail);
@@ -1111,7 +1321,7 @@
   function dtRun() {
     if (DT.running) return;
     var q = DT.questions[DT.idx];
-    if (!q) return;
+    if (DT.mode !== 'random' && !q) return;
     var code = $('dt-code').value;
     if (!code.trim()) {
       setRunState('✗ 还没有代码', 'fail');
@@ -1144,16 +1354,58 @@
       DT.worker.postMessage({
         type: 'run',
         code: code,
-        files: q.files || [],
-        checks: q.checks || []
+        files: DT.mode === 'random' ? (DT.currentFiles || []) : (q.files || []),
+        checks: (q && q.checks) || [],
+        spec: DT.mode === 'random' ? (DT.spec || null) : null
       });
     }).catch(function(err) {
       if (DT.timer) { clearTimeout(DT.timer); DT.timer = null; }
       setRunning(false);
       hideProgress();
+      if (DT.mode === 'random') {
+        DT.failCount = (DT.failCount || 0) + 1;
+        updateSolPanel();
+      }
       failMessage('运行环境未就绪：' + (err.message || err));
     });
   }
+
+  // ---------------------------------------------------------------- 参考解（三级解锁）
+
+  function updateSolPanel() {
+    var panel = $('dt-sol-panel');
+    if (!panel) return;
+    if (DT.mode !== 'random' || !DT.spec) { panel.classList.add('hidden'); return; }
+    panel.classList.remove('hidden');
+    var fails = DT.failCount || 0;
+    var unlockBlank = !!DT.solved || fails >= 3;
+    var unlockFull = !!DT.solved;
+    $('dt-sol-blank').disabled = !unlockBlank;
+    $('dt-sol-full').disabled = !unlockFull;
+    var meta;
+    if (!DT.solution) meta = '参考解生成中…';
+    else if (unlockFull) meta = '已全部解锁';
+    else if (unlockBlank) meta = '填空版已解锁 · 通过后解锁完整答案';
+    else meta = '失败 ' + fails + ' 次 · 再失败 ' + (3 - fails) + ' 次解锁填空版';
+    $('dt-sol-meta').textContent = meta;
+  }
+
+  window.dtShowSolution = function(level) {
+    var code = $('dt-sol-code');
+    if (!code) return;
+    var text = '';
+    if (level === 'api') {
+      text = '本题关键 API：\n' + (DT.apis || []).join('   ');
+    } else if (level === 'blank') {
+      if (!DT.solved && (DT.failCount || 0) < 3) return;
+      text = DT.exercise || '（暂无填空版）';
+    } else {
+      if (!DT.solved) return;
+      text = DT.solution || '（暂无参考解）';
+    }
+    highlightInto(code, text);
+    code.classList.remove('hidden');
+  };
 
   // ---------------------------------------------------------------- 结果
 
@@ -1167,6 +1419,10 @@
     if (!payload.ok) {
       var err = payload.error || { message: '执行失败' };
       showError(err);
+      if (DT.mode === 'random') {
+        DT.failCount = (DT.failCount || 0) + 1;
+        updateSolPanel();
+      }
       (payload.checks || []).forEach(function(c) { updateCheck(c.id, false, '未执行'); });
       setRunState('✗ 运行出错', 'fail');
       markCheckMeta(0);
@@ -1175,15 +1431,18 @@
 
     if (DT.mode === 'random') {
       var rp = judgeRandom(payload);
+      if (rp === 5) DT.solved = true;
+      else DT.failCount = (DT.failCount || 0) + 1;
+      updateSolPanel();
       renderResultTable(payload.preview, payload.stdout);
       if (payload.chart && DT.realtime) renderChart(payload.chart);
-      else if (DT.realtime) clearChart();
+      else if (DT.realtime && !(DT.meta && DT.meta.kind === 'clean')) clearChart();
       var rElapsed = payload.elapsed != null ? (payload.elapsed / 1000).toFixed(1) + 's' : '';
       setRunState(rp + '/5 通过' + (rElapsed ? ' · ' + rElapsed : ''), rp === 5 ? 'ok' : 'fail');
       setKernel(rp === 5 ? 'ok' : 'ready', rp === 5 ? '全部通过' : '就绪');
       if (rp < 5) {
         var failedR = [];
-        randomChecks().forEach(function(c) {
+        randomChecks(DT.meta).forEach(function(c) {
           var el = document.querySelector('.dt-check[data-check="' + c.id + '"]');
           if (el && el.classList.contains('failed')) {
             var d = el.querySelector('.dt-detail');
@@ -1427,9 +1686,13 @@
       merged.backgroundColor = 'transparent';
       merged.color = merged.color || th.palette;
       merged.textStyle = merged.textStyle || { color: th.text };
-      merged.tooltip = merged.tooltip || { trigger: 'axis' };
-      merged.grid = merged.grid || { left: 52, right: 24, top: 28, bottom: 44 };
-      if (!merged.yAxis) merged.yAxis = { type: 'value' };
+      // 饼图没有直角坐标系，补 grid/yAxis 会触发 ECharts 内部报错
+      var mainType = (seriesList(merged)[0] || {}).type;
+      if (mainType !== 'pie') {
+        merged.tooltip = merged.tooltip || { trigger: 'axis' };
+        merged.grid = merged.grid || { left: 52, right: 24, top: 28, bottom: 44 };
+        if (!merged.yAxis) merged.yAxis = { type: 'value' };
+      }
       DT.chart.setOption(merged);
     }).catch(function(err) {
       box.innerHTML = '<div class="dt-empty">' + esc(err.message) + '</div>';
@@ -1521,7 +1784,7 @@
     $('dt-hint').classList.toggle('hidden');
   };
 
-  window.dtShowSolution = function() {
+  window.dtShowRefAnswer = function() {
     var el = $('dt-solution');
     el.classList.toggle('hidden');
     var btn = $('dt-fill-btn');
@@ -1534,6 +1797,19 @@
     $('dt-code').value = q.solution;
     syncGutter();
     persistDraft();
+  };
+
+  // 调试面板：直接填入当前数据实战的参考解（不提交、不计通过）
+  window.dtDebugFillSolution = function() {
+    if (DT.mode === 'random') {
+      if (!DT.solution) { failMessage('参考解尚未生成，请稍候再试'); return; }
+      $('dt-code').value = DT.solution;
+      syncGutter();
+      persistDraft();
+      setRunState('已填入参考解（未提交）', 'ok');
+      return;
+    }
+    if (typeof window.dtFillSolution === 'function') window.dtFillSolution();
   };
 
   if (window.MutationObserver) {

@@ -324,6 +324,15 @@
         <div class="dt-panel-head">验收清单 <span id="dt-check-meta" class="dt-meta"></span></div>
         <div id="dt-checks" class="dt-checks"></div>
       </section>
+      <section class="dt-panel hidden" id="dt-sol-panel">
+        <div class="dt-panel-head">参考解 <span id="dt-sol-meta" class="dt-meta"></span></div>
+        <div class="dt-sol-actions">
+          <button class="dt-mini-btn" id="dt-sol-api" onclick="dtShowSolution('api')">关键 API</button>
+          <button class="dt-mini-btn" id="dt-sol-blank" onclick="dtShowSolution('blank')" disabled>填空版</button>
+          <button class="dt-mini-btn" id="dt-sol-full" onclick="dtShowSolution('full')" disabled>完整答案</button>
+        </div>
+        <pre class="dt-sol-code hidden" id="dt-sol-code"></pre>
+      </section>
     </aside>
 
     <main class="dt-main">
@@ -339,7 +348,7 @@
           </div>
           <div class="dt-editor-actions">
             <button class="dt-ghost-btn" onclick="dtShowHint()">提示</button>
-            <button class="dt-ghost-btn" id="dt-sol-open-btn" onclick="dtShowSolution()">看答案</button>
+            <button class="dt-ghost-btn" id="dt-sol-open-btn" onclick="dtShowRefAnswer()">看答案</button>
             <button class="dt-run-btn" id="dt-run" onclick="dtRun()">运行 <kbd>Ctrl</kbd><kbd>Enter</kbd></button>
           </div>
         </div>
@@ -350,6 +359,7 @@
           <div id="dt-gutter" class="dt-gutter"></div>
           <textarea id="dt-code" class="dt-code" spellcheck="false" autocomplete="off"
                     autocapitalize="off" placeholder="# 在这里写 pandas 代码，Ctrl+Enter 运行"></textarea>
+          <pre id="dt-hl" class="dt-hl" aria-hidden="true"></pre>
           <div id="dt-complete" class="dt-complete hidden" role="listbox"></div>
         </div>
       </section>
@@ -648,6 +658,10 @@
     <!-- 填入答案（仅计算题/主观题生效，选择题不启用） -->
     <div class="debug-row">
       <button class="debug-btn debug-btn-wide" onclick="debugFillAnswers()">填入答案（不提交）</button>
+    </div>
+    <!-- 数据实战：直接填入参考解 -->
+    <div class="debug-row">
+      <button class="debug-btn debug-btn-wide" onclick="dtDebugFillSolution()">填入数据实战答案（不提交）</button>
     </div>
     <div class="debug-answer-box hidden" id="debug-answer-box"></div>
   </div>

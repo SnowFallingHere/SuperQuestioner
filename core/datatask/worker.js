@@ -7,9 +7,11 @@
 var PYODIDE_VERSION = '0.26.2';
 var LOCAL_INDEX = new URL('../../assets/pyodide/', self.location).href;
 var CDN_INDEX = 'https://fastly.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/';
+var PYECHARTS_BUNDLE = new URL('../../assets/pyodide/pkgs/pyecharts_bundle.zip', self.location).href;
 
 var pyodide = null;
 var initPromise = null;
+var pyechartsPromise = null;
 var loadedFiles = {};
 
 function post(msg) {
@@ -74,6 +76,34 @@ function init() {
     throw err;
   });
   return initPromise;
+}
+
+// pyecharts 按需加载：本地 zip 解开到虚拟 FS，再把目录插进 sys.path
+function ensurePyecharts() {
+  if (pyechartsPromise) return pyechartsPromise;
+  pyechartsPromise = init().then(function() {
+    stage('准备 pyecharts…', 72);
+    return fetch(PYECHARTS_BUNDLE, { cache: 'no-store' }).then(function(r) {
+      if (!r.ok) throw new Error('pyecharts 包加载失败（HTTP ' + r.status + '）');
+      return r.arrayBuffer();
+    });
+  }).then(function(buf) {
+    pyodide.FS.mkdirTree('/pyecharts_site');
+    pyodide.FS.writeFile('/pyecharts_site/bundle.zip', new Uint8Array(buf));
+    pyodide.runPython([
+      'import sys, zipfile',
+      "zipfile.ZipFile('/pyecharts_site/bundle.zip').extractall('/pyecharts_site/lib')",
+      "if '/pyecharts_site/lib' not in sys.path:",
+      "    sys.path.insert(0, '/pyecharts_site/lib')",
+      'import pyecharts'
+    ].join('\n'));
+    stage('pyecharts 就绪', 100);
+    return true;
+  }).catch(function(err) {
+    pyechartsPromise = null;
+    throw err;
+  });
+  return pyechartsPromise;
 }
 
 function ensureFiles(files) {
@@ -157,6 +187,8 @@ var DRIVER = [
   'import base64, json, io, sys, traceback',
   '_src = base64.b64decode("__SRC__").decode("utf-8")',
   '_checks = json.loads(base64.b64decode("__CHECKS__").decode("utf-8"))',
+  '_spec_raw = base64.b64decode("__SPEC__").decode("utf-8")',
+  '_spec = json.loads(_spec_raw) if _spec_raw else None',
   '_ns = _DT_NS',
   "_out = {'ok': True, 'error': None, 'checks': [], 'stdout': '', 'preview': None, 'rows': None, 'chart': None, 'completions': None}",
   '_buf = io.StringIO()',
@@ -187,10 +219,13 @@ var DRIVER = [
   '    if isinstance(v, _np.integer):',
   '        return int(v)',
   '    if isinstance(v, _np.floating):',
-  '        return float(v)',
+  '        _f = float(v)',
+  '        return _f if (_f == _f and abs(_f) != float("inf")) else None',
   '    if isinstance(v, _np.bool_):',
   '        return bool(v)',
-  '    if isinstance(v, (int, float, bool, str)) or v is None:',
+  '    if isinstance(v, float):',
+  '        return v if (v == v and abs(v) != float("inf")) else None',
+  '    if isinstance(v, (int, bool, str)) or v is None:',
   '        return v',
   '    return str(v)[:200]',
   "if _out['ok']:",
@@ -211,6 +246,19 @@ var DRIVER = [
   "            _out['chart'] = _jsonable(_ns['option'])",
   '        except Exception:',
   "            _out['chart'] = None",
+  "    elif 'chart' in _ns:",
+  '        try:',
+  "            _obj = _ns['chart']",
+  "            _dump = getattr(_obj, 'dump_options', None)",
+  '            if callable(_dump):',
+  "                _out['chart'] = _jsonable(json.loads(_dump()))",
+  '        except Exception:',
+  "            _out['chart'] = None",
+  "    if _spec and _spec.get('intent') == 'clean':",
+  '        try:',
+  "            _out['cleanCheck'] = _DT_EXEC.clean_check(_spec, _ns.get('result'))",
+  '        except Exception as _e:',
+  "            _out['cleanCheck'] = {'error': '%s: %s' % (type(_e).__name__, _e)}",
   '    for _c in _checks:',
   "        _item = {'id': _c.get('id'), 'desc': _c.get('desc', ''), 'passed': None, 'detail': '', 'value': None}",
   '        try:',
@@ -245,7 +293,11 @@ var GEN = [
   '    _r = _DT_EXEC.build(_spec)',
   "    _out['columns'] = _r['columns']",
   "    _out['rows'] = _r['rows']",
+  "    _out['rowCount'] = _r.get('rowCount', len(_r['rows']))",
   "    _out['chart'] = _r['chart']",
+  "    _out['apis'] = _r.get('apis', [])",
+  "    _out['solution'] = _r.get('solution', '')",
+  "    _out['exercise'] = _r.get('exercise', '')",
   'except Exception as _e:',
   "    _out['ok'] = False",
   "    _out['error'] = {'type': type(_e).__name__, 'message': str(_e), 'trace': traceback.format_exc(limit=3)}",
@@ -257,10 +309,11 @@ function buildGen(spec) {
   return GEN.replace('__SPEC__', b64(JSON.stringify(spec || {})));
 }
 
-function buildDriver(code, checks) {
+function buildDriver(code, checks, spec) {
   return DRIVER
     .replace('__SRC__', b64(code))
-    .replace('__CHECKS__', b64(JSON.stringify(checks || [])));
+    .replace('__CHECKS__', b64(JSON.stringify(checks || [])))
+    .replace('__SPEC__', spec ? b64(JSON.stringify(spec)) : '');
 }
 
 self.onmessage = function(event) {
@@ -290,7 +343,10 @@ self.onmessage = function(event) {
   }
 
   if (msg.type === 'gen') {
+    var genSpec = msg.spec || {};
     init().then(function() {
+      return genSpec.lib === 'pyecharts' ? ensurePyecharts() : null;
+    }).then(function() {
       return ensureFiles(msg.files || []);
     }).then(function() {
       var payload;
@@ -312,13 +368,16 @@ self.onmessage = function(event) {
   }
 
   if (msg.type === 'run') {
+    var runSpec = msg.spec || null;
     init().then(function() {
+      return runSpec && runSpec.lib === 'pyecharts' ? ensurePyecharts() : null;
+    }).then(function() {
       return ensureFiles(msg.files || []);
     }).then(function() {
       var payload;
       var t0 = Date.now();
       try {
-        var raw = pyodide.runPython(buildDriver(msg.code, msg.checks));
+        var raw = pyodide.runPython(buildDriver(msg.code, msg.checks, runSpec));
         payload = JSON.parse(raw);
       } catch (e) {
         payload = {

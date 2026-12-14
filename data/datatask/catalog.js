@@ -64,7 +64,7 @@ window.DT_CATALOG = {
       measures: [
         { field: '加班时长', label: '加班时长', aggs: ['sum', 'mean', 'max'], dirty: true }
       ],
-      cleaning: ['存在完全重复行，需要去重', '工号列有前后空格']
+      cleaning: ['存在完全重复行，需要去重', '工号列有前后空格', '部门列有前后空格']
     },
     trade: {
       label: '以旧换新',
@@ -88,7 +88,8 @@ window.DT_CATALOG = {
     share: { label: '分类占比', charts: ['pie'] },
     filter: { label: 'TopN 筛选', charts: ['bar'], ordered: true },
     join: { label: '两表关联', charts: ['bar'] },
-    relation: { label: '相关性散点', charts: ['scatter'] }
+    relation: { label: '相关性散点', charts: ['scatter'] },
+    clean: { label: '数据清洗', charts: [] }
   }
 };
 
@@ -97,12 +98,43 @@ window.DT_CATALOG = {
 
   var C = window.DT_CATALOG;
 
+  // 调试入口：?dtlib=pyecharts / ?dtintent=clean 可强制出题方向（仅影响本页生成）
+  try {
+    var qs = new URLSearchParams(location.search);
+    if (qs.get('dtlib')) window.DT_FORCE_LIB = qs.get('dtlib');
+    if (qs.get('dtintent')) window.DT_FORCE_INTENT = qs.get('dtintent');
+  } catch (e) {}
+
   var GRAIN_TEXT = { day: '按天', month: '按月', quarter: '按季度' };
+  var GRAIN_UNIT = { day: '天', month: '月', quarter: '季度' };
   var GRAIN_LABEL = { day: '日期', month: '月份', quarter: '季度' };
   var AGG_TEXT = { sum: '合计', mean: '平均', max: '最高', min: '最低', count: '条数', nunique: '去重数' };
 
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function chance(p) { return Math.random() < p; }
+
+  var LIB_CLASS = { line: 'Line', bar: 'Bar', pie: 'Pie', scatter: 'Scatter' };
+
+  // 双库轮换：原生 ECharts option 与 pyecharts 各一半（DT_FORCE_LIB 仅用于调试/验证）
+  function libFor() {
+    if (window.DT_FORCE_LIB === 'option' || window.DT_FORCE_LIB === 'pyecharts') return window.DT_FORCE_LIB;
+    return Math.random() < 0.5 ? 'option' : 'pyecharts';
+  }
+
+  function viz(spec, chartType, chartText) {
+    var lib = libFor();
+    spec.lib = lib;
+    if (lib === 'pyecharts') {
+      return {
+        title: '可视化用 pyecharts 完成（' + LIB_CLASS[chartType] + '）。',
+        outputs: ['chart：' + chartText + '；交付 pyecharts 图表对象，变量名 chart']
+      };
+    }
+    return {
+      title: '可视化用原生 ECharts option 完成。',
+      outputs: ['option：' + chartText]
+    };
+  }
 
   function tablesWith(pred) {
     return Object.keys(C.tables).filter(function(k) { return pred(C.tables[k]); });
@@ -155,6 +187,8 @@ window.DT_CATALOG = {
       if (has('门店代码')) notes.push('门店代码大小写与空格不一致，需要规范化');
       notes.push('广东门店缺最后 10 天数据');
     } else if (key === 'attendance') {
+      if (has('部门')) notes.push('部门列有前后空格，需要去掉');
+      if (has('工号')) notes.push('工号列有前后空格，需要去掉');
       notes.push('存在完全重复行，需要去重');
     } else if (key === 'trade') {
       if (has('旧物回收价') || has('旧物原价')) notes.push('旧物回收价高于原价的行属于录入错误，需要删除');
@@ -164,6 +198,10 @@ window.DT_CATALOG = {
   }
 
   function difficultyOf(spec, tbl) {
+    if (spec.intent === 'clean') {
+      var n = (spec.rules || []).length;
+      return n <= 1 ? '基础' : n === 2 ? '进阶' : '挑战';
+    }
     var score = 1;
     if (spec.join) score += 1;
     if (spec.filter) score += 1;
@@ -204,17 +242,18 @@ window.DT_CATALOG = {
     var scope = filter ? filter.value + '的' : (splitDim ? '各' + splitDim.label + '的' : '');
     var texts = [
       '统计' + scope + m.label + GRAIN_TEXT[grain] + '的' + AGG_TEXT[agg] + '，用折线图展示变化趋势。',
-      '用折线图呈现' + scope + m.label + '在' + GRAIN_TEXT[grain] + '上的' + AGG_TEXT[agg] + '。',
+      '用折线图呈现' + scope + m.label + '各' + GRAIN_UNIT[grain] + '的' + AGG_TEXT[agg] + '。',
       '把' + scope + m.label + GRAIN_TEXT[grain] + '汇总后画成折线图，观察趋势。'
     ];
     var fillNote = (splitDim && agg === 'sum') ? '某个时间点没有记录的系列按 0 计。' : '';
     var cols = [GRAIN_LABEL[grain]].concat(splitDim ? ['各' + splitDim.label + '一列'] : ['值']);
+    var v = viz(spec, 'line', '折线图，x 轴为' + GRAIN_LABEL[grain] +
+      (splitDim ? '，每个' + splitDim.label + '一条线' : '，一条数据系列'));
     return {
       spec: spec,
       meta: {
-        title: pick(texts) + fillNote + cleaningFor(key, spec),
-        outputs: ['result：' + cols.join(' / ') + '（按时间升序）',
-          'option：折线图，x 轴为' + GRAIN_LABEL[grain] + (splitDim ? '，每个' + splitDim.label + '一条线' : '，一条数据系列')],
+        title: pick(texts) + fillNote + v.title + cleaningFor(key, spec),
+        outputs: ['result：' + cols.join(' / ') + '（按时间升序）'].concat(v.outputs),
         allowed: ['line'], ordered: true, files: tbl.files, difficulty: difficultyOf(spec, tbl)
       }
     };
@@ -252,12 +291,12 @@ window.DT_CATALOG = {
       '按' + dimName + '汇总' + m1.label + '和' + m2.label + '的' + AGG_TEXT[agg] + '，画成柱状图对比两个指标。',
       '想知道不同' + dimName + '在' + m1.label + '和' + m2.label + '上的差异，请用柱状图呈现。'
     ];
+    var v = viz(spec, 'bar', '柱状图，x 轴为' + dimName + '，两条数据系列');
     return {
       spec: spec,
       meta: {
-        title: pick(texts) + cleaningFor(key, spec),
-        outputs: ['result：' + dimName + ' / ' + m1.label + ' / ' + m2.label,
-          'option：柱状图，x 轴为' + dimName + '，两条数据系列'],
+        title: pick(texts) + v.title + cleaningFor(key, spec),
+        outputs: ['result：' + dimName + ' / ' + m1.label + ' / ' + m2.label].concat(v.outputs),
         allowed: ['bar'], ordered: false, files: tbl.files, difficulty: difficultyOf(spec, tbl)
       }
     };
@@ -283,12 +322,12 @@ window.DT_CATALOG = {
       '各' + dim.label + '对' + m.label + '的贡献如何？请用饼图表示。',
       '把' + m.label + '按' + dim.label + '拆开，用饼图呈现占比关系。'
     ];
+    var v = viz(spec, 'pie', '饼图，series.data 为 {name, value} 数组');
     return {
       spec: spec,
       meta: {
-        title: pick(texts) + cleaningFor(key, spec),
-        outputs: ['result：' + dim.label + ' / 值（顺序不限）',
-          'option：饼图，series.data 为 {name, value} 数组'],
+        title: pick(texts) + v.title + cleaningFor(key, spec),
+        outputs: ['result：' + dim.label + ' / 值（顺序不限）'].concat(v.outputs),
         allowed: ['pie'], ordered: false, files: tbl.files, difficulty: difficultyOf(spec, tbl)
       }
     };
@@ -331,12 +370,12 @@ window.DT_CATALOG = {
       cond + '按' + dim.label + '汇总' + m.label + '，取' + AGG_TEXT[agg] + '前 ' + n + ' 名，画成降序柱状图。',
       cond + '哪些' + dim.label + '的' + m.label + '最突出？列出前 ' + n + ' 个并用柱状图展示。'
     ];
+    var v = viz(spec, 'bar', '柱状图，x 轴为' + dim.label + '，一条数据系列');
     return {
       spec: spec,
       meta: {
-        title: pick(texts) + cleaningFor(key, spec),
-        outputs: ['result：' + dim.label + ' / 值（' + n + ' 行，降序）',
-          'option：柱状图，x 轴为' + dim.label + '，一条数据系列'],
+        title: pick(texts) + v.title + cleaningFor(key, spec),
+        outputs: ['result：' + dim.label + ' / 值（' + n + ' 行，降序）'].concat(v.outputs),
         allowed: ['bar'], ordered: true, files: tbl.files, difficulty: difficultyOf(spec, tbl)
       }
     };
@@ -367,12 +406,12 @@ window.DT_CATALOG = {
       '先用门店代码把' + tbl.label + '和维表连起来，再按' + dim.joinLabel + '汇总' + m.label + '，画柱状图。',
       '不同' + dim.joinLabel + '的' + m.label + AGG_TEXT[agg] + '是多少？关联维表后用柱状图呈现。'
     ];
+    var v = viz(spec, 'bar', '柱状图，x 轴为' + dim.joinLabel + '，一条数据系列');
     return {
       spec: spec,
       meta: {
-        title: pick(texts) + cleaningFor(key, spec),
-        outputs: ['result：' + dim.joinLabel + ' / 值（顺序不限）',
-          'option：柱状图，x 轴为' + dim.joinLabel + '，一条数据系列'],
+        title: pick(texts) + v.title + cleaningFor(key, spec),
+        outputs: ['result：' + dim.joinLabel + ' / 值（顺序不限）'].concat(v.outputs),
         allowed: ['bar'], ordered: false, files: tbl.files.concat(['data/chartsource/bookstore/dim_stores.csv']),
         difficulty: difficultyOf(spec, tbl)
       }
@@ -392,20 +431,90 @@ window.DT_CATALOG = {
       x.label + '和' + y.label + '是否有关系？请用散点图呈现，并算出相关系数。',
       '把' + x.label + '作为横轴、' + y.label + '作为纵轴画散点图，同时给出相关系数。'
     ];
+    var v = viz(spec, 'scatter', '散点图，series.data 为 [x, y] 点集');
     return {
       spec: spec,
       meta: {
-        title: pick(texts) + cleaningFor(key, spec),
-        outputs: ['result：样本数 / 相关系数（1 行）',
-          'option：散点图，series.data 为 [x, y] 点集'],
+        title: pick(texts) + v.title + cleaningFor(key, spec),
+        outputs: ['result：样本数 / 相关系数（1 行）'].concat(v.outputs),
         allowed: ['scatter'], ordered: false, files: tbl.files, difficulty: difficultyOf(spec, tbl)
+      }
+    };
+  }
+
+  // ---------------------------------------------------------------- 清洗专项
+
+  // key 必须与 data/datatask/executors.py 的 CLEAN 规则 key 一致
+  var CLEAN_RULES = {
+    weather: [
+      { key: 'rain', text: '降雨量为负属于录入错误，置为空值' },
+      { key: 'wind', text: '风速超过 40 属于异常录入，置为空值' },
+      { key: 'snow', text: '降雪日为 1 但没有降雪量的记录，把降雪日改回 0' }
+    ],
+    ads: [
+      { key: 'contradict', text: '「购买但未点击」的矛盾行需要删除' },
+      { key: 'nopay', text: '标记了购买但订单金额为空的记录需要删除' },
+      { key: 'stay', text: '停留秒数为负属于异常，置为空值' },
+      { key: 'dedup', text: '完全重复的行需要去重' }
+    ],
+    bookstore: [
+      { key: 'time', text: '销售日期混用了「.」和「/」分隔符，解析成日期时间' },
+      { key: 'code', text: '门店代码大小写与前后空格不一致，统一成大写去空格' },
+      { key: 'book', text: '书名前后有多余空格，去掉首尾空格' },
+      { key: 'amount', text: '金额列带「¥」与千分位逗号，去掉后转成数值' },
+      { key: 'fill', text: '金额为空但数量、单价、折扣齐全的行，按「数量 × 单价 × 折扣」补齐金额（保留 2 位小数）' },
+      { key: 'neg', text: '数量为负且未标记退货的行属于错误记录，删除' },
+      { key: 'dropna', text: '金额或数量仍然为空的残缺行，删除' },
+      { key: 'dedup', text: '完全重复的行需要去重' }
+    ],
+    attendance: [
+      { key: 'emp', text: '工号前后有多余空格，去掉首尾空格' },
+      { key: 'clock', text: '早班打卡时间缺少前导零（如 9:08），补成两位小时' },
+      { key: 'dedup', text: '完全重复的行需要去重' }
+    ],
+    trade: [
+      { key: 'time', text: '换新时间混用了「.」和「/」分隔符且缺前导零，解析成日期时间' },
+      { key: 'code', text: '门店代码大小写与前后空格不一致，统一成大写去空格' },
+      { key: 'price', text: '旧物回收价高于旧物原价的行属于录入错误，删除' },
+      { key: 'weight', text: '重量缺失的行无法计算，删除' },
+      { key: 'dedup', text: '完全重复的行需要去重' }
+    ]
+  };
+
+  function buildClean() {
+    var key = pick(Object.keys(CLEAN_RULES));
+    var tbl = C.tables[key];
+    var rules = CLEAN_RULES[key];
+    var n = Math.random() < 0.4 ? 1 : (Math.random() < 0.65 ? 2 : 3);
+    n = Math.min(n, rules.length);
+    var chosen = {};
+    while (Object.keys(chosen).length < n) chosen[pick(rules).key] = true;
+    // 依赖修正：补金额要先转数值；删残缺行要先转数值并补齐
+    if (chosen.fill) chosen.amount = true;
+    if (chosen.dropna) { chosen.amount = true; chosen.fill = true; }
+    var keys = rules.filter(function(r) { return chosen[r.key]; }).map(function(r) { return r.key; });
+    var steps = rules.filter(function(r) { return chosen[r.key]; })
+      .map(function(r, i) { return (i + 1) + ') ' + r.text; }).join('；');
+    var mergeNote = tbl.files.length > 1 ? '（' + tbl.files.length + ' 张分省表先合并成一张）' : '';
+    var texts = [
+      '把' + tbl.label + '数据清洗成规范表格' + mergeNote + '：' + steps + '。',
+      '这份' + tbl.label + '数据有几处脏点，请按下面的要求清洗' + mergeNote + '：' + steps + '。'
+    ];
+    var spec = { intent: 'clean', table: key, rules: keys };
+    return {
+      spec: spec,
+      meta: {
+        title: pick(texts),
+        outputs: ['result：清洗后的完整表（列名与列顺序保持原样）'],
+        allowed: [], ordered: false, files: tbl.files,
+        difficulty: difficultyOf(spec, tbl), kind: 'clean'
       }
     };
   }
 
   var BUILDERS = {
     trend: buildTrend, compare: buildCompare, share: buildShare,
-    filter: buildFilter, join: buildJoin, relation: buildRelation
+    filter: buildFilter, join: buildJoin, relation: buildRelation, clean: buildClean
   };
 
   function specHash(spec) {
@@ -439,7 +548,8 @@ window.DT_CATALOG = {
     var fallback = null;
 
     for (var i = 0; i < 40; i++) {
-      var builder = BUILDERS[pick(Object.keys(BUILDERS))];
+      var forced = window.DT_FORCE_INTENT && BUILDERS[window.DT_FORCE_INTENT] ? window.DT_FORCE_INTENT : null;
+      var builder = BUILDERS[forced || pick(Object.keys(BUILDERS))];
       var out;
       try { out = builder(); } catch (e) { continue; }
       if (!out || !out.spec || !out.meta) continue;
@@ -457,7 +567,9 @@ window.DT_CATALOG = {
       fallback.out.spec.hash = fallback.hash;
       return fallback.out;
     }
-    var last = BUILDERS[pick(Object.keys(BUILDERS))]();
+    var lastName = (window.DT_FORCE_INTENT && BUILDERS[window.DT_FORCE_INTENT])
+      ? window.DT_FORCE_INTENT : pick(Object.keys(BUILDERS));
+    var last = BUILDERS[lastName]();
     last.spec.hash = specHash(last.spec);
     markSeen(last.spec.hash);
     return last;
