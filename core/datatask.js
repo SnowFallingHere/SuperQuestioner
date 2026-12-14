@@ -311,7 +311,6 @@
     $('dt-solution').classList.add('hidden');
     highlightInto($('dt-solution'), q.solution || '');
     $('dt-fill-btn').classList.add('hidden');
-    $('dt-sol-open-btn').classList.remove('hidden');
 
     // 数据预览
     DT.currentFiles = q.files || [];
@@ -884,8 +883,100 @@
   }
 
   function syncHlScroll(ta, pre) {
+    // 软换行下宽度随 textarea 滚动条变化，实时同步保证两层折行一致
+    pre.style.width = ta.clientWidth + 'px';
     pre.scrollTop = ta.scrollTop;
     pre.scrollLeft = ta.scrollLeft;
+  }
+
+  // 隐藏镜像层：与编辑器相同的字体/宽度/换行规则，用来测量真实折行位置
+  // （按词/字符串折行，而不是 break-all 逐字符硬断）
+  function layoutMirror() {
+    var m = $('dt-layout-mirror');
+    if (!m) {
+      m = document.createElement('pre');
+      m.id = 'dt-layout-mirror';
+      m.className = 'dt-layout-mirror';
+      m.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(m);
+    }
+    return m;
+  }
+
+  // 真实折行布局：每个逻辑行 → 它占用的各个视觉行的起始列（char col）
+  function visualMap(text) {
+    var ta = $('dt-code');
+    var mt = teachMetrics();
+    var width = ta ? ta.clientWidth : 0;
+    var key = String(text || '') + '@' + width;
+    if (DT.layoutCache && DT.layoutCache.key === key) return DT.layoutCache.vm;
+    var lines = String(text || '').split('\n');
+    var lineH = mt.lineH;
+    var starts = [];
+    var rowStarts = [];
+    var total = 0;
+    var mirror = layoutMirror();
+    mirror.style.width = Math.max(width, 1) + 'px';
+    mirror.textContent = String(text || '');
+    var node = mirror.firstChild;
+    var range = document.createRange();
+    function charTop(globalIdx) {
+      if (!node || !node.length) return 0;
+      var idx = Math.min(Math.max(globalIdx, 0), node.length - 1);
+      range.setStart(node, idx);
+      range.setEnd(node, idx + 1);
+      return range.getBoundingClientRect().top;
+    }
+    var g = 0; // 全文偏移
+    for (var i = 0; i < lines.length; i++) {
+      var len = lines[i].length;
+      starts.push(total);
+      var rs = [0];
+      if (len > 1) {
+        var top0 = charTop(g);
+        var topLast = charTop(g + len - 1);
+        var rows = Math.max(1, Math.round((topLast - top0) / lineH) + 1);
+        for (var k = 1; k < rows; k++) {
+          // 二分找到第 k 个视觉行的首字符列
+          var lo = rs[rs.length - 1] + 1, hi = len - 1;
+          var threshold = top0 + (k - 0.5) * lineH;
+          while (lo < hi) {
+            var mid = (lo + hi) >> 1;
+            if (charTop(g + mid) > threshold) hi = mid; else lo = mid + 1;
+          }
+          if (lo > rs[rs.length - 1]) rs.push(lo);
+        }
+      }
+      rowStarts.push(rs);
+      total += rs.length;
+      g += len + 1; // 跳过换行符
+    }
+    var vm = { lineH: lineH, lines: lines, starts: starts, rowStarts: rowStarts, total: total };
+    DT.layoutCache = { key: key, vm: vm };
+    return vm;
+  }
+
+  // 把鼠标/点击坐标换算成逻辑行与列（考虑词级折行）
+  function visualHitPoint(e, vm, mt) {
+    var ta = $('dt-code');
+    var box = ta.getBoundingClientRect();
+    var x = e.clientX - box.left + ta.scrollLeft - mt.padLeft;
+    var y = e.clientY - box.top + ta.scrollTop - mt.padTop;
+    var visualRow = Math.floor(y / mt.lineH);
+    if (visualRow < 0 || visualRow >= vm.total) return null;
+    var lo = 0, hi = vm.starts.length - 1, L = 0;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (vm.starts[mid] <= visualRow) { L = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    var rs = vm.rowStarts[L] || [0];
+    var localRow = Math.min(visualRow - vm.starts[L], rs.length - 1);
+    var startCol = rs[localRow] || 0;
+    var endCol = (localRow + 1 < rs.length ? rs[localRow + 1] : vm.lines[L].length);
+    var col = startCol + Math.round(x / mt.charW);
+    if (col < startCol) col = startCol;
+    if (col > endCol) col = endCol;
+    return { line: L, col: col, visualRow: visualRow, localRow: localRow };
   }
 
   function refreshHighlight() {
@@ -894,7 +985,7 @@
     if (!ta || !pre) return;
     var ns = namespaceNames();
     var key = ta.value + '\u0000' + Object.keys(ns.cols).sort().join('\u0001') +
-      '\u0002' + Object.keys(ns.files).sort().join('\u0001');
+      '\u0002' + Object.keys(ns.files).sort().join('\u0001') + '\u0003' + ta.clientWidth;
     if (key !== DT.hlKey) {
       DT.hlKey = key;
       var hlRects = [];
@@ -942,14 +1033,17 @@
     var marks = (DT.stepInfo.lines || []).filter(function(w) { return w.i < lines.length; });
     if (!marks.length) return;
     var mt = teachMetrics();
+    var vm = visualMap(text);
     var layer = document.createElement('div');
     layer.className = 'dt-teach-layer';
     marks.forEach(function(w) {
       var u = document.createElement('div');
       u.className = 'dt-teach-underline';
-      u.style.top = (mt.padTop + w.i * mt.lineH + mt.lineH - 3) + 'px';
+      var rs = vm.rowStarts[w.i] || [0];
+      var firstRowCols = (rs.length > 1 ? rs[1] : lines[w.i].length);
+      u.style.top = (mt.padTop + vm.starts[w.i] * mt.lineH + mt.lineH - 3) + 'px';
       u.style.left = mt.padLeft + 'px';
-      u.style.width = Math.max(lines[w.i].length * mt.charW, 12) + 'px';
+      u.style.width = Math.max(firstRowCols * mt.charW, 12) + 'px';
       layer.appendChild(u);
     });
     pre.appendChild(layer);
@@ -1013,12 +1107,15 @@
     }
     if (DT.tipKey !== key) { tip.innerHTML = html; DT.tipKey = key; }
     tip.classList.remove('hidden');
+    // 先复位到左上角再测量，避免残留定位挤压宽度导致细长条
+    tip.style.left = '0px';
+    tip.style.top = '0px';
     var w = tip.offsetWidth, h = tip.offsetHeight;
-    var px = Math.min(x + 14, window.innerWidth - w - 10);
+    var px = Math.min(Math.max(x + 14, 8), Math.max(8, window.innerWidth - w - 10));
     var py = y + 18;
-    if (py + h > window.innerHeight - 10) py = y - h - 10;
-    tip.style.left = Math.max(8, px) + 'px';
-    tip.style.top = Math.max(8, py) + 'px';
+    if (py + h > window.innerHeight - 10) py = Math.max(8, y - h - 12);
+    tip.style.left = px + 'px';
+    tip.style.top = py + 'px';
   }
 
   function hideTip() {
@@ -1168,23 +1265,18 @@
     var ta = $('dt-code');
     if (!ta) return null;
     var mt = teachMetrics();
-    var rect = ta.getBoundingClientRect();
-    var x = e.clientX - rect.left + ta.scrollLeft - mt.padLeft;
-    var y = e.clientY - rect.top + ta.scrollTop - mt.padTop;
-    var line = Math.floor(y / mt.lineH);
-    if (line < 0) return null;
-    // 只对编辑器里真实存在的行提示：代码下方的空白区不冒气泡
-    if (line >= ta.value.split('\n').length) return null;
-    var col = Math.round(x / mt.charW);
+    var vm = visualMap(ta.value);
+    var pt = visualHitPoint(e, vm, mt);
+    if (!pt) return null; // 代码外空白区不提示
     var rects = DT.fnRects || [];
     for (var i = 0; i < rects.length; i++) {
       var r = rects[i];
-      if (r.line === line && col >= r.col && col <= r.col + r.len) {
-        return { key: 'fn:' + r.name + ':' + r.line, html: tipHtml(r.name), line: line };
+      if (r.line === pt.line && pt.col >= r.col && pt.col <= r.col + r.len) {
+        return { key: 'fn:' + r.name + ':' + r.line, html: tipHtml(r.name), line: pt.line };
       }
     }
-    var why = whyByLine()[line];
-    if (why) return { key: 'ln:' + line, html: tipHtmlLine(line, why), line: line };
+    var why = whyByLine()[pt.line];
+    if (why) return { key: 'ln:' + pt.line, html: tipHtmlLine(pt.line, why), line: pt.line };
     return null;
   }
 
@@ -1227,9 +1319,14 @@
     var ta = $('dt-code');
     var gutter = $('dt-gutter');
     if (!ta || !gutter) return;
-    var lines = ta.value.split('\n').length;
+    var vm = visualMap(ta.value);
+    var lineH = vm.lineH;
     var html = '';
-    for (var i = 1; i <= Math.max(lines, 1); i++) html += '<div>' + i + '</div>';
+    for (var i = 0; i < vm.lines.length; i++) {
+      var rows = (vm.rowStarts[i] || [0]).length;
+      // 逻辑行可能折成多个视觉行（按词折行）：行号块占满整个高度，数字落在第一行
+      html += '<div style="height:' + (rows * lineH) + 'px;line-height:' + lineH + 'px">' + (i + 1) + '</div>';
+    }
     gutter.innerHTML = html;
     gutter.scrollTop = ta.scrollTop;
     refreshHighlight();
@@ -1862,21 +1959,19 @@
     var ta = $('dt-code');
     if (!ta) return;
     var mt = teachMetrics();
-    var box = ta.getBoundingClientRect();
-    var x = e.clientX - box.left + ta.scrollLeft - mt.padLeft;
-    var y = e.clientY - box.top + ta.scrollTop - mt.padTop;
-    var line = Math.floor(y / mt.lineH);
-    var col = Math.round(x / mt.charW);
+    var vm = visualMap(ta.value);
+    var pt = visualHitPoint(e, vm, mt);
+    if (!pt) return;
     var hit = null;
     (DT.blankRects || []).forEach(function(r) {
-      if (r.line === line && col >= r.col && col <= r.col + r.len) hit = r;
+      if (r.line === pt.line && pt.col >= r.col && pt.col <= r.col + r.len) hit = r;
     });
     if (!hit) return;
     e.preventDefault();
-    openBlankPopover(hit, ta);
+    openBlankPopover(hit, ta, vm);
   }
 
-  function openBlankPopover(rect, ta) {
+  function openBlankPopover(rect, ta, vm) {
     closeBlankPopover();
     var wrap = document.querySelector('.dt-editor-wrap');
     if (!wrap) return;
@@ -1893,11 +1988,19 @@
     pop.appendChild(input);
     pop.appendChild(tip);
     wrap.appendChild(pop);
-    var left = mt.padLeft + rect.col * mt.charW - ta.scrollLeft;
-    var top = mt.padTop + (rect.line + 1) * mt.lineH - ta.scrollTop;
-    var maxL = wrap.clientWidth - 230;
-    pop.style.left = Math.max(8, Math.min(left, maxL)) + 'px';
-    pop.style.top = Math.max(8, Math.min(top, wrap.clientHeight - 44)) + 'px';
+    // 定位到空位所在视觉行的下一行，并夹在编辑器边界内
+    var rs = vm.rowStarts[rect.line] || [0];
+    var localRow = 0;
+    for (var k = 1; k < rs.length; k++) {
+      if (rs[k] <= rect.col) localRow = k; else break;
+    }
+    var startCol = rs[localRow] || 0;
+    var startRow = vm.starts[rect.line] + localRow;
+    var left = mt.padLeft + (rect.col - startCol) * mt.charW - ta.scrollLeft;
+    var top = mt.padTop + (startRow + 1) * mt.lineH - ta.scrollTop;
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(left, wrap.clientWidth - pw - 8)) + 'px';
+    pop.style.top = Math.max(8, Math.min(top, wrap.clientHeight - ph - 8)) + 'px';
     DT.blankPop = { pop: pop, rect: rect, input: input };
     input.focus();
     input.addEventListener('keydown', function(e) {
@@ -2320,13 +2423,6 @@
     $('dt-hint').classList.toggle('hidden');
   };
 
-  window.dtShowRefAnswer = function() {
-    var el = $('dt-solution');
-    el.classList.toggle('hidden');
-    var btn = $('dt-fill-btn');
-    if (btn) btn.classList.toggle('hidden', el.classList.contains('hidden'));
-  };
-
   window.dtFillSolution = function() {
     var q = DT.questions[DT.idx];
     if (!q || !q.solution) return;
@@ -2355,5 +2451,12 @@
 
   window.addEventListener('resize', function() {
     if (DT.chart) DT.chart.resize();
+    if (DT.resizeTimer) clearTimeout(DT.resizeTimer);
+    DT.resizeTimer = setTimeout(function() {
+      var ta = $('dt-code');
+      if (!ta || !ta.offsetParent) return;
+      DT.hlKey = null;
+      syncGutter(); // 宽度变化 → 词级折行位置变化，重建高亮与行号高度
+    }, 120);
   });
 })();
