@@ -557,7 +557,9 @@
     if (!ctx) return items;
     var i;
     if (ctx.kind === 'path') {
-      var files = (DT.questions[DT.idx].files || []);
+      // 固定题与随机实战当前题的数据文件（随机模式不在 DT.questions 里，取 DT.currentFiles）
+      var files = DT.currentFiles ||
+        ((DT.questions && DT.questions[DT.idx] && DT.questions[DT.idx].files) || []);
       for (i = 0; i < files.length; i++) {
         if (!ctx.prefix || files[i].toLowerCase().indexOf(ctx.prefix.toLowerCase()) >= 0) {
           items.push({ label: files[i], insert: files[i], type: 'file' });
@@ -914,6 +916,7 @@
     var lineH = mt.lineH;
     var starts = [];
     var rowStarts = [];
+    var lineOffsets = [];
     var total = 0;
     var mirror = layoutMirror();
     mirror.style.width = Math.max(width, 1) + 'px';
@@ -930,6 +933,7 @@
     var g = 0; // 全文偏移
     for (var i = 0; i < lines.length; i++) {
       var len = lines[i].length;
+      lineOffsets.push(g);
       starts.push(total);
       var rs = [0];
       if (len > 1) {
@@ -952,11 +956,24 @@
       g += len + 1; // 跳过换行符
     }
     var vm = { lineH: lineH, lines: lines, starts: starts, rowStarts: rowStarts, total: total };
+    // 精确测量某逻辑行某列字符在镜像层里的横向位置（中文等宽字符占两格，不能按 charW 估算）
+    vm.charRectAt = function(line, col) {
+      if (!node || !node.length) return null;
+      var base = lineOffsets[line] || 0;
+      var len = (lines[line] || '').length;
+      if (!len) return null;
+      var idx = base + Math.max(0, Math.min(col, len - 1));
+      if (idx >= node.length) idx = node.length - 1;
+      range.setStart(node, idx);
+      range.setEnd(node, idx + 1);
+      var rc = range.getBoundingClientRect();
+      return { left: rc.left, right: rc.right };
+    };
     DT.layoutCache = { key: key, vm: vm };
     return vm;
   }
 
-  // 把鼠标/点击坐标换算成逻辑行与列（考虑词级折行）
+  // 把鼠标/点击坐标换算成逻辑行与列（考虑词级折行；中文等宽字符按真实字形宽度命中）
   function visualHitPoint(e, vm, mt) {
     var ta = $('dt-code');
     var box = ta.getBoundingClientRect();
@@ -973,9 +990,25 @@
     var localRow = Math.min(visualRow - vm.starts[L], rs.length - 1);
     var startCol = rs[localRow] || 0;
     var endCol = (localRow + 1 < rs.length ? rs[localRow + 1] : vm.lines[L].length);
-    var col = startCol + Math.round(x / mt.charW);
-    if (col < startCol) col = startCol;
-    if (col > endCol) col = endCol;
+    var col = startCol;
+    var mirror = $('dt-layout-mirror');
+    if (mirror && vm.charRectAt && endCol > startCol) {
+      // 在镜像层里按真实字符横向坐标二分定位（中文/全角字符宽度不同也能命中）
+      var mr = mirror.getBoundingClientRect();
+      var targetX = mr.left + mt.padLeft + x;
+      var a = startCol, b = endCol;
+      while (a < b) {
+        var m = (a + b) >> 1;
+        var cr = vm.charRectAt(L, m);
+        if (!cr) break;
+        if ((cr.left + cr.right) / 2 < targetX) a = m + 1; else b = m;
+      }
+      col = Math.min(a, endCol);
+    } else {
+      col = startCol + Math.round(x / mt.charW);
+      if (col < startCol) col = startCol;
+      if (col > endCol) col = endCol;
+    }
     return { line: L, col: col, visualRow: visualRow, localRow: localRow };
   }
 
@@ -1295,6 +1328,7 @@
       ta.addEventListener('scroll', function() { hideTip(); closeBlankPopover(); });
       // 点击 ______ 空位 → 弹出填空输入框
       ta.addEventListener('click', editorBlankClick);
+      ta.addEventListener('keydown', editorBlankKey);
     }
     var page = $('page-datatask');
     if (page && !page.dataset.teachDelegated) {
@@ -1952,6 +1986,31 @@
     if (editorCard) editorCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
+  // 填空位不允许在 textarea 里直接改：光标落在空位内按编辑键时改弹输入框
+  function editorBlankKey(e) {
+    if (!DT.stepUnlocked || !(DT.blankRects || []).length) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var editing = e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Enter';
+    if (!editing) return;
+    var ta = $('dt-code');
+    if (!ta) return;
+    var a = ta.selectionStart, b = ta.selectionEnd;
+    var hit = null;
+    (DT.blankRects || []).forEach(function(r) {
+      if (hit) return;
+      if (a === b) {
+        if (e.key === 'Backspace') { if (a > r.start && a <= r.end) hit = r; }
+        else if (e.key === 'Delete') { if (a >= r.start && a < r.end) hit = r; }
+        else if (a >= r.start && a < r.end) hit = r;
+      } else if (a < r.end && b > r.start) {
+        hit = r;
+      }
+    });
+    if (!hit) return;
+    e.preventDefault();
+    openBlankPopover(hit, ta, visualMap(ta.value));
+  }
+
   // 编辑器内填空：点击 ______ 空位弹出输入框，Enter 把值替换进 textarea
   function editorBlankClick(e) {
     closeBlankPopover();
@@ -1996,8 +2055,14 @@
     }
     var startCol = rs[localRow] || 0;
     var startRow = vm.starts[rect.line] + localRow;
-    var left = mt.padLeft + (rect.col - startCol) * mt.charW - ta.scrollLeft;
-    var top = mt.padTop + (startRow + 1) * mt.lineH - ta.scrollTop;
+    var localX = (rect.col - startCol) * mt.charW;
+    var mirror = $('dt-layout-mirror');
+    if (mirror && vm.charRectAt) {
+      var cr = vm.charRectAt(rect.line, rect.col);
+      if (cr) localX = cr.left - mirror.getBoundingClientRect().left - mt.padLeft;
+    }
+    var left = (ta.offsetLeft || 0) + mt.padLeft + localX - ta.scrollLeft;
+    var top = (ta.offsetTop || 0) + mt.padTop + (startRow + 1) * mt.lineH - ta.scrollTop;
     var pw = pop.offsetWidth, ph = pop.offsetHeight;
     pop.style.left = Math.max(8, Math.min(left, wrap.clientWidth - pw - 8)) + 'px';
     pop.style.top = Math.max(8, Math.min(top, wrap.clientHeight - ph - 8)) + 'px';
@@ -2067,7 +2132,7 @@
         unlockStepTeach(); // 首次判分失败 → 解锁步骤教学
       }
       updateSolPanel();
-      renderResultTable(payload.preview, payload.stdout);
+      renderResultTable(payload.display || payload.preview, payload.stdout, payload.display ? '输出' : null);
       if (payload.chart && DT.realtime) renderChart(payload.chart);
       else if (DT.realtime && !(DT.meta && DT.meta.kind === 'clean')) clearChart();
       var rElapsed = payload.elapsed != null ? (payload.elapsed / 1000).toFixed(1) + 's' : '';
@@ -2129,7 +2194,7 @@
       if ($('dt-diag').open) $('dt-diag').open = false;
     }
 
-    renderResultTable(payload.preview, payload.stdout);
+    renderResultTable(payload.display || payload.preview, payload.stdout, payload.display ? '输出' : null);
     if (payload.chart && DT.realtime) renderChart(payload.chart);
     else if (DT.realtime) clearChart();
 
@@ -2163,7 +2228,7 @@
     } else if (d) d.remove();
   }
 
-  function renderResultTable(preview, stdout) {
+  function renderResultTable(preview, stdout, label) {
     var holder = $('dt-out-table');
     if (!preview) {
       // 没有 result 时，把 print 的内容直接显示出来（Jupyter 单元格行为）
@@ -2176,7 +2241,7 @@
       }
       return;
     }
-    $('dt-result-head').textContent = 'result · ' + (preview.total != null ? preview.total + ' 行' : '');
+    $('dt-result-head').textContent = (label || 'result') + ' · ' + (preview.total != null ? preview.total + ' 行' : '');
     holder.innerHTML = '<table class="dt-table"><thead><tr>' +
       preview.columns.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join('') +
       '</tr></thead><tbody>' +

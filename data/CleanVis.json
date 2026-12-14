@@ -1,0 +1,1081 @@
+[
+  {
+    "sequence": 1,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "pandas 中 pd.read_csv() 默认返回的数据结构是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "Series" },
+      { "label": "B", "text": "DataFrame" },
+      { "label": "C", "text": "list" },
+      { "label": "D", "text": "dict" }
+    ]
+  },
+  {
+    "sequence": 2,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "DataFrame 是一种带行标签和列标签的二维表格型数据结构。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 3,
+    "chapter": "ECharts基础与配置",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "ECharts 中柱状图的 series.type 取值是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "bar" },
+      { "label": "B", "text": "line" },
+      { "label": "C", "text": "scatter" },
+      { "label": "D", "text": "pie" }
+    ]
+  },
+  {
+    "sequence": 4,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "查看 DataFrame 前几行数据，默认使用的方法是？",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "tail()" },
+      { "label": "B", "text": "info()" },
+      { "label": "C", "text": "head()" },
+      { "label": "D", "text": "describe()" }
+    ]
+  },
+  {
+    "sequence": 5,
+    "chapter": "ECharts基础与配置",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "ECharts 中折线图对应的 series.type 是 line。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 6,
+    "chapter": "Pyecharts绘图",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "Pyecharts 中用于创建柱状图的类是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "Bar" },
+      { "label": "B", "text": "Line" },
+      { "label": "C", "text": "Pie" },
+      { "label": "D", "text": "Scatter" }
+    ]
+  },
+  {
+    "sequence": 7,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "df.shape 返回的元组 (行数, 列数) 中，第一个元素代表？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "列数" },
+      { "label": "B", "text": "行数" },
+      { "label": "C", "text": "字段数" },
+      { "label": "D", "text": "索引数" }
+    ]
+  },
+  {
+    "sequence": 8,
+    "chapter": "ECharts基础与配置",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "ECharts 中用于配置鼠标悬浮提示框的顶层字段是 {$1}。",
+    "options": [
+      { "label": "A", "text": "tooltip" },
+      { "label": "B", "text": "legend" },
+      { "label": "C", "text": "title" },
+      { "label": "D", "text": "grid" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 9,
+    "chapter": "Pyecharts绘图",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "Pyecharts 中 add_xaxis() 方法用于为图表添加 X 轴数据。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 10,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "统计 DataFrame 每一列非空值数量的方法是？",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "count()" },
+      { "label": "B", "text": "sum()" },
+      { "label": "C", "text": "isnull()" },
+      { "label": "D", "text": "info()" }
+    ]
+  },
+  {
+    "sequence": 11,
+    "chapter": "ECharts基础与配置",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "ECharts 中饼图对应的 series.type 是？",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "bar" },
+      { "label": "B", "text": "line" },
+      { "label": "C", "text": "scatter" },
+      { "label": "D", "text": "pie" }
+    ]
+  },
+  {
+    "sequence": 12,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "df.columns 返回的是 DataFrame 的所有行索引。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 13,
+    "chapter": "Pyecharts绘图",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "Pyecharts 中用于设置全局配置项的方法是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "set_series_opts" },
+      { "label": "B", "text": "set_global_opts" },
+      { "label": "C", "text": "add_yaxis" },
+      { "label": "D", "text": "render" }
+    ]
+  },
+  {
+    "sequence": 14,
+    "chapter": "pandas基础",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "以下属于 pandas 核心数据结构的是？",
+    "answer": "AC",
+    "options": [
+      { "label": "A", "text": "Series" },
+      { "label": "B", "text": "Array" },
+      { "label": "C", "text": "DataFrame" },
+      { "label": "D", "text": "Matrix" }
+    ]
+  },
+  {
+    "sequence": 15,
+    "chapter": "ECharts基础与配置",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "ECharts 中 legend 组件的作用是展示图例，标识不同数据系列。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 16,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "按条件筛选 DataFrame 的行，以下写法正确的是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "df[df['age'] > 18]" },
+      { "label": "B", "text": "df['age' > 18]" },
+      { "label": "C", "text": "df.where('age' > 18)" },
+      { "label": "D", "text": "df.filter(age > 18)" }
+    ]
+  },
+  {
+    "sequence": 17,
+    "chapter": "pandas基础",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "pandas 中用于删除 DataFrame 重复行的方法是 {$1}。",
+    "options": [
+      { "label": "A", "text": "drop_duplicates()" },
+      { "label": "B", "text": "dropna()" },
+      { "label": "C", "text": "duplicated()" },
+      { "label": "D", "text": "drop()" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 18,
+    "chapter": "Pyecharts绘图",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "Pyecharts 的 render() 方法默认会生成一个 HTML 文件。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 19,
+    "chapter": "ECharts基础与配置",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "ECharts 中配置 X 轴的顶层字段名是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "yAxis" },
+      { "label": "B", "text": "xAxis" },
+      { "label": "C", "text": "xaxis" },
+      { "label": "D", "text": "axisX" }
+    ]
+  },
+  {
+    "sequence": 20,
+    "chapter": "ECharts基础与配置",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "散点图（scatter）通常用于展示两个数值变量之间的相关关系。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 21,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "df.dropna(axis=0) 的作用是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "删除包含空值的行" },
+      { "label": "B", "text": "删除包含空值的列" },
+      { "label": "C", "text": "删除所有空值并返回新列" },
+      { "label": "D", "text": "只删除整行全为空的行" }
+    ]
+  },
+  {
+    "sequence": 22,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "df.dropna(how='all') 的含义是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "只要有一个空值就删除" },
+      { "label": "B", "text": "整行全部为空才删除" },
+      { "label": "C", "text": "删除所有列中的空值" },
+      { "label": "D", "text": "保留所有空值行" }
+    ]
+  },
+  {
+    "sequence": 23,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "df.dropna(inplace=True) 执行后，方法的返回值是 None，原 DataFrame 被修改。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 24,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "dropna 的 subset 参数的作用是？",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "指定删除的行数" },
+      { "label": "B", "text": "指定删除的列数" },
+      { "label": "C", "text": "只在指定列范围内判断空值并删行" },
+      { "label": "D", "text": "设置空值的替换规则" }
+    ]
+  },
+  {
+    "sequence": 25,
+    "chapter": "pandas基础",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于 dropna 常用参数的是？",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "axis" },
+      { "label": "B", "text": "how" },
+      { "label": "C", "text": "subset" },
+      { "label": "D", "text": "value" }
+    ]
+  },
+  {
+    "sequence": 26,
+    "chapter": "pandas基础",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "pandas 中用于将空值填充为指定值的方法是 {$1}。",
+    "options": [
+      { "label": "A", "text": "fillna()" },
+      { "label": "B", "text": "dropna()" },
+      { "label": "C", "text": "isnull()" },
+      { "label": "D", "text": "replace()" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 27,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "df.fillna(method='ffill') 的作用是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "用后一个非空值向前填充" },
+      { "label": "B", "text": "用前一个非空值向后填充" },
+      { "label": "C", "text": "用均值填充空值" },
+      { "label": "D", "text": "用0填充所有空值" }
+    ]
+  },
+  {
+    "sequence": 28,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "df.duplicated() 会返回一个布尔型 Series，标记每一行是否为重复行。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 29,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "df.drop_duplicates(keep='first') 的含义是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "保留第一次出现的行，删除后续重复行" },
+      { "label": "B", "text": "保留最后一次出现的行" },
+      { "label": "C", "text": "删除所有重复行，一行都不保留" },
+      { "label": "D", "text": "只保留重复出现的行" }
+    ]
+  },
+  {
+    "sequence": 30,
+    "chapter": "pandas基础",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "groupby 之后常用的聚合函数有？",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "sum()" },
+      { "label": "B", "text": "mean()" },
+      { "label": "C", "text": "strip()" },
+      { "label": "D", "text": "count()" }
+    ]
+  },
+  {
+    "sequence": 31,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "对 groupby 结果同时做多个聚合，正确写法是？",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "df.groupby('dept').sum().mean()" },
+      { "label": "B", "text": "df.groupby('dept').agg(['sum', 'mean'])" },
+      { "label": "C", "text": "df.groupby('dept').agg({'salary': ['sum', 'mean']})" },
+      { "label": "D", "text": "df.groupby('dept').apply(['sum', 'mean'])" }
+    ]
+  },
+  {
+    "sequence": 32,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "pd.merge() 默认的连接方式是内连接（inner join）。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 33,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "merge 中 how='left' 的含义是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "只保留两表匹配上的行" },
+      { "label": "B", "text": "保留左表全部行，右表匹配不上则为空" },
+      { "label": "C", "text": "保留右表全部行" },
+      { "label": "D", "text": "保留两表全部行" }
+    ]
+  },
+  {
+    "sequence": 34,
+    "chapter": "pandas基础",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "merge 中用于指定两张表按哪个列进行合并的参数是 {$1}。",
+    "options": [
+      { "label": "A", "text": "on" },
+      { "label": "B", "text": "by" },
+      { "label": "C", "text": "key" },
+      { "label": "D", "text": "join" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 35,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "df.loc 的索引方式是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "按行标签和列标签索引" },
+      { "label": "B", "text": "按整数位置索引" },
+      { "label": "C", "text": "只按行号索引" },
+      { "label": "D", "text": "只按列号索引" }
+    ]
+  },
+  {
+    "sequence": 36,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "df.iloc 的索引方式是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "按行标签和列标签索引" },
+      { "label": "B", "text": "按整数位置索引" },
+      { "label": "C", "text": "只按列名索引" },
+      { "label": "D", "text": "只按索引名索引" }
+    ]
+  },
+  {
+    "sequence": 37,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "使用 loc 可以通过列名筛选指定的列。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 38,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "修改 DataFrame 的列名，rename 方法中指定列名字典的参数是？",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "index" },
+      { "label": "B", "text": "columns" },
+      { "label": "C", "text": "columns" },
+      { "label": "D", "text": "names" }
+    ]
+  },
+  {
+    "sequence": 39,
+    "chapter": "pandas基础",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "reset_index 的作用包括？",
+    "answer": "AB",
+    "options": [
+      { "label": "A", "text": "将行索引重置为默认整数序列" },
+      { "label": "B", "text": "可将原索引转为普通列" },
+      { "label": "C", "text": "修改列名" },
+      { "label": "D", "text": "删除空值" }
+    ]
+  },
+  {
+    "sequence": 40,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "df.sort_values() 默认按升序排列。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 41,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "将列的数据类型转为字符串，正确写法是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "df['col'].astype(str)" },
+      { "label": "B", "text": "df['col'].astype('str')" },
+      { "label": "C", "text": "df['col'].to_str()" },
+      { "label": "D", "text": "str(df['col'])" }
+    ]
+  },
+  {
+    "sequence": 42,
+    "chapter": "pandas基础",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "去除字符串列两端空格的方法是 str.{$1}()。",
+    "options": [
+      { "label": "A", "text": "strip" },
+      { "label": "B", "text": "trim" },
+      { "label": "C", "text": "split" },
+      { "label": "D", "text": "replace" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 43,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "统计某一列每个值出现的频次，使用哪个方法？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "count()" },
+      { "label": "B", "text": "value_counts()" },
+      { "label": "C", "text": "size()" },
+      { "label": "D", "text": "unique()" }
+    ]
+  },
+  {
+    "sequence": 44,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "df.isnull() 返回与原 DataFrame 形状相同的布尔矩阵，空值位置为 True。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 45,
+    "chapter": "pandas基础",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "pd.concat 的常用参数有？",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "axis" },
+      { "label": "B", "text": "join" },
+      { "label": "C", "text": "ignore_index" },
+      { "label": "D", "text": "on" }
+    ]
+  },
+  {
+    "sequence": 46,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "describe() 默认不会输出哪个统计量？",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "mean" },
+      { "label": "B", "text": "std" },
+      { "label": "C", "text": "max" },
+      { "label": "D", "text": "median" }
+    ]
+  },
+  {
+    "sequence": 47,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "df['column'] 选取单列得到的是 Series 类型。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 48,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "使用 df.drop 删除指定列，axis 参数应设为？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "0" },
+      { "label": "B", "text": "1" },
+      { "label": "C", "text": "'columns'" },
+      { "label": "D", "text": "'row'" }
+    ]
+  },
+  {
+    "sequence": 49,
+    "chapter": "pandas基础",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于缺失值处理常用方法的是？",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "删除法（dropna）" },
+      { "label": "B", "text": "填充法（fillna）" },
+      { "label": "C", "text": "去重法（drop_duplicates）" },
+      { "label": "D", "text": "插值法（interpolate）" }
+    ]
+  },
+  {
+    "sequence": 50,
+    "chapter": "pandas基础",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "reset_index(drop=True) 的作用是重置索引并 {$1} 原索引列。",
+    "options": [
+      { "label": "A", "text": "丢弃" },
+      { "label": "B", "text": "保留" },
+      { "label": "C", "text": "重命名" },
+      { "label": "D", "text": "移动到" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 51,
+    "chapter": "ECharts基础与配置",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "ECharts 中 xAxis.type 取值为 'category' 代表什么轴？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "类目轴" },
+      { "label": "B", "text": "数值轴" },
+      { "label": "C", "text": "时间轴" },
+      { "label": "D", "text": "对数轴" }
+    ]
+  },
+  {
+    "sequence": 52,
+    "chapter": "ECharts基础与配置",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于 series 常用配置项的是？",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "name" },
+      { "label": "B", "text": "type" },
+      { "label": "C", "text": "data" },
+      { "label": "D", "text": "xAxis" }
+    ]
+  },
+  {
+    "sequence": 53,
+    "chapter": "ECharts基础与配置",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "dataZoom 组件的作用是对图表进行区域缩放，查看局部数据细节。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 54,
+    "chapter": "ECharts基础与配置",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "柱状图/折线图的 tooltip.trigger 通常设置为？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "item" },
+      { "label": "B", "text": "axis" },
+      { "label": "C", "text": "none" },
+      { "label": "D", "text": "auto" }
+    ]
+  },
+  {
+    "sequence": 55,
+    "chapter": "ECharts基础与配置",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "将图例放在图表顶部居中，legend.top 应设为 {$1}。",
+    "options": [
+      { "label": "A", "text": "top" },
+      { "label": "B", "text": "center" },
+      { "label": "C", "text": "middle" },
+      { "label": "D", "text": "bottom" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 56,
+    "chapter": "ECharts基础与配置",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "绘制饼图时必须配置 xAxis 和 yAxis 两个字段。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 57,
+    "chapter": "ECharts基础与配置",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "ECharts 中 grid 组件的作用是？",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "配置网格线样式" },
+      { "label": "B", "text": "绘制表格" },
+      { "label": "C", "text": "控制直角坐标系的位置和大小" },
+      { "label": "D", "text": "配置图例布局" }
+    ]
+  },
+  {
+    "sequence": 58,
+    "chapter": "ECharts基础与配置",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于 title 配置项常用属性的是？",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "text" },
+      { "label": "B", "text": "left" },
+      { "label": "C", "text": "data" },
+      { "label": "D", "text": "textStyle" }
+    ]
+  },
+  {
+    "sequence": 59,
+    "chapter": "ECharts基础与配置",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "让 X 轴标签文字倾斜显示，应配置哪个属性？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "axisLabel.rotate" },
+      { "label": "B", "text": "axisLine.rotate" },
+      { "label": "C", "text": "label.rotate" },
+      { "label": "D", "text": "xAxis.rotate" }
+    ]
+  },
+  {
+    "sequence": 60,
+    "chapter": "ECharts基础与配置",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "散点图的 series.data 支持二维数组形式 [[x1,y1], [x2,y2]]。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 61,
+    "chapter": "ECharts基础与配置",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "滑块式 dataZoom 的 type 取值是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "inside" },
+      { "label": "B", "text": "slider" },
+      { "label": "C", "text": "scroll" },
+      { "label": "D", "text": "bar" }
+    ]
+  },
+  {
+    "sequence": 62,
+    "chapter": "ECharts基础与配置",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "让折线图线条变成平滑曲线，需设置 series.{$1} = true。",
+    "options": [
+      { "label": "A", "text": "smooth" },
+      { "label": "B", "text": "curve" },
+      { "label": "C", "text": "line" },
+      { "label": "D", "text": "soft" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 63,
+    "chapter": "ECharts基础与配置",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "tooltip.formatter 支持字符串模板和回调函数两种方式自定义提示内容。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 64,
+    "chapter": "ECharts基础与配置",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "饼图中每个扇区的名称对应 data 项中的哪个属性？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "name" },
+      { "label": "B", "text": "value" },
+      { "label": "C", "text": "label" },
+      { "label": "D", "text": "title" }
+    ]
+  },
+  {
+    "sequence": 65,
+    "chapter": "ECharts基础与配置",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于 ECharts 顶层配置项的是？",
+    "answer": "BCD",
+    "options": [
+      { "label": "A", "text": "pandas" },
+      { "label": "B", "text": "title" },
+      { "label": "C", "text": "tooltip" },
+      { "label": "D", "text": "series" }
+    ]
+  },
+  {
+    "sequence": 66,
+    "chapter": "Pyecharts绘图",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "Bar().add_xaxis() 传入的参数通常是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "类目列表" },
+      { "label": "B", "text": "数值列表" },
+      { "label": "C", "text": "字典" },
+      { "label": "D", "text": "DataFrame" }
+    ]
+  },
+  {
+    "sequence": 67,
+    "chapter": "Pyecharts绘图",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "set_global_opts 中可以配置的项有？",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "title_opts" },
+      { "label": "B", "text": "tooltip_opts" },
+      { "label": "C", "text": "legend_opts" },
+      { "label": "D", "text": "label_opts" }
+    ]
+  },
+  {
+    "sequence": 68,
+    "chapter": "Pyecharts绘图",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "set_series_opts 用于配置数据系列的样式、标签、标记点等。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 69,
+    "chapter": "Pyecharts绘图",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "配置 dataZoom 组件使用的 opts 类是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "DataZoomOpts" },
+      { "label": "B", "text": "DataZoomOpts" },
+      { "label": "C", "text": "ZoomOpts" },
+      { "label": "D", "text": "AxisZoomOpts" }
+    ]
+  },
+  {
+    "sequence": 70,
+    "chapter": "Pyecharts绘图",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "将图表生成为 HTML 文件，调用 {$1}() 方法。",
+    "options": [
+      { "label": "A", "text": "render" },
+      { "label": "B", "text": "save" },
+      { "label": "C", "text": "export" },
+      { "label": "D", "text": "to_html" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 71,
+    "chapter": "Pyecharts绘图",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "Line 折线图 add_yaxis 可配置的参数有？",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "series_name" },
+      { "label": "B", "text": "y_axis" },
+      { "label": "C", "text": "x_axis" },
+      { "label": "D", "text": "is_smooth" }
+    ]
+  },
+  {
+    "sequence": 72,
+    "chapter": "Pyecharts绘图",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "绘制 Pie 饼图时必须调用 add_xaxis 方法。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 73,
+    "chapter": "Pyecharts绘图",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "chart.dump_options() 返回的结果是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "HTML 字符串" },
+      { "label": "B", "text": "ECharts option 字典" },
+      { "label": "C", "text": "图片文件" },
+      { "label": "D", "text": "JSON 文件路径" }
+    ]
+  },
+  {
+    "sequence": 74,
+    "chapter": "Pyecharts绘图",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于 Pyecharts 常用图表类的是？",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "Bar" },
+      { "label": "B", "text": "Line" },
+      { "label": "C", "text": "Pie" },
+      { "label": "D", "text": "Scatter" }
+    ]
+  },
+  {
+    "sequence": 75,
+    "chapter": "Pyecharts绘图",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "TitleOpts 中设置主标题文本的参数是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "title" },
+      { "label": "B", "text": "text" },
+      { "label": "C", "text": "name" },
+      { "label": "D", "text": "content" }
+    ]
+  },
+  {
+    "sequence": 76,
+    "chapter": "Pyecharts绘图",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "链式调用是 Pyecharts 的典型写法，可连续调用多个配置方法。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 77,
+    "chapter": "Pyecharts绘图",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "配置提示框样式使用哪个 opts 类？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "LegendOpts" },
+      { "label": "B", "text": "TooltipOpts" },
+      { "label": "C", "text": "LabelOpts" },
+      { "label": "D", "text": "TitleOpts" }
+    ]
+  },
+  {
+    "sequence": 78,
+    "chapter": "Pyecharts绘图",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "配置图例组件使用的 opts 类是 {$1}Opts。",
+    "options": [
+      { "label": "A", "text": "Legend" },
+      { "label": "B", "text": "Label" },
+      { "label": "C", "text": "Title" },
+      { "label": "D", "text": "Axis" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 79,
+    "chapter": "Pyecharts绘图",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "overlap 方法可以在一个坐标系上叠加多个不同系列的图表。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 80,
+    "chapter": "Pyecharts绘图",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "切换图表主题使用的方法是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "set_global_opts(theme=...)" },
+      { "label": "B", "text": "init_opts" },
+      { "label": "C", "text": "set_theme()" },
+      { "label": "D", "text": "theme()" }
+    ]
+  },
+  {
+    "sequence": 81,
+    "chapter": "Pyecharts绘图",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "set_series_opts 可配置的内容包括？",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "label_opts" },
+      { "label": "B", "text": "linestyle_opts" },
+      { "label": "C", "text": "title_opts" },
+      { "label": "D", "text": "markpoint_opts" }
+    ]
+  },
+  {
+    "sequence": 82,
+    "chapter": "Pyecharts绘图",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "render_notebook 方法用于在 Jupyter 环境中内嵌渲染图表。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 83,
+    "chapter": "Pyecharts绘图",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "实现柱状图堆叠效果，需要在 add_yaxis 中设置？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "is_stack=True" },
+      { "label": "B", "text": "stack='堆叠名'" },
+      { "label": "C", "text": "stack=True" },
+      { "label": "D", "text": "is_group=True" }
+    ]
+  },
+  {
+    "sequence": 84,
+    "chapter": "Pyecharts绘图",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "Pyecharts 中散点图对应的类名是 {$1}。",
+    "options": [
+      { "label": "A", "text": "Scatter" },
+      { "label": "B", "text": "Point" },
+      { "label": "C", "text": "Dot" },
+      { "label": "D", "text": "Spark" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 85,
+    "chapter": "Pyecharts绘图",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "Pyecharts 是基于 ECharts 封装的 Python 图表库。",
+    "answer": "正确"
+  }
+]

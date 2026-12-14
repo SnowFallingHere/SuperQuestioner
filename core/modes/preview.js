@@ -556,7 +556,7 @@
         var label = ans[id] || '?';
         var opt = opts.find(function(o) { return o.label === label; });
         var answerText = opt ? opt.text : label;
-        return '<span class="fillblank-preview-blank" data-id="' + id + '" data-label="' + label + '" data-answer="' + escHtml(answerText) + '" onclick="window.toggleFillBlankPreview(this)">_______</span>';
+        return '<span class="fillblank-preview-blank" data-id="' + id + '" data-label="' + label + '" data-answer="' + escHtml(answerText) + '" onclick="window.toggleFillBlankPreview(this, event)">_______</span>';
       });
       html += '<div class="question-text latex-skipped" onclick="window.togglePreviewAnswer(event)">' + formattedHtml + '</div>';
     } else {
@@ -969,7 +969,8 @@
   }
 
   // 填空题预览模式：点击空白处直接显示/隐藏答案
-  function toggleFillBlankPreview(el) {
+  function toggleFillBlankPreview(el, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation(); // 不要冒泡到题干去切换整题答案区
     var isRevealed = el.classList.contains('fillblank-revealed');
     if (isRevealed) {
       // 隐藏答案，显示空白

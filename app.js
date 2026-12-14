@@ -11,6 +11,7 @@
     { file: 'data/Excel.json', name: 'Excel' },
     { file: 'data/IndustryEnglish.json', name: '行业英语' },
     { file: 'data/text.json', name: '测试' },
+    {file: 'data/CleanVis.json', name: '数据清洗与可视化'}
     // { file: 'math.json', name: '高等数学' },
     // { file: 'history.json', name: '历史' },
     // { file: 'geography.json', name: '地理' },
