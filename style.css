@@ -3513,6 +3513,110 @@ body.dt-open .container { max-width: 1360px; }
   border-left: 3px solid var(--warning); background: var(--surface-2);
   font-size: 12.5px; line-height: 1.6; color: var(--text-strong);
 }
+
+/* 步骤教学（step_info）：随机实战首次运行失败后解锁，答题过程中绝不显示 */
+.dt-random-mode #dt-hint-btn { display: none; }
+.dt-step-panel {
+  margin: 0 12px 10px; border: 1px solid var(--border-soft); border-radius: 8px;
+  background: var(--surface-2); overflow: hidden;
+}
+.dt-step-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 12px; background: var(--surface-3); border-bottom: 1px solid var(--border-soft);
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+}
+.dt-step-tip { font-style: normal; font-weight: 400; font-size: 11px; color: var(--text-tertiary); margin-left: 8px; }
+.dt-step-close {
+  border: none; background: transparent; cursor: pointer;
+  font-size: 12px; color: var(--text-tertiary); padding: 0 2px; line-height: 1;
+}
+.dt-step-close:hover { color: var(--primary); }
+.dt-step-list { max-height: 260px; overflow: auto; padding: 6px 0; }
+.dt-step-empty { padding: 12px; font-size: 12px; color: var(--text-tertiary); }
+.dt-step-line { padding: 1px 12px 1px 8px; }
+.dt-step-line:hover { background: var(--surface-3); }
+.dt-step-coderow { display: flex; align-items: baseline; gap: 6px; padding: 2px 0; }
+.dt-step-line.has-why .dt-step-coderow {
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 4px; margin-bottom: 3px;
+}
+.dt-step-no {
+  flex: 0 0 24px; text-align: right; user-select: none;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 10.5px; color: var(--text-tertiary);
+}
+.dt-step-code {
+  flex: 1; min-width: 0; color: var(--text);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px; line-height: 1.6;
+  white-space: pre-wrap; word-break: break-all;
+}
+.dt-step-why { margin: 0 0 5px 30px; font-size: 11.5px; line-height: 1.55; color: var(--text-secondary); }
+.dt-step-why i {
+  font-style: normal; font-weight: 600; font-size: 10.5px;
+  color: var(--primary); margin-right: 6px;
+}
+
+/* 函数名虚线下划线 + 悬停说明（步骤教学解锁后生效） */
+.dt-fn-mark { border-bottom: 1px dashed var(--tk-fn); cursor: help; }
+.dt-fn-tip {
+  position: fixed; z-index: 90; max-width: 340px; padding: 8px 11px;
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+  font-size: 12px; line-height: 1.55; color: var(--text); pointer-events: none;
+}
+.dt-fn-tip b {
+  display: block; margin-bottom: 2px;
+  font-family: Consolas, "Courier New", monospace; font-size: 12px;
+  color: var(--primary-deep);
+}
+[data-theme="dark"] .dt-fn-tip b { color: var(--primary-light); }
+
+/* 编辑器里"为什么"行的虚线下划线（着色层内的纯视觉层，不接事件） */
+.dt-teach-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.dt-teach-underline { position: absolute; border-bottom: 1px dashed var(--tk-fn); opacity: .5; }
+
+/* 等级 1：只讲思路（why 列表） */
+.dt-step-sum {
+  display: flex; gap: 8px; align-items: baseline;
+  padding: 6px 12px; font-size: 12.5px; line-height: 1.6; color: var(--text);
+}
+.dt-step-sum + .dt-step-sum { border-top: 1px dashed var(--border); }
+.dt-step-sum i {
+  flex: 0 0 auto; font-style: normal; font-weight: 600; font-size: 11px;
+  color: var(--primary); font-family: Consolas, "Courier New", monospace;
+}
+
+/* 编辑器内的填空版空位：虚线标记（点击弹出输入框就地填写） */
+.dt-blank-ed {
+  border-bottom: 1.5px dashed var(--tk-fn);
+  color: var(--primary-deep);
+  background: var(--surface-3);
+  border-radius: 3px;
+}
+[data-theme="dark"] .dt-blank-ed { color: var(--primary-light); }
+
+/* 编辑器填空弹出输入框 */
+.dt-blank-pop {
+  position: absolute; z-index: 26;
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 8px; border-radius: 7px;
+  background: var(--card-bg); border: 1px solid var(--border);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, .16);
+}
+.dt-blank-pop-input {
+  width: 170px; border: 1px solid var(--border-soft); border-radius: 5px;
+  background: var(--surface-2); outline: none;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px; color: var(--text);
+  padding: 3px 6px;
+}
+.dt-blank-pop-input:focus { border-color: var(--tk-fn); }
+.dt-blank-pop-tip { font-size: 10.5px; color: var(--text-tertiary); white-space: nowrap; }
+
+/* 填空版面板里的静态空位展示 */
+.dt-blank-static { cursor: default; }
+
 .dt-solution {
   margin: 0 12px 10px; padding: 10px 12px; border-radius: 8px;
   background: var(--surface-3); color: var(--text);

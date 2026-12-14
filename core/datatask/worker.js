@@ -276,6 +276,18 @@ var INSPECT = [
   "_json.dumps({'ok': True, 'completions': _dt_snapshot(_DT_NS)})"
 ].join('\n');
 
+// 步骤教学：对任意代码（固定题参考解）按 STEP_WHYS 规则现算逐行"为什么"
+var WHYS = [
+  'import base64, json as _json',
+  '_code = base64.b64decode("__CODE__").decode("utf-8")',
+  "_lines = _DT_EXEC._step_whys(_code.split('\\n'))",
+  "_json.dumps({'lines': _lines}, ensure_ascii=False)"
+].join('\n');
+
+function buildWhys(code) {
+  return WHYS.replace('__CODE__', b64(String(code || '')));
+}
+
 // 执行器加载：把 executors.py 作为独立模块载入
 var EXEC_LOADER = [
   'import types',
@@ -298,6 +310,7 @@ var GEN = [
   "    _out['apis'] = _r.get('apis', [])",
   "    _out['solution'] = _r.get('solution', '')",
   "    _out['exercise'] = _r.get('exercise', '')",
+  "    _out['step_info'] = _r.get('step_info', {'lines': []})",
   'except Exception as _e:',
   "    _out['ok'] = False",
   "    _out['error'] = {'type': type(_e).__name__, 'message': str(_e), 'trace': traceback.format_exc(limit=3)}",
@@ -338,6 +351,22 @@ self.onmessage = function(event) {
       post({ type: 'inspect-result', completions: data.completions });
     }).catch(function(err) {
       post({ type: 'fatal', message: String((err && err.message) || err) });
+    });
+    return;
+  }
+
+  if (msg.type === 'whys') {
+    // 步骤教学：固定题参考解的逐行"为什么"现算
+    init().then(function() {
+      var payload;
+      try {
+        payload = JSON.parse(pyodide.runPython(buildWhys(msg.code)));
+      } catch (e) {
+        payload = { lines: [] };
+      }
+      post({ type: 'whys-result', token: msg.token, payload: payload });
+    }).catch(function() {
+      post({ type: 'whys-result', token: msg.token, payload: { lines: [] } });
     });
     return;
   }

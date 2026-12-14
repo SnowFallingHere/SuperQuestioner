@@ -98,11 +98,12 @@ window.DT_CATALOG = {
 
   var C = window.DT_CATALOG;
 
-  // 调试入口：?dtlib=pyecharts / ?dtintent=clean 可强制出题方向（仅影响本页生成）
+  // 调试入口：?dtlib=pyecharts / ?dtintent=clean / ?dtextra=zoom 可强制出题方向（仅影响本页生成）
   try {
     var qs = new URLSearchParams(location.search);
     if (qs.get('dtlib')) window.DT_FORCE_LIB = qs.get('dtlib');
     if (qs.get('dtintent')) window.DT_FORCE_INTENT = qs.get('dtintent');
+    if (qs.get('dtextra')) window.DT_FORCE_EXTRA = qs.get('dtextra');
   } catch (e) {}
 
   var GRAIN_TEXT = { day: '按天', month: '按月', quarter: '按季度' };
@@ -121,19 +122,36 @@ window.DT_CATALOG = {
     return Math.random() < 0.5 ? 'option' : 'pyecharts';
   }
 
+  // 附加题：部分图表题要求加 dataZoom（拖动预览）；饼图/散点不适用。
+  // ?dtextra=zoom 强制附加、?dtextra=none 关闭
+  function zoomExtra(chartType) {
+    if (chartType === 'pie' || chartType === 'scatter') return false;
+    if (window.DT_FORCE_EXTRA === 'zoom') return true;
+    if (window.DT_FORCE_EXTRA === 'none') return false;
+    return chance(0.3);
+  }
+
   function viz(spec, chartType, chartText) {
     var lib = libFor();
     spec.lib = lib;
+    var out;
     if (lib === 'pyecharts') {
-      return {
+      out = {
         title: '可视化用 pyecharts 完成（' + LIB_CLASS[chartType] + '）。',
         outputs: ['chart：' + chartText + '；交付 pyecharts 图表对象，变量名 chart']
       };
+    } else {
+      out = {
+        title: '可视化用原生 ECharts option 完成。',
+        outputs: ['option：' + chartText]
+      };
     }
-    return {
-      title: '可视化用原生 ECharts option 完成。',
-      outputs: ['option：' + chartText]
-    };
+    if (zoomExtra(chartType)) {
+      spec.extra = 'zoom';
+      out.title += ' 附加：给图表加 dataZoom（slider 拖动 / inside 滚轮缩放），支持拖动预览。';
+      out.outputs.push('附加：dataZoom 缩略轴——slider 可拖动、inside 滚轮缩放，图表可拖动预览');
+    }
+    return out;
   }
 
   function tablesWith(pred) {

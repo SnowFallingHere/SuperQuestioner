@@ -330,6 +330,7 @@
           <button class="dt-mini-btn" id="dt-sol-api" onclick="dtShowSolution('api')">关键 API</button>
           <button class="dt-mini-btn" id="dt-sol-blank" onclick="dtShowSolution('blank')" disabled>填空版</button>
           <button class="dt-mini-btn" id="dt-sol-full" onclick="dtShowSolution('full')" disabled>完整答案</button>
+          <button class="dt-mini-btn hidden" id="dt-sol-fill" onclick="dtFillExercise()">填入编辑器</button>
         </div>
         <pre class="dt-sol-code hidden" id="dt-sol-code"></pre>
       </section>
@@ -347,12 +348,14 @@
             <span id="dt-run-state" class="dt-run-state"></span>
           </div>
           <div class="dt-editor-actions">
-            <button class="dt-ghost-btn" onclick="dtShowHint()">提示</button>
+            <button class="dt-ghost-btn hidden" id="dt-step-btn" onclick="dtToggleStepTeach()">步骤教学</button>
+            <button class="dt-ghost-btn" id="dt-hint-btn" onclick="dtShowHint()">提示</button>
             <button class="dt-ghost-btn" id="dt-sol-open-btn" onclick="dtShowRefAnswer()">看答案</button>
             <button class="dt-run-btn" id="dt-run" onclick="dtRun()">运行 <kbd>Ctrl</kbd><kbd>Enter</kbd></button>
           </div>
         </div>
         <div id="dt-hint" class="dt-hint hidden"></div>
+        <div id="dt-step-panel" class="dt-step-panel hidden"></div>
         <pre id="dt-solution" class="dt-solution hidden"></pre>
         <button class="dt-ghost-btn hidden" id="dt-fill-btn" onclick="dtFillSolution()">填入编辑器</button>
         <div class="dt-editor-wrap">

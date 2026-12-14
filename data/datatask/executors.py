@@ -3,6 +3,8 @@
 由 Catalog 选出的 spec 决定：读哪张表、清洗、按意图聚合，返回 (result, chart)。
 同一意图只有一条代码路径，组合由 spec 驱动，不为每种组合写参考解。
 """
+import re
+
 import numpy as np
 import pandas as pd
 from collections import Counter
@@ -539,6 +541,284 @@ EXECUTORS = {
 }
 
 
+# ---------------------------------------------------------------- 步骤教学（step_info）
+# 参考解是模板生成的，所以"为什么这么做"也能按行模板产出。
+# 每条规则 = (行首正则, 说明)。说明里的 %s 依次引用正则捕获组。
+# 规则按顺序匹配，越具体越靠前；未命中的行（import/空行/延续行）不带 why。
+
+STEP_WHYS = [
+    # ---- 读入
+    (r"^df = pd\.concat\(\[pd\.read_csv\(f\) for f in \[",
+     "图书表按分店拆成 3 份 CSV：列表推导式逐个读取，pd.concat 一次性纵向拼成一张大表；"
+     "ignore_index=True 重排行索引，避免三张表的行号重复"),
+    (r"^df = pd\.read_csv\('data/chartsource/",
+     "读入这张业务表；路径指向 Worker 虚拟文件系统里的数据文件"),
+    (r"^stores = pd\.read_csv\(",
+     "读入门店维表，准备把「区域」等字段横向关联进主表"),
+
+    # ---- 字段规范化（越具体的越靠前）
+    (r"^df\['(.+?)'\] = df\['\1'\]\.astype\(str\)\.str\.strip\(\)\.str\.upper\(\)$",
+     "「%s」脏点：前后带空格、大小写混用；先转成字符串再去空格统一大写，"
+     "否则后面与维表按门店代码关联不上"),
+    (r"^stores\['门店代码'\] = stores\['门店代码'\]\.astype\(str\)\.str\.strip\(\)\.str\.upper\(\)$",
+     "维表的门店代码同样去空格、统一大写——两边口径一致，merge 才能对得上"),
+    (r"^df\['(.+?)'\] = df\['\1'\]\.astype\(str\)\.str\.strip\(\)$",
+     "「%s」前后有隐形空格，去掉首尾空格统一口径"),
+    (r"^df\['(.+?)'\] = pd\.to_numeric\(df\['\1'\]\.astype\(str\)\.str\.replace\(.*\)$",
+     "「%s」混着货币符号/千分位逗号等非数字字符，先剔除再转数值；"
+     "errors='coerce' 把转不动的脏值置为 NaN"),
+    (r"^df\['(.+?)'\] = pd\.to_datetime\(df\['\1'\]",
+     "「%s」日期分隔符混用（. 和 /），先统一成 - 再解析成日期时间类型"),
+    (r"^\s*df\['(.+?)'\] = pd\.to_numeric\(df\['\1'\], errors='coerce'\)$",
+     "「%s」转成数值类型才能参与计算；errors='coerce' 把非数值脏值置为 NaN"),
+    (r"^df\['(.+?)'\] = df\['\1'\]\.apply\(",
+     "「%s」需要逐行自定义处理（如补前导零），apply 对每个元素套用同一个函数"),
+
+    # ---- 异常值 / 脏行处理
+    (r"^\s*df\.loc\[df\['(.+?)'\] < 0, '\1'\] = (None|float\('nan'\))$",
+     "「%s」出现负值属于录入错误，置为缺失值不参与统计"),
+    (r"^\s*df\.loc\[df\['(.+?)'\] > (\d+), '\1'\] = (None|float\('nan'\))$",
+     "「%s」超过 %s 属于越界异常录入，置为缺失值"),
+    (r"^df\.loc\[\(df\['(.+?)'\] == 1\) & \(df\['(.+?)'\] == 0\), '\1'\] = 0$",
+     "「%s=1 但 %s=0」前后矛盾，把矛盾记录修正回 0"),
+    (r"^\s*df = df\[~\(\(df\['(.+?)'\] == 1\) & \(df\['(.+?)'\] == 0\)\)\]$",
+     "「%s=1 而 %s=0」逻辑矛盾的脏行，整行删除"),
+    (r"^\s*df = df\[~\(\(df\['(.+?)'\] == 1\) & df\['(.+?)'\]\.isna\(\)\)\]$",
+     "标记了「%s」但「%s」缺失的残缺行，删除"),
+    (r"^\s*df = df\[~\(\(df\['(.+?)'\] < 0\) & \(df\['(.+?)'\] == 0\)\)\]$",
+     "「%s」为负又未标记「%s」是错误记录，删除"),
+    (r"^\s*df = df\[~\(df\['(.+?)'\] > df\['(.+?)'\]\)\]$",
+     "「%s」高于「%s」不合业务常理，属于录入错误的矛盾行"),
+    (r"^df = df\.dropna\(subset=\[(.+?)\]\)$",
+     lambda m: "「%s」缺失的残缺行无法参与统计，整行删除" % m.group(1).replace("'", "")),
+    (r"^\s*df = df\.drop_duplicates\(\)$",
+     "完全重复的行会重复计数，先去重"),
+
+    # ---- 条件筛选
+    (r"^df = df\[df\['(.+?)'\]\.astype\(str\)\.str\.strip\(\) == '(.*)'\]$",
+     "条件筛选：只保留「%s」等于「%s」的行；先去空格再比较，防止脏空格导致漏配"),
+    (r"^df = df\[df\['(.+?)'\]\.astype\(str\)\.str\.strip\(\) != '(.*)'\]$",
+     "条件排除：把「%s」等于「%s」的行去掉"),
+    (r"^df = df\[pd\.to_numeric\(df\['(.+?)'\], errors='coerce'\) (>=|<=|>|<) (.+?)\]$",
+     "数值条件筛选：保留「%s」%s %s 的行"),
+
+    # ---- 两表关联
+    (r"^df = df\.merge\(stores",
+     "左关联维表（how='left' 保住主表全部行）；维表先按门店代码去重，"
+     "防止一对多把行数撑爆"),
+
+    # ---- 时间粒度
+    (r"^df\['日期'\] = df\['(.+?)'\]\.dt\.strftime\('%Y-%m-%d'\)$",
+     "按天聚合：把日期统一格式化成「年-月-日」标签"),
+    (r"^df\['月份'\] = df\['(.+?)'\]\.dt\.strftime\('%Y-%m'\)$",
+     "按月聚合：把日期截成「年-月」标签"),
+    (r"^df\['季度'\] = df\['(.+?)'\]\.dt\.year\.astype\(str\) \+ 'Q' \+ df\['\1'\]\.dt\.quarter\.astype\(str\)$",
+     "按季聚合：年份与季度号拼成「2024Q1」式标签"),
+
+    # ---- 聚合（透视表 / 多行链式）
+    (r"^wide = df\.pivot_table\(index='(.+?)', columns='(.+?)', values='(.+?)', aggfunc='(\w+)'\)$",
+     lambda m: "要把每个「%s」拆成一条线：用透视表把维度展开成多列，对「%s」做%s" % (m.group(2), m.group(3), _agg_cn(m.group(4)))),
+    (r"^wide = wide\.fillna\(0\)$",
+     "某时间点没有记录的格子补 0，折线不出现断点"),
+    (r"^wide = wide\.dropna\(\)$",
+     "没有任何数据的组合整行剔除，避免画断线"),
+    (r"^result = wide\.round\(2\)\.reset_index\(\)$",
+     "行标签还原成普通列，数值保留 2 位小数"),
+    (r"^result = \(df\.groupby\('(.+?)', as_index=False\)\['(.+?)'\]\.(\w+)\(\)$",
+     lambda m: "分组聚合：按「%s」对「%s」做%s；as_index=False 让分组列保留成普通列" % (m.group(1), m.group(2), _agg_cn(m.group(3)))),
+    (r"^\s+\.rename\(columns=\{'(.+?)': '值'\}\)$",
+     "把指标列重命名为交付要求的「值」"),
+    (r"^\s+\.rename\(columns=\{(.+?)\}\)$",
+     "把指标列重命名成题目要求的输出列名"),
+    (r"^\s+\.agg\(\{(.+?)\}\)$",
+     "在一次 groupby 里同时聚合多个指标"),
+    (r"^\s+\.sort_values\('(.+?)'\)$",
+     "按「%s」升序排列，折线才能连成趋势"),
+    (r"^\s+\.dropna\(\)$",
+     "任一指标缺失的组剔除，保证多列数据对齐"),
+    (r"^\s+\.round\(2\)$",
+     "数值保留 2 位小数"),
+    (r"^\s+\.round\(2\)\)$",
+     "数值统一保留 2 位小数"),
+
+    # ---- 单行聚合 / TopN
+    (r"^g = df\.groupby\('(.+?)', as_index=False\)\['(.+?)'\]\.(\w+)\(\)\.round\(2\)$",
+     lambda m: "分组聚合出每个「%s」的「%s」（%s），保留 2 位小数" % (m.group(1), m.group(2), _agg_cn(m.group(3)))),
+    (r"^g = df\.groupby\('(.+?)', as_index=False\)\['(.+?)'\]\.(\w+)\(\)$",
+     lambda m: "分组聚合：计算每个「%s」的「%s」（%s）" % (m.group(1), m.group(2), _agg_cn(m.group(3)))),
+    (r"^g = g\.dropna\(subset=\['(.+?)'\]\)\.sort_values\('\1', ascending=False\)$",
+     "「%s」缺失的组不参与排名；按值从高到低排序供 TopN 截取"),
+    (r"^g = g\.sort_values\('(.+?)', ascending=False\)\.reset_index\(drop=True\)$",
+     "按「%s」降序（占比从大到小更好读），并重置行索引"),
+    (r"^result = g\.head\((\d+)\)\.round\(2\)\.reset_index\(drop=True\)$",
+     "排序后取前 %s 名（TopN），保留 2 位小数并重置索引"),
+    (r"^result = g\.round\(2\)\.reset_index\(drop=True\)\.rename\(columns=\{'(.+?)': '值'\}\)$",
+     "统一交付格式：保留 2 位小数、重置索引、指标列改名「值」"),
+    (r"^result = g\.rename\(columns=\{'(.+?)': '值'\}\)$",
+     "指标列改名「值」，交付列名统一为「维度 / 值」"),
+    (r"^result = result\.rename\(columns=\{'(.+?)': '值'\}\)$",
+     "交付列名统一为「维度 / 值」"),
+
+    # ---- 相关性
+    (r"^sub = df\.dropna\(subset=\['(.+?)', '(.+?)'\]\)$",
+     "算相关性要求两列同时有效，任一缺失的样本剔除"),
+    (r"^result = pd\.DataFrame\(\[\{'样本数': len\(sub\),$",
+     "把样本量汇总成一行交付"),
+    (r"^                        '相关系数': round\(float\(sub\['(.+?)'\]\.corr\(sub\['(.+?)'\]\)\), 4\)\},$",
+     "「%s」与「%s」的皮尔逊相关系数，保留 4 位小数"),
+    (r"^                      columns=\['样本数', '相关系数'\]\)$",
+     "固定输出列名与顺序"),
+
+    # ---- 原生 ECharts option
+    (r"^option = \{$",
+     "组装原生 ECharts option：坐标轴 + 数据系列；判分只看 type / x / series 数据"),
+    (r"^    'xAxis': \{'type': 'category', 'data': result\['(.+?)'\]\.astype\(str\)\.tolist\(\)\},$",
+     "X 轴类目取「%s」列的值"),
+    (r"^    'xAxis': \{'type': 'value'\}, 'yAxis': \{'type': 'value'\},$",
+     "散点图两条轴都要声明成数值轴"),
+    (r"^    'yAxis': \{'type': 'value'\},$",
+     "Y 轴是数值轴，范围由 ECharts 按数据自动适配"),
+    (r"^    'series': \[\{'type': '(\w+)'",
+     "系列类型声明为 %s，数据来自 result（判分容差 0.02）"),
+    (r"^               for c in result\.columns if c != '(.+?)'\],$",
+     "除「%s」外每列一条系列，列名作系列名"),
+    (r"^    'dataZoom': \[\{'type': 'slider'\}, \{'type': 'inside'\}\],$",
+     "附加要求：slider 是可拖动滑块、inside 支持滚轮缩放，长序列可拖动预览"),
+
+    # ---- pyecharts
+    (r"^from pyecharts\.charts import (\w+)$",
+     "引入 %s 图表类（本题交付 pyecharts 图表对象）"),
+    (r"^from pyecharts import options as opts$",
+     "引入 pyecharts 配置项模块（缩略轴等全局配置要用）"),
+    (r"^chart = (\w+)\(\)$",
+     "实例化一个 %s 图表对象"),
+    (r"^chart\.add_xaxis\(",
+     "X 轴类目来自 result 的维度列"),
+    (r"^chart\.add_yaxis\(",
+     "添加一条数据系列，数值来自 result 对应列"),
+    (r"^chart\.add\(''",
+     "饼图：传入（类目, 数值）二元组列表"),
+    (r"^for c in result\.columns:$",
+     "多系列：遍历 result 每一列，各画一条线"),
+    (r"^    if c != '(.+?)':$",
+     "跳过「%s」维度标签列，其余列都是数据系列"),
+    (r"^        chart\.add_yaxis\(str\(c\), result\[c\]\.round\(2\)\.tolist\(\)\)$",
+     "列名作系列名，该列数值作系列数据"),
+    (r"^chart\.set_global_opts\(xaxis_opts=",
+     "散点图需要显式把两条轴声明成数值轴"),
+    (r"^chart\.set_global_opts\(datazoom_opts=",
+     "附加要求：加缩略轴（slider 拖动 + inside 滚轮缩放）"),
+
+    # ---- 固定题（demo.json）参考解模式
+    (r"^result = \(df\.assign\((.+?)=df\['(.+?)'\] > 0\)$",
+     "用 assign 挂一个布尔辅助列「%s」（「%s」> 0），后续可直接对它求和"),
+    (r"^\s+\.groupby\('(.+?)'\)$",
+     "按「%s」分组，下一行 agg 里对各组聚合"),
+    (r"^\s+\.agg\((.+?)=\('(.+?)', '(\w+)'\), (.+?)=\('(.+?)', '(\w+)'\)\)$",
+     lambda m: "命名聚合：一次算出「%s」（对「%s」%s）与「%s」（对「%s」%s），输出列名即参数名" % (
+         m.group(1), m.group(2), _agg_cn(m.group(3)), m.group(4), m.group(5), _agg_cn(m.group(6)))),
+    (r"^result = \(([a-z]+)\.groupby\('(.+?)'\)$",
+     "按「%s」分组，后续 agg 里对各组聚合"),
+    (r"^\s+\.agg\((.+?)=\('\1', '(\w+)'\)\)$",
+     "命名聚合：「%s」列做%s，输出列名即参数名"),
+    (r"^\s+\.assign\((.+?)=lambda x: (.+)\)$",
+     "用 assign 追加计算列「%s」：%s"),
+    (r"^\s+\.reindex\(\[(.+?)\]\)$",
+     "按题目要求的顺序重排行（reindex 到给定标签序列）"),
+    (r"^\s+\.reset_index\(\)\)$",
+     "分组标签还原成普通列，得到规整的 result"),
+    (r"^    'xAxis': \{'type': 'category', 'data': result\['(.+?)'\]\.tolist\(\)\},$",
+     "X 轴类目取「%s」列的值"),
+    (r"^\s*for c in \[(.+?)\]:$",
+     "这几列混有非数值脏数据，逐列统一处理"),
+    (r"^\s*df\[c\] = pd\.to_numeric\(df\[c\], errors='coerce'\)$",
+     "循环内逐列转数值，转不动的置为 NaN"),
+    (r"^def load\(name\):$",
+     "把读文件封装成函数：三个分店 CSV 路径只有末段不同"),
+    (r"^    return pd\.read_csv\(f'data/chartsource/(.+?)/\{name\}\.csv', encoding='utf-8'\)$",
+     "按传入的文件名读对应分店的 CSV"),
+    (r"^frames = \[\]$",
+     "准备一个列表，收集每个分店清洗好的 DataFrame"),
+    (r"^for k in \['beijing', 'shanghai', 'guangdong'\]:$",
+     "逐个分店处理：读入 → 清洗 → 加入列表"),
+    (r"^    df = load\('book_sales_' \+ k\)$",
+     "读当前分店的数据文件"),
+    (r"^\s+df\['(.+?)'\] = pd\.to_datetime\($",
+     "「%s」要解析成日期时间（下一行是分隔符归一参数）"),
+    (r"^\s+df\['(.+?)'\] = pd\.to_numeric\($",
+     "「%s」要转数值（下一行剔除货币符号/千分位）"),
+    (r"^\s+df\['(.+?)'\] = df\['\1'\]\.str\.strip\(\)\.str\.upper\(\)$",
+     "「%s」去空格、统一大写，与维表口径对齐"),
+    (r"^\s*df\[c\] = df\[c\]\.str\.strip\(\)$",
+     "文本列逐个去首尾空格"),
+    (r"^    need = df\['(.+?)'\]\.isna\(\) & df\['(.+?)'\]\.notna\(\) & df\['(.+?)'\]\.notna\(\)$",
+     "定位「%s」缺失但「%s」「%s」齐全的行——金额可以算回来"),
+    (r"^    df\.loc\[need, '(.+?)'\] = \(df\.loc\[need, '(.+?)'\] \* df\.loc\[need, '(.+?)'\] \* df\.loc\[need, '(.+?)'\]\)\.round\(2\)$",
+     "缺失金额按「%s × %s × %s」回填，保留 2 位小数"),
+    (r"^    df = df\.dropna\(subset=\[(.+?)\]\)\.drop_duplicates\(\)$",
+     "「%s」缺失的残缺行删除，再整行去重"),
+    (r"^    frames\.append\(df\)$",
+     "把当前分店处理完的表加入列表"),
+    (r"^book = pd\.concat\(frames, ignore_index=True\)$",
+     "三份分店数据纵向拼成一张大表；ignore_index=True 重排行索引"),
+    (r"^stores = load\('dim_stores'\)$",
+     "读门店维表，准备关联出「所属地区」字段"),
+    (r"^stores\['门店代码'\] = stores\['门店代码'\]\.str\.strip\(\)\.str\.upper\(\)$",
+     "维表的门店代码同样去空格、统一大写，merge 才能对得上"),
+    (r"^([a-z]+) = \1\.merge\(stores",
+     "左关联维表（how='left' 保住主表全部行），维表先去重防一对多"),
+    (r"^result = \(([a-z]+)\.groupby\('(.+?)'\)\['(.+?)'\]\.(\w+)\(\)\.round\(2\)$",
+     lambda m: "分组聚合：每个「%s」的「%s」%s，保留 2 位小数" % (m.group(2), m.group(3), _agg_cn(m.group(4)))),
+    (r"^\s+\.sort_values\(ascending=False\)\.head\((\d+)\)\.reset_index\(\)\)$",
+     "按值降序后取前 %s 名（TopN），分组标签还原成普通列"),
+
+    # ---- 兜底
+    (r"^result = df$",
+     "清洗完成的整张表就是交付物，直接命名为 result"),
+]
+
+
+def _agg_cn(word):
+    return {'sum': '合计', 'mean': '平均', 'count': '计数',
+            'max': '最大值', 'min': '最小值', 'nunique': '去重数'}.get(word, word)
+
+
+def _step_whys(lines):
+    """按 STEP_WHYS 逐行匹配参考解，产出 [{i, why}]；未命中行不带 why。
+    说明可为模板字符串（含 %s 时用捕获组填充）或接收 match 的函数。"""
+    out = []
+    for i, ln in enumerate(lines):
+        if not ln.strip() or ln.lstrip().startswith('#'):
+            continue
+        for pat, why in STEP_WHYS:
+            m = re.match(pat, ln)
+            if m:
+                if callable(why):
+                    text = why(m)
+                elif '%s' in why:
+                    try:
+                        text = why % m.groups()
+                    except TypeError:
+                        text = why
+                else:
+                    text = why
+                out.append({'i': i, 'why': text})
+                break
+    return out
+
+
+def _clean_rule_whys(spec, lines):
+    """清洗题：把每条规则的题目原文覆盖到该规则的代码行上。"""
+    out = {}
+    for rule in _rules_of(spec['table'], spec.get('rules')):
+        for code_line in rule['code']:
+            for i, ln in enumerate(lines):
+                if ln == code_line and i not in out:
+                    out[i] = '本题清洗要求：' + rule['text']
+                    break
+    return [{'i': i, 'why': w} for i, w in sorted(out.items())]
+
+
 def build(spec):
     intent = spec.get('intent')
     if intent == 'clean':
@@ -547,6 +827,9 @@ def build(spec):
             raise ValueError('结果为空')
         code = clean_solution(spec)
         tokens = clean_apis(spec)
+        whys = {w['i']: w['why'] for w in _step_whys(code.split('\n'))}
+        for w in _clean_rule_whys(spec, code.split('\n')):
+            whys[w['i']] = w['why']
         return {
             'columns': [str(c) for c in result.columns],
             'rows': [],
@@ -555,6 +838,7 @@ def build(spec):
             'apis': tokens,
             'solution': code,
             'exercise': _blank(code, tokens),
+            'step_info': {'lines': [{'i': i, 'why': whys[i]} for i in sorted(whys)]},
         }
     fn = EXECUTORS.get(intent)
     if not fn:
@@ -572,6 +856,7 @@ def build(spec):
         'apis': tokens,
         'solution': code,
         'exercise': _blank(code, tokens),
+        'step_info': {'lines': _step_whys(code.split('\n'))},
     }
 
 
@@ -872,6 +1157,8 @@ def _option_lines(spec):
         L.append("    'series': [{'type': 'scatter',")
         L.append("               'data': [[round(a, 2), round(b, 2)] for a, b in zip(sub['%s'], sub['%s'])]}]," % (x, y))
         L.append("}")
+    if spec.get('extra') == 'zoom' and intent in ('trend', 'compare', 'filter', 'join'):
+        L.insert(len(L) - 1, "    'dataZoom': [{'type': 'slider'}, {'type': 'inside'}],")
     return L
 
 
@@ -910,6 +1197,10 @@ def _pyecharts_lines(spec):
                  "for a, b in zip(sub['%s'], sub['%s'])])" % (x, y))
         L.append("chart.set_global_opts(xaxis_opts=opts.AxisOpts(type_='value'), "
                  "yaxis_opts=opts.AxisOpts(type_='value'))")
+    if spec.get('extra') == 'zoom' and intent in ('trend', 'compare', 'filter', 'join'):
+        L.append('from pyecharts import options as opts')
+        L.append("chart.set_global_opts(datazoom_opts=[opts.DataZoomOpts(type_='slider', xaxis_index=[0]), "
+                 "opts.DataZoomOpts(type_='inside', xaxis_index=[0])])")
     return L
 
 

@@ -35,9 +35,57 @@
     compOpen: false,
     draftPrefix: 'dtDraft:',
     donePrefix: 'dtDone:',
-    nsPrefix: 'dtNs:'
+    nsPrefix: 'dtNs:',
+    stepInfo: null,
+    stepUnlocked: false,
+    fnRects: [],
+    teachMetrics: null
   };
   window.DT = DT;
+
+  // 函数级说明（步骤教学悬停用）：键 = 代码里出现的函数名
+  var DT_FUNC_DOC = {
+    read_csv: '读取 CSV 文件成 DataFrame；路径按 Worker 虚拟文件系统解析',
+    concat: '把多个 DataFrame 沿轴拼成一张表；默认 axis=0 纵向拼接',
+    astype: '把列/数据转成指定类型（如 str）；转成字符串才能逐字符处理',
+    strip: '去掉字符串首尾的空白字符',
+    upper: '全部转成大写字母',
+    lower: '全部转成小写字母',
+    zfill: '左侧补零到指定宽度（如 9:08 → 09:08）',
+    to_numeric: '把列转成数值；errors="coerce" 把转不动的脏值置为 NaN',
+    to_datetime: '把字符串解析成日期时间类型',
+    replace: '替换指定内容（配合 str. 逐元素处理字符串列）',
+    groupby: '按指定列分组，配合聚合函数做分组统计',
+    agg: '对分组结果应用一个或多个聚合函数',
+    pivot_table: '透视表：行/列/值三要素重组，可指定聚合函数',
+    merge: '按关键列把两张表横向关联（类似 SQL JOIN）',
+    rename: '重命名列名，把结果列统一成题目要求的名字',
+    sort_values: '按某列排序；ascending=False 为降序',
+    head: '取前 N 行',
+    dropna: '删除含缺失值的行；subset 指定只看哪些列',
+    drop_duplicates: '删除完全重复的行',
+    fillna: '用指定值填充缺失值',
+    round: '数值四舍五入到指定小数位',
+    apply: '对每个元素/每行应用自定义函数',
+    strftime: '把日期格式化成指定格式字符串（%Y-%m 等）',
+    corr: '计算两列的皮尔逊相关系数',
+    isin: '判断值是否在给定列表中，返回布尔序列',
+    isna: '判断是否为缺失值（NaN/None）',
+    reset_index: '把行索引重置为 0..n-1；drop=True 丢弃旧索引',
+    drop: '删除指定行/列',
+    tolist: '把 Series/ndarray 转成 Python 列表',
+    add_xaxis: 'pyecharts：设置 X 轴类目数据',
+    add_yaxis: 'pyecharts：添加一条数据系列',
+    set_global_opts: 'pyecharts：设置全局配置（坐标轴/提示框/缩略轴等）',
+    add: 'pyecharts：添加图表数据（饼图传（类目, 数值）二元组）',
+    DataZoomOpts: 'pyecharts 缩略轴组件：slider 拖动 / inside 滚轮缩放',
+    AxisOpts: 'pyecharts 坐标轴配置项',
+    len: '返回长度（DataFrame 即行数）',
+    float: '转成浮点数',
+    int: '转成整数',
+    str: '转成字符串',
+    round_: '数值四舍五入'
+  };
 
   // ---------------------------------------------------------------- 工具
 
@@ -136,6 +184,13 @@
           // 只接受当前题目的生成结果，避免旧题结果覆盖新题
           if (msg.token !== DT.genToken) return;
           if (DT.onGenResult) DT.onGenResult(msg.payload || {});
+        } else if (msg.type === 'whys-result') {
+          if (msg.token !== DT.whysToken) return;
+          if (DT.onWhysResult) {
+            var whysCb = DT.onWhysResult;
+            DT.onWhysResult = null;
+            whysCb(msg.payload || { lines: [] });
+          }
         } else if (msg.type === 'ns-reset') {
           DT.nsReset = true;
         }
@@ -217,6 +272,7 @@
     DT.errorLine = null;
     var q = DT.questions[idx];
     if (!q) return;
+    resetStepTeach(); // 固定题换题重置：步骤教学需在本题首次失败后重新解锁
 
     var done = doneSet();
     var page = $('page-datatask');
@@ -761,10 +817,22 @@
     return !!(ns.cols[t] || ns.files[t]);
   }
 
-  function highlightCode(text, ns) {
+  function highlightCode(text, ns, rects) {
     var out = '';
     var last = 0;
     var m;
+    var nls = null;
+    if (rects) {
+      // 记录换行位置，用于把 token 位置换算成 行/列（虚拟矩形）
+      nls = [];
+      var ni = text.indexOf('\n');
+      while (ni >= 0) { nls.push(ni); ni = text.indexOf('\n', ni + 1); }
+    }
+    function lineCol(pos) {
+      var lo = 0, hi = nls.length;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (nls[mid] < pos) lo = mid + 1; else hi = mid; }
+      return { line: lo, col: lo === 0 ? pos : pos - nls[lo - 1] - 1 };
+    }
     HL_RE.lastIndex = 0;
     while ((m = HL_RE.exec(text))) {
       if (m.index > last) out += esc(text.slice(last, m.index));
@@ -784,12 +852,27 @@
         }
       } else if (m[3]) {
         piece = '<span class="dt-tk-num">' + esc(tok) + '</span>';
+      } else if (tok === '______') {
+        // 填空版空位：虚线标记 + 记录位置（编辑器内点击可填）
+        piece = '<span class="dt-blank-ed">' + esc(tok) + '</span>';
+        if (rects) {
+          var bc2 = lineCol(m.index);
+          rects.push({ line: bc2.line, col: bc2.col, len: tok.length, blank: true, start: m.index, end: m.index + tok.length });
+        }
       } else if (PY_KEYWORDS[tok]) {
         piece = '<span class="dt-tk-kw">' + esc(tok) + '</span>';
       } else if (PY_BUILTINS[tok]) {
         piece = '<span class="dt-tk-bi">' + esc(tok) + '</span>';
+        if (rects && DT_FUNC_DOC[tok]) {
+          var bc = lineCol(m.index);
+          rects.push({ line: bc.line, col: bc.col, len: tok.length, name: tok });
+        }
       } else if (/^\s*\(/.test(text.slice(HL_RE.lastIndex))) {
         piece = '<span class="dt-tk-fn">' + esc(tok) + '</span>';
+        if (rects && DT_FUNC_DOC[tok]) {
+          var fc = lineCol(m.index);
+          rects.push({ line: fc.line, col: fc.col, len: tok.length, name: tok });
+        }
       } else {
         piece = esc(tok);
       }
@@ -814,16 +897,330 @@
       '\u0002' + Object.keys(ns.files).sort().join('\u0001');
     if (key !== DT.hlKey) {
       DT.hlKey = key;
-      pre.innerHTML = highlightCode(ta.value, ns) + ' ';
+      var hlRects = [];
+      pre.innerHTML = highlightCode(ta.value, ns, DT.stepUnlocked ? hlRects : null) + ' ';
+      DT.fnRects = hlRects.filter(function(r) { return !r.blank; });
+      DT.blankRects = hlRects.filter(function(r) { return r.blank; });
+      if (DT.stepUnlocked) {
+        var spans = pre.querySelectorAll('.dt-tk-fn, .dt-tk-bi');
+        for (var i = 0; i < spans.length; i++) {
+          if (DT_FUNC_DOC[spans[i].textContent]) spans[i].classList.add('dt-fn-mark');
+        }
+      }
       if (ta.parentNode) ta.parentNode.classList.add('hl-on');
+      renderTeachLayer(pre, ta.value);
     }
     syncHlScroll(ta, pre);
+  }
+
+  // 步骤教学：编辑器度量（等宽字体 → 列 = 字宽 × 列数）
+  function teachMetrics() {
+    if (DT.teachMetrics) return DT.teachMetrics;
+    var ta = $('dt-code');
+    var cs = ta ? getComputedStyle(ta) : null;
+    var probe = document.createElement('canvas').getContext('2d');
+    if (cs) {
+      probe.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    } else {
+      probe.font = '13px Consolas, "Courier New", monospace';
+    }
+    DT.teachMetrics = {
+      charW: probe.measureText('0000000000').width / 10,
+      lineH: cs ? (parseFloat(cs.lineHeight) || 13 * 1.65) : 13 * 1.65,
+      padTop: cs ? (parseFloat(cs.paddingTop) || 12) : 12,
+      padLeft: cs ? (parseFloat(cs.paddingLeft) || 16) : 16
+    };
+    return DT.teachMetrics;
+  }
+
+  // 步骤教学：在着色层里画"为什么"行的虚线下划线（纯视觉，不接事件）
+  function renderTeachLayer(pre, text) {
+    var old = pre.querySelector('.dt-teach-layer');
+    if (old) old.remove();
+    if (!DT.stepUnlocked || !DT.stepInfo) return;
+    var lines = String(text || '').split('\n');
+    var marks = (DT.stepInfo.lines || []).filter(function(w) { return w.i < lines.length; });
+    if (!marks.length) return;
+    var mt = teachMetrics();
+    var layer = document.createElement('div');
+    layer.className = 'dt-teach-layer';
+    marks.forEach(function(w) {
+      var u = document.createElement('div');
+      u.className = 'dt-teach-underline';
+      u.style.top = (mt.padTop + w.i * mt.lineH + mt.lineH - 3) + 'px';
+      u.style.left = mt.padLeft + 'px';
+      u.style.width = Math.max(lines[w.i].length * mt.charW, 12) + 'px';
+      layer.appendChild(u);
+    });
+    pre.appendChild(layer);
   }
 
   // 参考解面板复用同一套着色
   function highlightInto(el, text) {
     if (!el) return;
     el.innerHTML = highlightCode(text || '', namespaceNames()) + ' ';
+    markFnTips(el);
+  }
+
+  // ---------------------------------------------------------------- 步骤教学（step_info）
+  // 解锁规则：随机实战首次运行失败后出现，答题过程中绝不显示；换一题重置。
+
+  // 步骤教学 whys 来源：随机题用生成时带回的 step_info；固定题由 worker 按 STEP_WHYS 现算
+  function stepWhysSource() {
+    if (DT.mode === 'random') return (DT.stepInfo && DT.stepInfo.lines) || [];
+    var q = DT.questions[DT.idx];
+    if (q && q.stepLines) return q.stepLines;
+    return null; // 固定题尚未算好
+  }
+
+  function whyByLine() {
+    var map = {};
+    ((DT.stepInfo && DT.stepInfo.lines) || []).forEach(function(w) { map[w.i] = w.why; });
+    return map;
+  }
+
+  // 固定题：让 worker 按 STEP_WHYS 现算参考解的逐行"为什么"
+  function requestStepWhys() {
+    var q = DT.questions[DT.idx];
+    if (!q || !q.solution || q.stepLines || DT.whysPending) return;
+    DT.whysPending = true;
+    ensureWorker().then(function() {
+      DT.whysToken = (DT.whysToken || 0) + 1;
+      DT.onWhysResult = function(payload) {
+        DT.whysPending = false;
+        q.stepLines = (payload && payload.lines) || [];
+        var panel = $('dt-step-panel');
+        if (panel && !panel.classList.contains('hidden')) renderStepTeach();
+      };
+      DT.worker.postMessage({ type: 'whys', code: q.solution, token: DT.whysToken });
+    }).catch(function() { DT.whysPending = false; });
+  }
+
+  // 联动等级：1=只讲思路（无代码） 2=填空版代码 3=完整代码；固定题恒为 1
+  function stepTeachLevel() {
+    if (DT.mode !== 'random') return 1;
+    if (DT.solved) return 3;
+    return (DT.failCount || 0) >= 3 ? 2 : 1;
+  }
+
+  function showTip(html, key, x, y) {
+    var tip = $('dt-fn-tip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'dt-fn-tip';
+      tip.className = 'dt-fn-tip';
+      document.body.appendChild(tip);
+    }
+    if (DT.tipKey !== key) { tip.innerHTML = html; DT.tipKey = key; }
+    tip.classList.remove('hidden');
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var px = Math.min(x + 14, window.innerWidth - w - 10);
+    var py = y + 18;
+    if (py + h > window.innerHeight - 10) py = y - h - 10;
+    tip.style.left = Math.max(8, px) + 'px';
+    tip.style.top = Math.max(8, py) + 'px';
+  }
+
+  function hideTip() {
+    DT.tipKey = null;
+    var tip = $('dt-fn-tip');
+    if (tip) tip.classList.add('hidden');
+  }
+
+  function tipHtml(name) {
+    var doc = DT_FUNC_DOC[name];
+    if (!doc) return '';
+    return '<b>' + esc(name) + '</b><span>' + esc(doc) + '</span>';
+  }
+
+  function tipHtmlLine(no, why) {
+    return '<b>第 ' + (no + 1) + ' 行 · 为什么</b><span>' + esc(why) + '</span>';
+  }
+
+  // 面板里的函数名：虚线下划线 + 悬停说明（仅步骤教学解锁后）
+  function markFnTips(root) {
+    if (!root || !DT.stepUnlocked) return;
+    var spans = root.querySelectorAll('.dt-tk-fn, .dt-tk-bi');
+    for (var i = 0; i < spans.length; i++) {
+      var name = spans[i].textContent;
+      if (DT_FUNC_DOC[name]) {
+        spans[i].classList.add('dt-fn-mark');
+        spans[i].setAttribute('data-fn', name);
+      }
+    }
+  }
+
+  function unlockStepTeach() {
+    if (DT.stepUnlocked) return;
+    DT.stepUnlocked = true;
+    var btn = $('dt-step-btn');
+    if (btn) btn.classList.remove('hidden');
+    var page = $('page-datatask');
+    if (page) page.classList.add('dt-teach-on');
+    DT.hlKey = null; // 强制着色层重建：函数矩形表 + 虚线下划线
+    refreshHighlight();
+  }
+
+  function resetStepTeach() {
+    DT.stepInfo = null;
+    DT.stepUnlocked = false;
+    DT.fnRects = [];
+    DT.blankRects = [];
+    closeBlankPopover(); // 编辑器填空输入框随题重置
+    DT.hlKey = null;
+    var btn = $('dt-step-btn');
+    if (btn) btn.classList.add('hidden');
+    var panel = $('dt-step-panel');
+    if (panel) { panel.classList.add('hidden'); panel.innerHTML = ''; }
+    var page = $('page-datatask');
+    if (page) page.classList.remove('dt-teach-on');
+    hideTip();
+  }
+
+  window.dtToggleStepTeach = function() {
+    var panel = $('dt-step-panel');
+    if (!panel) return;
+    if (!panel.classList.contains('hidden')) {
+      panel.classList.add('hidden');
+      hideTip();
+      return;
+    }
+    renderStepTeach();
+    panel.classList.remove('hidden');
+  };
+
+  function renderStepTeach() {
+    var panel = $('dt-step-panel');
+    if (!panel) return;
+    var level = stepTeachLevel();
+    var status;
+    if (DT.mode === 'random') {
+      if (level === 3) status = '已全部解锁 · 完整代码对照';
+      else if (level === 2) status = '填空版已解锁 · 通过后显示完整代码';
+      else status = '再失败 ' + Math.max(0, 3 - (DT.failCount || 0)) + ' 次显示填空版代码';
+    } else {
+      status = '固定题 · 函数悬停说明通用可用';
+    }
+    var head = '<div class="dt-step-head"><span>步骤教学' +
+      '<em class="dt-step-tip">' + esc(status) + '</em></span>' +
+      '<button class="dt-step-close" onclick="dtToggleStepTeach()">✕</button></div>';
+
+    var whys = stepWhysSource();
+    if (whys === null) {
+      requestStepWhys();
+      panel.innerHTML = head + '<div class="dt-step-empty">步骤解析生成中，请稍候…</div>';
+      return;
+    }
+
+    // 等级 1：只讲思路（why 列表，无代码，避免泄题）
+    if (level === 1) {
+      if (!whys.length) {
+        panel.innerHTML = head + '<div class="dt-step-empty">本题暂无逐行讲解，编辑器里的函数悬停仍可用</div>';
+        return;
+      }
+      var rows = '';
+      whys.forEach(function(w, n) {
+        rows += '<div class="dt-step-sum"><i>' + (n + 1) + '</i>' + esc(w.why) + '</div>';
+      });
+      panel.innerHTML = head + '<div class="dt-step-list">' + rows + '</div>';
+      return;
+    }
+
+    // 等级 2/3：代码 + why（2=填空版，3=完整）
+    var code = level === 3 ? (DT.solution || '') : (DT.exercise || '');
+    if (!code) {
+      panel.innerHTML = head + '<div class="dt-step-empty">参考解生成中，请稍候…</div>';
+      return;
+    }
+    var map = {};
+    whys.forEach(function(w) { map[w.i] = w.why; });
+    var lines = code.replace(/\n$/, '').split('\n');
+    var ns = namespaceNames();
+    var html = head + '<div class="dt-step-list">';
+    for (var i = 0; i < lines.length; i++) {
+      var codeHtml = level === 2 ? highlightExercise(lines[i], ns) : highlightCode(lines[i], ns);
+      var row = '<div class="dt-step-coderow"><span class="dt-step-no">' + (i + 1) + '</span>' +
+        '<code class="dt-step-code">' + (codeHtml || '&nbsp;') + '</code></div>';
+      if (map[i]) {
+        html += '<div class="dt-step-line has-why" data-line="' + i + '">' + row +
+          '<div class="dt-step-why"><i>为什么</i>' + esc(map[i]) + '</div></div>';
+      } else {
+        html += '<div class="dt-step-line" data-line="' + i + '">' + row + '</div>';
+      }
+    }
+    panel.innerHTML = html + '</div>';
+    markFnTips(panel);
+  }
+
+  // 填空版代码行：______ 渲染成占位元素
+  function highlightExercise(line, ns) {
+    var parts = String(line).split('______');
+    var out = '';
+    for (var i = 0; i < parts.length; i++) {
+      out += highlightCode(parts[i], ns);
+      if (i < parts.length - 1) out += '<span class="dt-blank dt-blank-static">______</span>';
+    }
+    return out;
+  }
+
+  // 编辑器悬停：textarea 收 mousemove → 查虚拟矩形表（函数名 / 讲解行）
+  function editorHitTest(e) {
+    var ta = $('dt-code');
+    if (!ta) return null;
+    var mt = teachMetrics();
+    var rect = ta.getBoundingClientRect();
+    var x = e.clientX - rect.left + ta.scrollLeft - mt.padLeft;
+    var y = e.clientY - rect.top + ta.scrollTop - mt.padTop;
+    var line = Math.floor(y / mt.lineH);
+    if (line < 0) return null;
+    // 只对编辑器里真实存在的行提示：代码下方的空白区不冒气泡
+    if (line >= ta.value.split('\n').length) return null;
+    var col = Math.round(x / mt.charW);
+    var rects = DT.fnRects || [];
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      if (r.line === line && col >= r.col && col <= r.col + r.len) {
+        return { key: 'fn:' + r.name + ':' + r.line, html: tipHtml(r.name), line: line };
+      }
+    }
+    var why = whyByLine()[line];
+    if (why) return { key: 'ln:' + line, html: tipHtmlLine(line, why), line: line };
+    return null;
+  }
+
+  function initEditorTeach() {
+    var ta = $('dt-code');
+    if (ta && !ta.dataset.teachBound) {
+      ta.dataset.teachBound = '1';
+      ta.addEventListener('mousemove', function(e) {
+        if (DT.blankPop) { hideTip(); return; } // 填空输入框打开时不冒函数提示
+        if (!DT.stepUnlocked || DT.running) { return; }
+        var hit = editorHitTest(e);
+        if (!hit || !hit.html) { hideTip(); return; }
+        showTip(hit.html, hit.key, e.clientX, e.clientY);
+      });
+      ta.addEventListener('mouseleave', hideTip);
+      ta.addEventListener('scroll', function() { hideTip(); closeBlankPopover(); });
+      // 点击 ______ 空位 → 弹出填空输入框
+      ta.addEventListener('click', editorBlankClick);
+    }
+    var page = $('page-datatask');
+    if (page && !page.dataset.teachDelegated) {
+      page.dataset.teachDelegated = '1';
+      page.addEventListener('mouseover', function(e) {
+        if (!DT.stepUnlocked) return;
+        var t = e.target && e.target.closest ? e.target.closest('.dt-fn-mark') : null;
+        if (!t) return;
+        var rect = t.getBoundingClientRect();
+        showTip(tipHtml(t.getAttribute('data-fn')), t.getAttribute('data-fn'), rect.left, rect.bottom);
+      });
+      page.addEventListener('mouseout', function(e) {
+        var t = e.target && e.target.closest ? e.target.closest('.dt-fn-mark') : null;
+        if (!t) return;
+        var to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.dt-fn-mark') : null;
+        if (to !== t) hideTip();
+      });
+    }
   }
 
   function syncGutter() {
@@ -848,6 +1245,7 @@
   function initEditor() {
     var ta = $('dt-code');
     if (!ta) return;
+    initEditorTeach();
     ta.addEventListener('input', function() {
       syncGutter();
       setSaveState(false);
@@ -960,13 +1358,18 @@
         { id: 'c5', desc: '数值列合计与参考一致' }
       ];
     }
-    return [
+    var list = [
       { id: 'c1', desc: '生成了 result（DataFrame），列与参考一致' },
       { id: 'c2', desc: '数据计算正确（数值容差 0.02）' },
       { id: 'c3', desc: '图表类型符合需求' },
       { id: 'c4', desc: 'X 轴 / 类别与结果对应' },
       { id: 'c5', desc: '数据系列与结果对应' }
     ];
+    // 附加题（dataZoom 拖动预览）：追加第 6 项检查
+    if (DT.spec && DT.spec.extra === 'zoom') {
+      list.push({ id: 'c6', desc: '附加：图表已加 dataZoom，支持拖动预览' });
+    }
+    return list;
   }
 
   var lastRandomAt = 0;
@@ -1045,7 +1448,7 @@
     DT.currentFiles = meta.files || [];
     loadPreview(DT.currentFiles);
 
-    $('dt-check-meta').textContent = '0 / 5';
+    $('dt-check-meta').textContent = '0 / ' + randomChecks(meta).length;
     $('dt-checks').innerHTML = randomChecks(meta).map(function(c) {
       return '<div class="dt-check" data-check="' + c.id + '">' +
         '<span class="dt-check-icon">○</span><span class="dt-check-desc">' + esc(c.desc) + '</span></div>';
@@ -1070,6 +1473,7 @@
     DT.solution = '';
     DT.apis = [];
     DT.exercise = '';
+    resetStepTeach();
     if ($('dt-sol-code')) {
       $('dt-sol-code').classList.add('hidden');
       $('dt-sol-code').textContent = '';
@@ -1097,6 +1501,7 @@
     DT.solution = payload.solution || '';
     DT.apis = payload.apis || [];
     DT.exercise = payload.exercise || '';
+    DT.stepInfo = payload.step_info || null;
     updateSolPanel();
     var diff = DT.meta ? DT.meta.difficulty : '';
     var expRows = payload.rowCount != null ? payload.rowCount : ((payload.rows || []).length);
@@ -1290,15 +1695,26 @@
       }
     }
 
+    // 附加题：dataZoom 拖动预览检查
+    if (DT.spec && DT.spec.extra === 'zoom' && meta.kind !== 'clean') {
+      var dz = (payload.chart && payload.chart.dataZoom) || null;
+      var dzTypes = Array.isArray(dz)
+        ? dz.map(function(d) { return d && d.type; }).filter(Boolean) : [];
+      verdicts.c6 = (Array.isArray(dz) && dz.length && dzTypes.length)
+        ? { ok: true, detail: '' }
+        : { ok: false, detail: '缺少 dataZoom 配置：在 option（或 pyecharts set_global_opts）里加 dataZoom（slider / inside），支持拖动预览' };
+    }
+
     var pass = 0;
-    randomChecks(meta).forEach(function(c) {
+    var checks = randomChecks(meta);
+    checks.forEach(function(c) {
       var v = verdicts[c.id] || { ok: false, detail: '' };
       if (v.ok) pass++;
       updateCheck(c.id, v.ok, v.detail);
     });
-    $('dt-check-meta').textContent = pass + ' / 5';
+    $('dt-check-meta').textContent = pass + ' / ' + checks.length;
 
-    if (pass === 5) {
+    if (pass === checks.length) {
       DT.randomSolved++;
       $('dt-footer-status').textContent = '随机实战 · 本次已完成 ' + DT.randomSolved + ' 题';
       $('dt-sub').textContent = '已完成本题 · 可点"换一题"继续';
@@ -1393,19 +1809,128 @@
   window.dtShowSolution = function(level) {
     var code = $('dt-sol-code');
     if (!code) return;
+    var fillBtn = $('dt-sol-fill');
+    if (fillBtn) fillBtn.classList.add('hidden');
     var text = '';
     if (level === 'api') {
       text = '本题关键 API：\n' + (DT.apis || []).join('   ');
+      highlightInto(code, text);
     } else if (level === 'blank') {
       if (!DT.solved && (DT.failCount || 0) < 3) return;
-      text = DT.exercise || '（暂无填空版）';
+      if (fillBtn) fillBtn.classList.remove('hidden');
+      renderBlankSol(code, DT.exercise || '');
     } else {
       if (!DT.solved) return;
       text = DT.solution || '（暂无参考解）';
+      highlightInto(code, text);
     }
-    highlightInto(code, text);
     code.classList.remove('hidden');
   };
+
+  // 填空版面板：______ 静态虚线展示（填空操作在编辑器里进行）
+  function renderBlankSol(el, exercise) {
+    var parts = String(exercise || '').split('______');
+    var ns = namespaceNames();
+    var html = '';
+    for (var i = 0; i < parts.length; i++) {
+      html += highlightCode(parts[i], ns);
+      if (i < parts.length - 1) html += '<span class="dt-blank-static">______</span>';
+    }
+    el.innerHTML = html + ' ';
+    markFnTips(el);
+  }
+
+  // 填空版贴进编辑器：______ 原样进入 textarea，点击空位即可就地填写
+  window.dtFillExercise = function() {
+    var exercise = DT.exercise || '';
+    if (!exercise) { failMessage('填空版尚未生成'); return; }
+    $('dt-code').value = exercise;
+    DT.hlKey = null;
+    syncGutter();
+    hideComplete();
+    var solCode = $('dt-sol-code');
+    if (solCode) solCode.classList.add('hidden');
+    setRunState('已填入填空版（未提交）', 'ok');
+    var editorCard = document.querySelector('.dt-editor-card');
+    if (editorCard) editorCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  // 编辑器内填空：点击 ______ 空位弹出输入框，Enter 把值替换进 textarea
+  function editorBlankClick(e) {
+    closeBlankPopover();
+    if (!DT.stepUnlocked || !(DT.blankRects || []).length) return;
+    var ta = $('dt-code');
+    if (!ta) return;
+    var mt = teachMetrics();
+    var box = ta.getBoundingClientRect();
+    var x = e.clientX - box.left + ta.scrollLeft - mt.padLeft;
+    var y = e.clientY - box.top + ta.scrollTop - mt.padTop;
+    var line = Math.floor(y / mt.lineH);
+    var col = Math.round(x / mt.charW);
+    var hit = null;
+    (DT.blankRects || []).forEach(function(r) {
+      if (r.line === line && col >= r.col && col <= r.col + r.len) hit = r;
+    });
+    if (!hit) return;
+    e.preventDefault();
+    openBlankPopover(hit, ta);
+  }
+
+  function openBlankPopover(rect, ta) {
+    closeBlankPopover();
+    var wrap = document.querySelector('.dt-editor-wrap');
+    if (!wrap) return;
+    var mt = teachMetrics();
+    var pop = document.createElement('div');
+    pop.className = 'dt-blank-pop';
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'dt-blank-pop-input';
+    input.placeholder = '填入空缺的代码';
+    var tip = document.createElement('span');
+    tip.className = 'dt-blank-pop-tip';
+    tip.textContent = 'Enter 填入 · Esc 取消';
+    pop.appendChild(input);
+    pop.appendChild(tip);
+    wrap.appendChild(pop);
+    var left = mt.padLeft + rect.col * mt.charW - ta.scrollLeft;
+    var top = mt.padTop + (rect.line + 1) * mt.lineH - ta.scrollTop;
+    var maxL = wrap.clientWidth - 230;
+    pop.style.left = Math.max(8, Math.min(left, maxL)) + 'px';
+    pop.style.top = Math.max(8, Math.min(top, wrap.clientHeight - 44)) + 'px';
+    DT.blankPop = { pop: pop, rect: rect, input: input };
+    input.focus();
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); commitBlankPop(); }
+      else if (e.key === 'Escape') { closeBlankPopover(); }
+    });
+    input.addEventListener('blur', function() {
+      setTimeout(function() { closeBlankPopover(); }, 140);
+    });
+  }
+
+  function commitBlankPop() {
+    var bp = DT.blankPop;
+    if (!bp) return;
+    var ta = $('dt-code');
+    var v = bp.input.value.trim();
+    if (ta && v && v !== '______') {
+      ta.value = ta.value.slice(0, bp.rect.start) + v + ta.value.slice(bp.rect.end);
+      DT.hlKey = null;
+      syncGutter();
+      hideComplete();
+      setSaveState(false);
+      setRunState('已填入 1 处空（未提交）', 'ok');
+    }
+    closeBlankPopover();
+  }
+
+  function closeBlankPopover() {
+    var bp = DT.blankPop;
+    if (!bp) return;
+    DT.blankPop = null;
+    if (bp.pop && bp.pop.parentNode) bp.pop.parentNode.removeChild(bp.pop);
+  }
 
   // ---------------------------------------------------------------- 结果
 
@@ -1423,6 +1948,7 @@
         DT.failCount = (DT.failCount || 0) + 1;
         updateSolPanel();
       }
+      unlockStepTeach(); // 首次运行失败（含固定题）→ 解锁步骤教学
       (payload.checks || []).forEach(function(c) { updateCheck(c.id, false, '未执行'); });
       setRunState('✗ 运行出错', 'fail');
       markCheckMeta(0);
@@ -1431,16 +1957,20 @@
 
     if (DT.mode === 'random') {
       var rp = judgeRandom(payload);
-      if (rp === 5) DT.solved = true;
-      else DT.failCount = (DT.failCount || 0) + 1;
+      var totalC = randomChecks(DT.meta).length;
+      if (rp === totalC) DT.solved = true;
+      else {
+        DT.failCount = (DT.failCount || 0) + 1;
+        unlockStepTeach(); // 首次判分失败 → 解锁步骤教学
+      }
       updateSolPanel();
       renderResultTable(payload.preview, payload.stdout);
       if (payload.chart && DT.realtime) renderChart(payload.chart);
       else if (DT.realtime && !(DT.meta && DT.meta.kind === 'clean')) clearChart();
       var rElapsed = payload.elapsed != null ? (payload.elapsed / 1000).toFixed(1) + 's' : '';
-      setRunState(rp + '/5 通过' + (rElapsed ? ' · ' + rElapsed : ''), rp === 5 ? 'ok' : 'fail');
-      setKernel(rp === 5 ? 'ok' : 'ready', rp === 5 ? '全部通过' : '就绪');
-      if (rp < 5) {
+      setRunState(rp + '/' + totalC + ' 通过' + (rElapsed ? ' · ' + rElapsed : ''), rp === totalC ? 'ok' : 'fail');
+      setKernel(rp === totalC ? 'ok' : 'ready', rp === totalC ? '全部通过' : '就绪');
+      if (rp < totalC) {
         var failedR = [];
         randomChecks(DT.meta).forEach(function(c) {
           var el = document.querySelector('.dt-check[data-check="' + c.id + '"]');
@@ -1450,7 +1980,7 @@
           }
         });
         $('dt-error').classList.remove('hidden');
-        $('dt-error').textContent = '检查未通过（' + (5 - rp) + ' 项）：\n' + failedR.join('\n');
+        $('dt-error').textContent = '检查未通过（' + (totalC - rp) + ' 项）：\n' + failedR.join('\n');
         $('dt-diag').open = true;
       } else {
         $('dt-error').classList.add('hidden');
@@ -1477,6 +2007,7 @@
 
     // 断言失败时也给出可见入口：展开诊断区并列出未通过项
     if (pass < total) {
+      unlockStepTeach(); // 固定题首次未全过 → 解锁步骤教学
       var failed = (payload.checks || []).filter(function(item) {
         var el = document.querySelector('.dt-check[data-check="' + item.id + '"]');
         return el && el.classList.contains('failed');
@@ -1510,7 +2041,9 @@
   }
 
   function markCheckMeta(pass) {
-    var total = (DT.questions[DT.idx].checks || []).length;
+    var q = DT.questions[DT.idx];
+    if (!q) return; // 随机实战模式：检查计数由 judgeRandom 维护
+    var total = (q.checks || []).length;
     $('dt-check-meta').textContent = pass + ' / ' + total;
   }
 
@@ -1692,6 +2225,8 @@
         merged.tooltip = merged.tooltip || { trigger: 'axis' };
         merged.grid = merged.grid || { left: 52, right: 24, top: 28, bottom: 44 };
         if (!merged.yAxis) merged.yAxis = { type: 'value' };
+        // 附加题：带 dataZoom 时加高底部空间，滑条不遮 X 轴
+        if (merged.dataZoom && merged.dataZoom.length) merged.grid.bottom = 76;
       }
       DT.chart.setOption(merged);
     }).catch(function(err) {
@@ -1722,6 +2257,7 @@
       return;
     }
 
+    resetStepTeach(); // 固定题模式：步骤教学不可用（保留原有「提示」）
     if (!DT.questions.length) {
       fetch('data/datatask/demo.json', { cache: 'no-store' }).then(function(r) { return r.json(); }).then(function(data) {
         DT.questions = data.questions || [];
