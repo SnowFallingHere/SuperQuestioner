@@ -45,18 +45,11 @@ function collectSyncData(){
   // 兜底：如果 infiniteProgress 全零，从 quizAnalysis 补
    try{
      var qaData=localStorage.getItem('quizAnalysis');
-     console.log('[sync] quizAnalysis exists:', !!qaData, 'size:', qaData?qaData.length:0);
      if(qaData){
        var qaParsed=JSON.parse(qaData);
        var qa=qaParsed.byQuestion;
-       console.log('[sync] byQuestion keys:', qa?Object.keys(qa).length:0);
         if(qa){
-          var sampleKey=Object.keys(qa)[0];
-          var sampleVal=qa[sampleKey];
-          console.log('[sync] qa sample:', sampleKey, 'countCorrect:', sampleVal?sampleVal.countCorrect:'N/A');
           var prog2=safeJSON('infiniteProgress',{});
-         console.log('[sync] infiniteProgress keys before:', Object.keys(prog2).length);
-          console.log('[sync] prog2 has sampleKey:', !!prog2[sampleKey], 'correctCount:', prog2[sampleKey]?prog2[sampleKey].correctCount:'N/A');
           var added=0;
          for(var qk2 in qa){
            var cc=qa[qk2].countCorrect||0;
@@ -64,14 +57,12 @@ function collectSyncData(){
              prog2[qk2]={correctCount:Math.min(cc,3)};added++;
            }
          }
-         console.log('[sync] added from quizAnalysis:', added);
          if(added>0){
            localStorage.setItem('infiniteProgress',JSON.stringify(prog2));
-           console.log('[sync] saved infiniteProgress with', Object.keys(prog2).length, 'entries');
          }
        }
      }
-   }catch(e){console.log('[sync] quizAnalysis fallback error:',e)}
+   }catch(e){}
   var parts=[];
 
   // g: 掌握进度 (grasp)

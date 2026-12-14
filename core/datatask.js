@@ -1,0 +1,1547 @@
+// core/datatask.js — 数据实战 Demo（工作区布局：左侧任务与数据，右侧编辑与输出）
+// 依赖：core/datatask/worker.js（Pyodide）、assets/lib/echarts.min.js（按需加载）
+
+(function() {
+  'use strict';
+
+  var DT = {
+    worker: null,
+    ready: false,
+    initPromise: null,
+    questions: [],
+    idx: 0,
+    realtime: true,
+    running: false,
+    chart: null,
+    echartsPromise: null,
+    lastPayload: null,
+    timer: null,
+    onResult: null,
+    execCount: 0,
+    preview: null,
+    previewFile: null,
+    saveTimer: null,
+    errorLine: null,
+    mode: 'fixed',
+    template: null,
+    randomParams: null,
+    expected: null,
+    randomSolved: 0,
+    onGenResult: null,
+    completions: { vars: [], modules: { pd: [], np: [] }, ts: 0 },
+    compItems: [],
+    compIndex: 0,
+    compContext: null,
+    compOpen: false,
+    draftPrefix: 'dtDraft:',
+    donePrefix: 'dtDone:',
+    nsPrefix: 'dtNs:'
+  };
+  window.DT = DT;
+
+  // ---------------------------------------------------------------- 工具
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function nowTime() {
+    var d = new Date();
+    return [d.getHours(), d.getMinutes(), d.getSeconds()]
+      .map(function(n) { return n < 10 ? '0' + n : n; }).join(':');
+  }
+
+  function shortName(path) { return String(path).split('/').pop(); }
+
+  // CSV 解析（支持引号包裹、双引号转义），返回全部行
+  function parseCsv(text) {
+    var rows = [], field = '', row = [], inQuote = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQuote) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuote = false;
+        } else field += ch;
+      } else if (ch === '"') inQuote = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n') {
+        row.push(field); field = '';
+        if (row.length > 1 || row[0] !== '') rows.push(row);
+        row = [];
+      } else if (ch !== '\r') field += ch;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function doneSet() {
+    var set = {};
+    DT.questions.forEach(function(q) {
+      try { if (localStorage.getItem(DT.donePrefix + q.id) === '1') set[q.id] = true; } catch (e) {}
+    });
+    return set;
+  }
+
+  function doneCount() { return Object.keys(doneSet()).length; }
+
+  // ---------------------------------------------------------------- 运行时
+
+  function failMessage(msg) {
+    setKernel('error', '不可用');
+    setRunState('✗ 运行环境不可用', 'fail');
+    var box = $('dt-error');
+    if (box) {
+      box.classList.remove('hidden');
+      box.textContent = msg;
+      var diag = $('dt-diag');
+      if (diag) diag.open = true;
+    }
+  }
+
+  function ensureWorker() {
+    if (DT.initPromise) return DT.initPromise;
+
+    DT.initPromise = new Promise(function(resolve, reject) {
+      var w = new Worker('core/datatask/worker.js');
+      DT.worker = w;
+      var settled = false;
+
+      w.onmessage = function(e) {
+        var msg = e.data || {};
+        if (msg.type === 'stage') {
+          setProgress(msg.text, msg.pct);
+        } else if (msg.type === 'ready') {
+          DT.ready = true;
+          setKernel('ready', '就绪');
+          setProgress('运行环境就绪', 100);
+          setTimeout(hideProgress, 600);
+          if (!settled) { settled = true; resolve(); }
+        } else if (msg.type === 'log') {
+          if (window.console && console.debug) console.debug('[pyodide]', msg.text);
+        } else if (msg.type === 'fatal') {
+          DT.ready = false;
+          DT.initPromise = null;
+          failMessage('运行环境加载失败：' + msg.message);
+          if (!settled) { settled = true; reject(new Error(msg.message)); }
+        } else if (msg.type === 'result') {
+          if (DT.onResult) DT.onResult(msg.payload || {});
+        } else if (msg.type === 'inspect-result') {
+          applyCompletions(msg.completions, true);
+        } else if (msg.type === 'gen-result') {
+          // 只接受当前题目的生成结果，避免旧题结果覆盖新题
+          if (msg.token !== DT.genToken) return;
+          if (DT.onGenResult) DT.onGenResult(msg.payload || {});
+        } else if (msg.type === 'ns-reset') {
+          DT.nsReset = true;
+        }
+      };
+
+      w.onerror = function(err) {
+        DT.ready = false;
+        DT.initPromise = null;
+        failMessage('Worker 异常：' + (err.message || '未知错误'));
+        if (!settled) { settled = true; reject(err); }
+      };
+
+      setKernel('loading', '加载中…');
+      w.postMessage({ type: 'init' });
+    });
+
+    return DT.initPromise;
+  }
+
+  function resetWorker() {
+    if (DT.worker) { try { DT.worker.terminate(); } catch (e) {} }
+    DT.worker = null;
+    DT.initPromise = null;
+    DT.ready = false;
+    DT.running = false;
+    setKernel('loading', '重启中…');
+  }
+
+  // ---------------------------------------------------------------- 状态条
+
+  function setProgress(text, pct) {
+    var wrap = $('dt-progress');
+    var bar = $('dt-progress-bar');
+    var label = $('dt-progress-text');
+    if (!wrap) return;
+    wrap.classList.remove('idle');
+    if (label) label.textContent = text || '';
+    if (bar) {
+      if (pct == null) { bar.classList.add('indeterminate'); bar.style.width = '100%'; }
+      else { bar.classList.remove('indeterminate'); bar.style.width = pct + '%'; }
+    }
+  }
+
+  function hideProgress() {
+    var wrap = $('dt-progress');
+    if (wrap) wrap.classList.add('idle');
+    var label = $('dt-progress-text');
+    if (label) label.textContent = '';
+    var bar = $('dt-progress-bar');
+    if (bar) { bar.classList.remove('indeterminate'); bar.style.width = '0'; }
+  }
+
+  function setKernel(state, text) {
+    var el = $('dt-kernel');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'dt-kernel ' + state;
+  }
+
+  function setRunState(text, cls) {
+    var el = $('dt-run-state');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'dt-run-state' + (cls ? ' ' + cls : '');
+  }
+
+  function setSaveState(saved) {
+    var el = $('dt-save');
+    if (!el) return;
+    el.textContent = saved ? '已保存' : '未保存';
+    el.className = 'dt-save' + (saved ? ' saved' : ' unsaved');
+  }
+
+  // ---------------------------------------------------------------- 题目渲染
+
+  function renderQuestion(idx) {
+    DT.idx = idx;
+    DT.execCount = 0;
+    DT.errorLine = null;
+    var q = DT.questions[idx];
+    if (!q) return;
+
+    var done = doneSet();
+    $('dt-title').textContent = q.title;
+    $('dt-sub').textContent = '第 ' + (idx + 1) + ' / ' + DT.questions.length + ' 题 · ' +
+      q.level + ' · 已完成 ' + Object.keys(done).length + ' 题';
+
+    renderSteps(done);
+    $('dt-goal').innerHTML = '<p>' + esc(q.goal).replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>') + '</p>';
+    $('dt-outputs').innerHTML = (q.outputs || []).map(function(o) {
+      return '<div class="dt-output-item"><code>' + esc(o.var) + '</code><span>' + esc(o.desc) + '</span></div>';
+    }).join('');
+    $('dt-files').innerHTML = (q.files || []).map(function(f) {
+      return '<span class="dt-file-chip" title="' + esc(f) + '">' + esc(shortName(f)) + '</span>';
+    }).join('');
+
+    // 编辑器
+    var code = '';
+    try { code = localStorage.getItem(DT.draftPrefix + q.id) || ''; } catch (e) {}
+    $('dt-code').value = code;
+    syncGutter();
+    setSaveState(true);
+    setRunState('');
+
+    // 命名空间快照（按题恢复）与补全
+    restoreCompletions(q.id);
+    renderVars();
+    hideComplete();
+    if (DT.worker && DT.ready) DT.worker.postMessage({ type: 'reset-ns' });
+
+    // 提示 / 答案
+    $('dt-hint').classList.add('hidden');
+    $('dt-hint').textContent = q.hint || '';
+    $('dt-solution').classList.add('hidden');
+    $('dt-solution').textContent = q.solution || '';
+    $('dt-fill-btn').classList.add('hidden');
+    $('dt-sol-open-btn').classList.remove('hidden');
+
+    // 数据预览
+    DT.currentFiles = q.files || [];
+    $('dt-col-search').value = '';
+    loadPreview(DT.currentFiles);
+
+    // 验收清单
+    $('dt-check-meta').textContent = '0 / ' + (q.checks || []).length;
+    $('dt-checks').innerHTML = (q.checks || []).map(function(c) {
+      return '<div class="dt-check" data-check="' + esc(c.id) + '">' +
+        '<span class="dt-check-icon">○</span>' +
+        '<span class="dt-check-desc">' + esc(c.desc) + '</span></div>';
+    }).join('');
+
+    // 输出区
+    $('dt-result-head').textContent = 'result';
+    $('dt-out-table').innerHTML = '<div class="dt-empty">运行后显示 result 的前若干行</div>';
+    $('dt-out-meta').textContent = 'Out [ ]';
+    $('dt-stdout').textContent = '';
+    $('dt-error').classList.add('hidden');
+    $('dt-error').textContent = '';
+    $('dt-jump-btn').classList.add('hidden');
+    $('dt-diag').open = false;
+    clearChart();
+    setKernel(DT.ready ? 'ready' : 'loading', DT.ready ? '就绪' : '加载中…');
+
+    renderFooter(done);
+  }
+
+  function renderSteps(done) {
+    $('dt-steps').innerHTML = DT.questions.map(function(q, i) {
+      var cls = 'dt-step' + (i === DT.idx ? ' active' : '') + (done[q.id] ? ' done' : '');
+      return '<span class="' + cls + '" role="button" tabindex="0" onclick="dtSelectQ(' + i + ')">' +
+        '<i>' + (i + 1) + '</i><b>' + esc(q.short || q.title) + '</b>' +
+        (done[q.id] ? '<em>✓</em>' : '') + '</span>';
+    }).join('');
+  }
+
+  function renderFooter(done) {
+    var n = DT.questions.length;
+    $('dt-footer-status').textContent = '第 ' + (DT.idx + 1) + ' / ' + n + ' 题 · 已通过 ' +
+      Object.keys(done || doneSet()).length + ' 题';
+  }
+
+  // ---------------------------------------------------------------- 数据预览
+
+  function loadPreview(fileOrFiles) {
+    var files = Array.isArray(fileOrFiles) ? fileOrFiles : (fileOrFiles ? [fileOrFiles] : []);
+    var meta = $('dt-data-meta');
+    var table = $('dt-data-table');
+    var tabs = $('dt-data-tabs');
+    DT.previews = [];
+    DT.previewIndex = 0;
+    DT.preview = null;
+    if (!files.length) {
+      meta.textContent = '';
+      table.innerHTML = '';
+      if (tabs) tabs.innerHTML = '';
+      return;
+    }
+    meta.textContent = '加载中…';
+    table.innerHTML = '<div class="dt-empty">加载中…</div>';
+    if (tabs) tabs.innerHTML = '';
+
+    var token = (DT.previewToken = (DT.previewToken || 0) + 1);
+    Promise.all(files.map(function(f) {
+      return fetch(f, { cache: 'no-store' }).then(function(r) { return r.text(); }).then(function(text) {
+        var rows = parseCsv(text);
+        var head = rows.shift() || [];
+        return { file: f, name: shortName(f), head: head, rows: rows };
+      }).catch(function() {
+        return { file: f, name: shortName(f), head: [], rows: [], error: true };
+      });
+    })).then(function(list) {
+      if (token !== DT.previewToken) return; // 已有更新的预览请求
+      DT.previews = list;
+      renderDataTabs();
+      showPreviewAt(0, '');
+    });
+  }
+
+  function renderDataTabs() {
+    var tabs = $('dt-data-tabs');
+    if (!tabs) return;
+    if (!DT.previews || DT.previews.length <= 1) { tabs.innerHTML = ''; return; }
+    tabs.innerHTML = DT.previews.map(function(p, i) {
+      return '<span class="dt-data-tab' + (i === DT.previewIndex ? ' active' : '') + '" ' +
+        'role="button" tabindex="0" onclick="dtDataTab(' + i + ')" title="' + esc(p.file) + '">' +
+        esc(p.name) + '</span>';
+    }).join('');
+  }
+
+  function showPreviewAt(index, filter) {
+    var p = DT.previews && DT.previews[index];
+    var meta = $('dt-data-meta');
+    var table = $('dt-data-table');
+    if (!p) return;
+    if (p.error) {
+      meta.textContent = '加载失败 · ' + p.name;
+      table.innerHTML = '<div class="dt-empty">预览加载失败</div>';
+      return;
+    }
+    DT.preview = { head: p.head, rows: p.rows };
+    meta.textContent = p.rows.length + ' 行 × ' + p.head.length + ' 列 · ' + p.name;
+    renderPreviewTable(filter || '');
+  }
+
+  window.dtDataTab = function(index) {
+    if (!DT.previews || !DT.previews[index]) return;
+    DT.previewIndex = index;
+    renderDataTabs();
+    showPreviewAt(index, $('dt-col-search') ? $('dt-col-search').value : '');
+  };
+
+  function renderPreviewTable(filter) {
+    var table = $('dt-data-table');
+    if (!DT.preview) return;
+    var head = DT.preview.head;
+    var cols = [];
+    head.forEach(function(h, i) {
+      if (!filter || String(h).indexOf(filter) >= 0) cols.push(i);
+    });
+    if (!cols.length) {
+      table.innerHTML = '<div class="dt-empty">没有匹配的字段</div>';
+      return;
+    }
+    var html = '<table class="dt-table"><thead><tr>' +
+      cols.map(function(i) { return '<th>' + esc(head[i]) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      DT.preview.rows.slice(0, 8).map(function(r) {
+        return '<tr>' + cols.map(function(i) {
+          var v = r[i] == null ? '' : String(r[i]);
+          var show = v.length > 18 ? v.slice(0, 18) + '…' : v;
+          return '<td title="' + esc(v) + '">' + esc(show) + '</td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody></table>';
+    table.innerHTML = html;
+  }
+
+  window.dtFilterCols = function(value) { renderPreviewTable(String(value || '').trim()); };
+
+  // ---------------------------------------------------------------- 补全
+
+  var DF_METHODS = ['agg', 'apply', 'astype', 'at', 'columns', 'count', 'describe', 'drop',
+    'drop_duplicates', 'dropna', 'dtypes', 'fillna', 'filter', 'groupby', 'head', 'iloc',
+    'index', 'isna', 'join', 'loc', 'map', 'max', 'mean', 'median', 'merge', 'min',
+    'nlargest', 'notna', 'nunique', 'pivot_table', 'query', 'reindex', 'rename',
+    'reset_index', 'round', 'sample', 'set_index', 'shape', 'size', 'sort_index',
+    'sort_values', 'sum', 'tail', 'to_dict', 'to_numpy', 'tolist', 'value_counts'];
+  var PD_STATIC = ['DataFrame', 'Series', 'concat', 'crosstab', 'cut', 'date_range',
+    'get_dummies', 'melt', 'merge', 'pivot', 'pivot_table', 'read_csv', 'read_json',
+    'to_datetime', 'to_numeric', 'unique'];
+  var NP_STATIC = ['abs', 'arange', 'array', 'ceil', 'clip', 'concatenate', 'floor',
+    'linspace', 'max', 'mean', 'median', 'min', 'percentile', 'round', 'sqrt', 'std',
+    'sum', 'unique', 'where'];
+  var KEYWORDS = ['for', 'in', 'if', 'elif', 'else', 'while', 'def', 'return', 'import',
+    'from', 'as', 'with', 'try', 'except', 'None', 'True', 'False', 'and', 'or', 'not',
+    'len', 'range', 'print'];
+
+  function startsWithCI(text, prefix) {
+    return String(text).toLowerCase().indexOf(String(prefix).toLowerCase()) === 0;
+  }
+
+  // 模块候选排序：read_* → 常用构造/转换 → 其余
+  function apiRank(name) {
+    if (name === 'read_csv') return 0;
+    if (/^read_/.test(name)) return 1;
+    if (['DataFrame', 'Series', 'concat', 'merge', 'to_datetime', 'to_numeric',
+      'date_range', 'cut', 'get_dummies', 'pivot_table', 'melt'].indexOf(name) >= 0) return 2;
+    return 3;
+  }
+
+  function findVar(name) {
+    var list = (DT.completions && DT.completions.vars) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i];
+    return null;
+  }
+
+  function columnsOf(name) {
+    var v = findVar(name);
+    return (v && v.columns) ? v.columns : [];
+  }
+
+  function moduleList(name) {
+    var mods = (DT.completions && DT.completions.modules) || {};
+    var list = mods[name];
+    if (list && list.length) return list;
+    return name === 'pd' ? PD_STATIC : NP_STATIC;
+  }
+
+  function lineStartOf(value, pos) {
+    return value.lastIndexOf('\n', pos - 1) + 1;
+  }
+
+  function openQuoteAt(line) {
+    var q = null;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (q) { if (c === q) q = null; }
+      else if (c === '"' || c === "'") q = c;
+    }
+    return q;
+  }
+
+  function completionContext() {
+    var ta = $('dt-code');
+    var pos = ta.selectionStart;
+    if (pos !== ta.selectionEnd) return null;
+    var value = ta.value;
+    var lsi = lineStartOf(value, pos);
+    var line = value.slice(lsi, pos);
+
+    var quote = openQuoteAt(line);
+    if (quote) {
+      var qStartInLine = line.lastIndexOf(quote);
+      var beforeQuote = line.slice(0, qStartInLine);
+      var typed = line.slice(qStartInLine + 1);
+      var bracket = beforeQuote.match(/([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*(?:\.\s*(?:loc|iloc))?\s*\[\s*$/);
+      if (bracket && columnsOf(bracket[1]).length) {
+        return {
+          kind: 'column', varName: bracket[1], prefix: typed, quote: quote,
+          start: lsi + qStartInLine + 1, end: pos
+        };
+      }
+      return { kind: 'path', prefix: typed, quote: quote, start: lsi + qStartInLine + 1, end: pos };
+    }
+
+    var member = line.match(/([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\.([A-Za-z_\u4e00-\u9fa5]*)$/);
+    if (member) {
+      return { kind: 'member', varName: member[1], prefix: member[2], start: pos - member[2].length, end: pos };
+    }
+    var word = line.match(/([A-Za-z_\u4e00-\u9fa5]\w*)$/);
+    if (word) return { kind: 'word', prefix: word[1], start: pos - word[1].length, end: pos };
+    if (/[.\[]$/.test(line)) {
+      return { kind: 'member-empty', varName: '', prefix: '', start: pos, end: pos };
+    }
+    return null;
+  }
+
+  function buildItems(ctx) {
+    var items = [];
+    if (!ctx) return items;
+    var i;
+    if (ctx.kind === 'path') {
+      var files = (DT.questions[DT.idx].files || []);
+      for (i = 0; i < files.length; i++) {
+        if (!ctx.prefix || files[i].toLowerCase().indexOf(ctx.prefix.toLowerCase()) >= 0) {
+          items.push({ label: files[i], insert: files[i], type: 'file' });
+        }
+      }
+      return items;
+    }
+    if (ctx.kind === 'column') {
+      columnsOf(ctx.varName).forEach(function(c) {
+        if (startsWithCI(c, ctx.prefix)) items.push({ label: c, insert: c, type: 'col' });
+      });
+      return items;
+    }
+    if (ctx.kind === 'member') {
+      var v = findVar(ctx.varName);
+      if (v && v.type === 'DataFrame') {
+        (v.columns || []).forEach(function(c) {
+          if (startsWithCI(c, ctx.prefix) && /^[A-Za-z_\u4e00-\u9fa5]\w*$/.test(c)) {
+            items.push({ label: c, insert: c, type: 'col' });
+          }
+        });
+        DF_METHODS.forEach(function(m) {
+          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn' });
+        });
+      } else if (ctx.varName === 'pd' || ctx.varName === 'np') {
+        var mods = moduleList(ctx.varName).filter(function(m) { return startsWithCI(m, ctx.prefix); });
+        mods.sort(function(a, b) {
+          var d = apiRank(a) - apiRank(b);
+          return d !== 0 ? d : a.localeCompare(b);
+        });
+        mods.forEach(function(m) { items.push({ label: m, insert: m, type: 'api' }); });
+      } else if (v) {
+        DF_METHODS.forEach(function(m) {
+          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn' });
+        });
+      }
+      return items;
+    }
+    // word / member-empty：变量、模块、关键字
+    var vars = (DT.completions && DT.completions.vars) || [];
+    for (i = 0; i < vars.length; i++) {
+      if (startsWithCI(vars[i].name, ctx.prefix)) {
+        items.push({
+          label: vars[i].name,
+          insert: vars[i].name,
+          type: vars[i].type === 'DataFrame' ? 'df' : vars[i].type.toLowerCase()
+        });
+      }
+    }
+    ['pd', 'np'].forEach(function(m) {
+      if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'mod' });
+    });
+    KEYWORDS.forEach(function(k) {
+      if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'kw' });
+    });
+    return items;
+  }
+
+  function charWidth(ta) {
+    var st = getComputedStyle(ta);
+    var canvas = DT._measure || (DT._measure = document.createElement('canvas'));
+    var ctx = canvas.getContext('2d');
+    ctx.font = st.fontSize + ' ' + st.fontFamily;
+    return ctx.measureText('M').width;
+  }
+
+  function caretPoint(ta, pos) {
+    var st = getComputedStyle(ta);
+    var lh = parseFloat(st.lineHeight) || 21;
+    var pl = parseFloat(st.paddingLeft) || 0;
+    var pt = parseFloat(st.paddingTop) || 0;
+    var before = ta.value.slice(0, pos);
+    var lines = before.split('\n');
+    var row = lines.length - 1;
+    var col = lines[lines.length - 1].length;
+    return {
+      x: ta.offsetLeft + pl + col * charWidth(ta) - ta.scrollLeft,
+      y: ta.offsetTop + pt + (row + 1) * lh - ta.scrollTop
+    };
+  }
+
+  function renderComplete(items, ctx) {
+    var box = $('dt-complete');
+    if (!box) return;
+    items = items.slice(0, 80);
+    DT.compItems = items;
+    DT.compContext = ctx;
+    DT.compIndex = 0;
+    DT.compOpen = true;
+    box.innerHTML = items.map(function(it, i) {
+      return '<div class="dt-comp-item' + (i === 0 ? ' active' : '') + '" data-i="' + i + '" role="option">' +
+        '<span class="dt-comp-label">' + esc(it.label) + '</span>' +
+        '<span class="dt-comp-type">' + esc(it.type) + '</span></div>';
+    }).join('');
+    box.classList.remove('hidden');
+
+    var ta = $('dt-code');
+    var p = caretPoint(ta, ctx.end);
+    var wrap = box.offsetParent || ta.parentNode;
+    var maxX = (wrap.clientWidth || 600) - 250;
+    box.style.left = Math.max(8, Math.min(p.x, maxX)) + 'px';
+    var boxH = 208;
+    var top = p.y;
+    if (top + boxH > ta.offsetTop + ta.clientHeight) {
+      top = Math.max(ta.offsetTop, p.y - boxH - 26);
+    }
+    box.style.top = top + 'px';
+
+    Array.prototype.forEach.call(box.querySelectorAll('.dt-comp-item'), function(el) {
+      el.onclick = function() { acceptCompletion(parseInt(el.dataset.i, 10)); };
+      el.onmousedown = function(e) { e.preventDefault(); };
+    });
+  }
+
+  function hideComplete() {
+    var box = $('dt-complete');
+    if (box) box.classList.add('hidden');
+    DT.compOpen = false;
+    DT.compItems = [];
+    DT.compContext = null;
+  }
+
+  function moveComplete(step) {
+    if (!DT.compOpen || !DT.compItems.length) return;
+    DT.compIndex = (DT.compIndex + step + DT.compItems.length) % DT.compItems.length;
+    var box = $('dt-complete');
+    Array.prototype.forEach.call(box.querySelectorAll('.dt-comp-item'), function(el, i) {
+      el.classList.toggle('active', i === DT.compIndex);
+    });
+    var active = box.querySelector('.dt-comp-item.active');
+    if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+  }
+
+  function acceptCompletion(index) {
+    var item = DT.compItems[index];
+    var ctx = DT.compContext;
+    if (!item || !ctx) return;
+    var ta = $('dt-code');
+    var text = item.insert;
+    if (ctx.kind === 'path' || ctx.kind === 'column') {
+      if (ta.value.charAt(ctx.end) !== ctx.quote) text += ctx.quote;
+    }
+    // 使用 textarea 原生 setRangeText，保留浏览器自身的撤销栈与光标行为
+    DT.suppressComp = true;
+    ta.setRangeText(text, ctx.start, ctx.end, 'end');
+    ta.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }));
+    DT.suppressComp = false;
+    hideComplete();
+    ta.focus();
+  }
+
+  function maybeComplete(force) {
+    var ctx = completionContext();
+    if (!ctx) { if (DT.compOpen) hideComplete(); return; }
+    if (!force && ctx.kind === 'word' && ctx.prefix.length < 2) {
+      if (DT.compOpen) hideComplete();
+      return;
+    }
+    var items = buildItems(ctx);
+    if (!items.length) { if (DT.compOpen) hideComplete(); return; }
+    renderComplete(items, ctx);
+  }
+
+  window.dtRefreshNs = function() {
+    var meta = $('dt-vars-meta');
+    if (meta) meta.textContent = '刷新中…';
+    if (!DT.worker || !DT.ready) {
+      ensureWorker().then(function() { DT.worker.postMessage({ type: 'inspect' }); })
+        .catch(function() { if (meta) meta.textContent = '运行环境未就绪'; });
+      return;
+    }
+    DT.worker.postMessage({ type: 'inspect' });
+  };
+
+  function renderVars() {
+    var box = $('dt-vars');
+    var meta = $('dt-vars-meta');
+    if (!box) return;
+    var vars = (DT.completions && DT.completions.vars) || [];
+    if (!vars.length) {
+      if (meta) meta.textContent = '';
+      box.innerHTML = '<div class="dt-empty">运行一次后显示变量与类型</div>';
+      return;
+    }
+    if (meta) meta.textContent = vars.length + ' 个';
+    box.innerHTML = vars.map(function(v) {
+      return '<span class="dt-var-chip"><b>' + esc(v.name) + '</b><em>' + esc(v.type) + '</em>' +
+        (v.columns && v.columns.length ? '<i>' + v.columns.length + ' 列</i>' : '') + '</span>';
+    }).join('');
+  }
+
+  function applyCompletions(data, fromInspect) {
+    if (!data) return;
+    // 手动刷新时，运行环境可能已被重置（例如刷新页面后）；此时保留上次缓存并提示
+    if (fromInspect && (!data.vars || !data.vars.length) &&
+        ((DT.completions && DT.completions.vars || []).length)) {
+      var meta = $('dt-vars-meta');
+      if (meta) meta.textContent = '运行时暂无变量（显示上次缓存）';
+      return;
+    }
+    DT.completions = data;
+    renderVars();
+    var q = DT.questions[DT.idx];
+    if (q) {
+      try { localStorage.setItem(DT.nsPrefix + q.id, JSON.stringify(data)); } catch (e) {}
+    }
+  }
+
+  function restoreCompletions(qid) {
+    var raw = null;
+    try { raw = localStorage.getItem(DT.nsPrefix + qid); } catch (e) {}
+    if (raw) {
+      try { DT.completions = JSON.parse(raw); } catch (e) { DT.completions = null; }
+    } else {
+      DT.completions = { vars: [], modules: { pd: [], np: [] }, ts: 0 };
+    }
+    if (!DT.completions) DT.completions = { vars: [], modules: { pd: [], np: [] }, ts: 0 };
+  }
+
+  // ---------------------------------------------------------------- 编辑器
+
+  function syncGutter() {
+    var ta = $('dt-code');
+    var gutter = $('dt-gutter');
+    if (!ta || !gutter) return;
+    var lines = ta.value.split('\n').length;
+    var html = '';
+    for (var i = 1; i <= Math.max(lines, 1); i++) html += '<div>' + i + '</div>';
+    gutter.innerHTML = html;
+    gutter.scrollTop = ta.scrollTop;
+  }
+
+  function persistDraft() {
+    var q = DT.questions[DT.idx];
+    if (!q) return;
+    try { localStorage.setItem(DT.draftPrefix + q.id, $('dt-code').value); } catch (e) {}
+    setSaveState(true);
+  }
+
+  function initEditor() {
+    var ta = $('dt-code');
+    if (!ta) return;
+    ta.addEventListener('input', function() {
+      syncGutter();
+      setSaveState(false);
+      if (DT.saveTimer) clearTimeout(DT.saveTimer);
+      DT.saveTimer = setTimeout(persistDraft, 600);
+
+      if (DT.suppressComp) return;
+      if (DT.compOpen) {
+        maybeComplete(false);
+        return;
+      }
+      var ch = ta.value.charAt(ta.selectionStart - 1);
+      if (ch === '.' || ch === '[' || ch === "'" || ch === '"') maybeComplete(false);
+    });
+    ta.addEventListener('blur', function() {
+      setTimeout(function() {
+        var box = $('dt-complete');
+        if (box && box.matches(':hover')) return;
+        hideComplete();
+      }, 120);
+    });
+    ta.addEventListener('scroll', function() {
+      syncGutter();
+      if (DT.compOpen) hideComplete();
+    });
+    ta.addEventListener('keydown', function(e) {
+      // 补全弹窗优先
+      if (DT.compOpen) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); moveComplete(1); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); moveComplete(-1); return; }
+        if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); acceptCompletion(DT.compIndex); return; }
+        if (e.key === 'Escape') { e.preventDefault(); hideComplete(); return; }
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === ' ' || e.code === 'Space')) {
+        e.preventDefault();
+        maybeComplete(true);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        hideComplete();
+        dtRun();
+        return;
+      }
+      if (e.key === 'Tab' && !e.shiftKey) {
+        var hasSel = ta.selectionStart !== ta.selectionEnd;
+        var lstart = ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1;
+        var lineHead = /^\s*$/.test(ta.value.slice(lstart, ta.selectionStart));
+        if (!hasSel && !lineHead) {
+          var ctx0 = completionContext();
+          if (ctx0 && buildItems(ctx0).length) {
+            e.preventDefault();
+            maybeComplete(true);
+            return;
+          }
+        }
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          var s = ta.selectionStart;
+          var lineStart = ta.value.lastIndexOf('\n', s - 1) + 1;
+          var cut = ta.value.slice(lineStart, s).match(/^ {1,4}/);
+          if (cut) {
+            var n = cut[0].length;
+            ta.value = ta.value.slice(0, lineStart) + ta.value.slice(lineStart + n);
+            ta.selectionStart = ta.selectionEnd = s - n;
+          }
+        } else {
+          var p = ta.selectionStart;
+          ta.value = ta.value.slice(0, p) + '    ' + ta.value.slice(ta.selectionEnd);
+          ta.selectionStart = ta.selectionEnd = p + 4;
+        }
+        syncGutter();
+        return;
+      }
+      if (e.key === 'Enter') {
+        var pos = ta.selectionStart;
+        var before = ta.value.slice(0, pos);
+        var line = before.slice(before.lastIndexOf('\n') + 1);
+        var indent = (line.match(/^\s*/) || [''])[0];
+        if (/:\s*$/.test(line)) indent += '    ';
+        if (indent) {
+          e.preventDefault();
+          ta.value = before + '\n' + indent + ta.value.slice(ta.selectionEnd);
+          ta.selectionStart = ta.selectionEnd = pos + 1 + indent.length;
+          syncGutter();
+        }
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------- 随机实战（Catalog 驱动）
+
+  var CHART_NAMES = { bar: '柱状图', line: '折线图', pie: '饼图', scatter: '散点图' };
+  var RANDOM_TOL = 0.02;
+
+  function chartNames(list) {
+    return (list || []).map(function(t) { return CHART_NAMES[t] || t; }).join(' / ');
+  }
+
+  function randomChecks() {
+    return [
+      { id: 'c1', desc: '生成了 result（DataFrame），列与参考一致' },
+      { id: 'c2', desc: '数据计算正确（数值容差 0.02）' },
+      { id: 'c3', desc: '图表类型符合需求' },
+      { id: 'c4', desc: 'X 轴 / 类别与结果对应' },
+      { id: 'c5', desc: '数据系列与结果对应' }
+    ];
+  }
+
+  var lastRandomAt = 0;
+
+  function newRandomTask() {
+    // 防抖：避免卡片点击与键盘事件同时触发导致进题即被换掉
+    var now = Date.now();
+    if (now - lastRandomAt < 400) return;
+    lastRandomAt = now;
+    if (typeof window.DTBuildSpec !== 'function') {
+      failMessage('生成器未加载（data/datatask/catalog.js）');
+      return;
+    }
+    var built = window.DTBuildSpec();
+    DT.spec = built.spec;
+    DT.meta = built.meta;
+    DT.expected = null;
+    DT.execCount = 0;
+    DT.errorLine = null;
+
+    renderRandomShell(built);
+
+    ensureWorker().then(function() {
+      DT.onGenResult = handleGenResult;
+      DT.genToken = (DT.genToken || 0) + 1;
+      DT.lastGenMsg = {
+        type: 'gen', spec: built.spec, files: built.meta.files, token: DT.genToken
+      };
+      DT.genTries = 0;
+      DT.worker.postMessage(DT.lastGenMsg);
+    }).catch(function() {});
+  }
+
+  function renderRandomShell(built) {
+    var meta = built.meta;
+    var intentLabel = (window.DT_CATALOG && window.DT_CATALOG.intents[built.spec.intent])
+      ? window.DT_CATALOG.intents[built.spec.intent].label : built.spec.intent;
+    DT.intentLabel = intentLabel;
+
+    $('dt-title').textContent = '随机实战 · ' + intentLabel;
+    $('dt-sub').textContent = '随机生成 · ' + meta.difficulty + ' · 正在计算参考结果…';
+    $('dt-steps').innerHTML =
+      '<span class="dt-step active"><i>R</i><b>' + esc(intentLabel) + '</b></span>' +
+      '<span class="dt-step" role="button" tabindex="0" onclick="dtNewRandom()"><i>↻</i><b>换一题</b></span>';
+
+    var orderNote = meta.ordered ? '结果需按需求中指定的顺序排列。' : '行的顺序不限。';
+    $('dt-goal').innerHTML = '<p>' + esc(meta.title).replace(/\n/g, '<br>') + '</p>' +
+      '<p>允许的图表类型：' + esc(chartNames(meta.allowed)) + '。' + esc(orderNote) + '</p>';
+    $('dt-outputs').innerHTML = (meta.outputs || []).map(function(d, i) {
+      return '<div class="dt-output-item"><code>' + (i === 0 ? 'result' : 'option') + '</code>' +
+        '<span>' + esc(d.replace(/^(result|option)：/, '')) + '</span></div>';
+    }).join('');
+    $('dt-files').innerHTML = (meta.files || []).map(function(f) {
+      return '<span class="dt-file-chip" title="' + esc(f) + '">' + esc(shortName(f)) + '</span>';
+    }).join('');
+
+    $('dt-code').value = '';
+    syncGutter();
+    setSaveState(true);
+    setRunState('');
+    hideComplete();
+    restoreCompletions('__random__');
+    renderVars();
+    if (DT.worker && DT.ready) DT.worker.postMessage({ type: 'reset-ns' });
+
+    $('dt-col-search').value = '';
+    DT.currentFiles = meta.files || [];
+    loadPreview(DT.currentFiles);
+
+    $('dt-check-meta').textContent = '0 / 5';
+    $('dt-checks').innerHTML = randomChecks().map(function(c) {
+      return '<div class="dt-check" data-check="' + c.id + '">' +
+        '<span class="dt-check-icon">○</span><span class="dt-check-desc">' + esc(c.desc) + '</span></div>';
+    }).join('');
+
+    $('dt-result-head').textContent = 'result';
+    $('dt-out-table').innerHTML = '<div class="dt-empty">运行后显示 result 的前若干行</div>';
+    $('dt-out-meta').textContent = 'Out [ ]';
+    $('dt-stdout').textContent = '';
+    $('dt-error').classList.add('hidden');
+    $('dt-error').textContent = '';
+    $('dt-jump-btn').classList.add('hidden');
+    $('dt-diag').open = false;
+    clearChart();
+    $('dt-footer-status').textContent = '随机实战 · 本次已完成 ' + DT.randomSolved + ' 题';
+  }
+
+  function handleGenResult(payload) {
+    if (!payload.ok) {
+      if ((DT.genTries || 0) < 2 && DT.lastGenMsg && DT.worker) {
+        DT.genTries = (DT.genTries || 0) + 1;
+        $('dt-sub').textContent = '参考结果生成中…（第 ' + DT.genTries + ' 次重试）';
+        setTimeout(function() { DT.worker.postMessage(DT.lastGenMsg); }, 800);
+        return;
+      }
+      DT.expected = null;
+      var why = (payload.error && payload.error.message) ? payload.error.message.slice(0, 80) : '未知错误';
+      $('dt-sub').textContent = '参考结果生成失败：' + why;
+      setRunState('✗ 参考解执行失败', 'fail');
+      showError(payload.error || { message: '参考解执行失败' });
+      return;
+    }
+    DT.genTries = 0;
+    DT.expected = payload;
+    var diff = DT.meta ? DT.meta.difficulty : '';
+    $('dt-sub').textContent = '随机生成 · ' + diff + ' · 参考结果已就绪（' +
+      (payload.rows ? payload.rows.length : 0) + ' 行）';
+    setRunState('参考结果已就绪', 'ok');
+  }
+
+  function approxEqual(a, b) {
+    if (typeof b === 'number') {
+      return typeof a === 'number' && Math.abs(a - b) <= RANDOM_TOL;
+    }
+    return String(a) === String(b);
+  }
+
+  function rowsMatch(actual, expected, ordered) {
+    if (!actual || !expected || actual.length !== expected.length) {
+      return { ok: false, detail: '行数不一致：期望 ' + (expected ? expected.length : 0) + ' 行，实际 ' + (actual ? actual.length : 0) + ' 行' };
+    }
+    var a = actual.map(function(r) { return r.slice(); });
+    var e = expected.map(function(r) { return r.slice(); });
+    if (!ordered) {
+      var key = function(r) { return String(r[0]); };
+      a.sort(function(x, y) { return key(x) < key(y) ? -1 : key(x) > key(y) ? 1 : 0; });
+      e.sort(function(x, y) { return key(x) < key(y) ? -1 : key(x) > key(y) ? 1 : 0; });
+    }
+    for (var i = 0; i < e.length; i++) {
+      for (var j = 0; j < e[i].length; j++) {
+        if (!approxEqual(a[i][j], e[i][j])) {
+          return {
+            ok: false,
+            detail: '第 ' + (i + 1) + ' 行第 ' + (j + 1) + ' 列：期望 ' + e[i][j] + '，实际 ' + JSON.stringify(a[i][j])
+          };
+        }
+      }
+    }
+    return { ok: true, detail: '' };
+  }
+
+  function seriesList(option) {
+    var s = option && option.series;
+    return Array.isArray(s) ? s : (s ? [s] : []);
+  }
+
+  function xList(option) {
+    var x = option && option.xAxis;
+    var ax = Array.isArray(x) ? x[0] : x;
+    return (ax && ax.data) || [];
+  }
+
+  function judgeRandom(payload) {
+    var exp = DT.expected;
+    var meta = DT.meta || {};
+    var verdicts = {};
+
+    if (!exp) {
+      randomChecks().forEach(function(c) { verdicts[c.id] = { ok: false, detail: '参考结果未就绪，请稍候重试' }; });
+    } else {
+      var cols = (payload.preview && payload.preview.columns) || [];
+      var colOk = cols.length === exp.columns.length && cols.every(function(c, i) { return c === exp.columns[i]; });
+      verdicts.c1 = colOk
+        ? { ok: true, detail: '' }
+        : { ok: false, detail: '列不一致：期望 [' + exp.columns.join(', ') + ']，实际 [' + cols.join(', ') + ']' };
+
+      verdicts.c2 = rowsMatch(payload.rows, exp.rows, !!meta.ordered);
+
+      var option = payload.chart;
+      var allowed = meta.allowed || [];
+      var series = seriesList(option);
+      var type = series[0] && series[0].type;
+      verdicts.c3 = (option && type && allowed.indexOf(type) >= 0)
+        ? { ok: true, detail: '' }
+        : { ok: false, detail: '图表类型需要是 ' + allowed.join(' / ') + '，实际 ' + JSON.stringify(type || null) };
+
+      var expChart = exp.chart || {};
+      if (expChart.type === 'pie') {
+        var want = expChart.data || [];
+        var got = (series[0] && series[0].data) || [];
+        var gotMap = {};
+        got.forEach(function(d) { if (d && d.name != null) gotMap[String(d.name)] = d.value; });
+        var missing = want.filter(function(d) { return gotMap[String(d.name)] === undefined; });
+        verdicts.c4 = missing.length
+          ? { ok: false, detail: '饼图缺少类别：' + missing.map(function(d) { return d.name; }).join('、') }
+          : { ok: true, detail: '' };
+        var bad = want.filter(function(d) { return !approxEqual(gotMap[String(d.name)], d.value); });
+        verdicts.c5 = bad.length
+          ? { ok: false, detail: '「' + bad[0].name + '」数值：期望 ' + bad[0].value + '，实际 ' + JSON.stringify(gotMap[String(bad[0].name)]) }
+          : { ok: true, detail: '' };
+      } else if (expChart.type === 'scatter') {
+        var ptsWant = (expChart.data || []).slice().sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
+        var ptsGot = ((series[0] && series[0].data) || []).slice().sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
+        var same = ptsWant.length === ptsGot.length && ptsWant.every(function(p, i) {
+          return approxEqual(ptsGot[i] && ptsGot[i][0], p[0]) && approxEqual(ptsGot[i] && ptsGot[i][1], p[1]);
+        });
+        verdicts.c4 = same ? { ok: true, detail: '' } : { ok: false, detail: '散点与参考不一致（点数量或坐标不同）' };
+        verdicts.c5 = same ? { ok: true, detail: '' } : { ok: false, detail: '系列数据与结果不对应' };
+      } else {
+        var xw = expChart.x || [];
+        var xg = xList(option);
+        verdicts.c4 = (xg.length === xw.length && xw.every(function(v, i) { return String(xg[i]) === String(v); }))
+          ? { ok: true, detail: '' }
+          : { ok: false, detail: 'X 轴与参考不一致' };
+
+        var wantSeries = expChart.series || [];
+        var okSeries = series.length === wantSeries.length;
+        var detail = '';
+        if (!okSeries) {
+          detail = '系列数量：期望 ' + wantSeries.length + '，实际 ' + series.length;
+        } else {
+          for (var si = 0; si < wantSeries.length && okSeries; si++) {
+            var wd = wantSeries[si].data || [];
+            var gd = (series[si] && series[si].data) || [];
+            if (wd.length !== gd.length) {
+              okSeries = false; detail = '第 ' + (si + 1) + ' 条系列长度：期望 ' + wd.length + '，实际 ' + gd.length;
+            } else {
+              for (var di = 0; di < wd.length; di++) {
+                if (!approxEqual(gd[di], wd[di])) {
+                  okSeries = false;
+                  detail = '第 ' + (si + 1) + ' 条系列第 ' + (di + 1) + ' 个值：期望 ' + wd[di] + '，实际 ' + gd[di];
+                  break;
+                }
+              }
+            }
+          }
+        }
+        verdicts.c5 = { ok: okSeries, detail: detail };
+      }
+    }
+
+    var pass = 0;
+    randomChecks().forEach(function(c) {
+      var v = verdicts[c.id] || { ok: false, detail: '' };
+      if (v.ok) pass++;
+      updateCheck(c.id, v.ok, v.detail);
+    });
+    $('dt-check-meta').textContent = pass + ' / 5';
+
+    if (pass === 5) {
+      DT.randomSolved++;
+      $('dt-footer-status').textContent = '随机实战 · 本次已完成 ' + DT.randomSolved + ' 题';
+      $('dt-sub').textContent = '已完成本题 · 可点"换一题"继续';
+    }
+    return pass;
+  }
+
+  // ---------------------------------------------------------------- 运行
+
+  function setRunning(on) {
+    DT.running = on;
+    var btn = $('dt-run');
+    if (btn) {
+      btn.disabled = on;
+      btn.innerHTML = on ? '运行中…' : '运行 <kbd>Ctrl</kbd><kbd>Enter</kbd>';
+    }
+    if (on) setRunState('运行中…', 'running');
+  }
+
+  function dtRun() {
+    if (DT.running) return;
+    var q = DT.questions[DT.idx];
+    if (!q) return;
+    var code = $('dt-code').value;
+    if (!code.trim()) {
+      setRunState('✗ 还没有代码', 'fail');
+      return;
+    }
+    if (DT.saveTimer) { clearTimeout(DT.saveTimer); persistDraft(); }
+
+    $('dt-error').classList.add('hidden');
+    $('dt-error').textContent = '';
+    $('dt-jump-btn').classList.add('hidden');
+    setRunning(true);
+    setProgress('准备运行…', null);
+
+    ensureWorker().then(function() {
+      DT.onResult = function(payload) {
+        if (DT.timer) { clearTimeout(DT.timer); DT.timer = null; }
+        setRunning(false);
+        hideProgress();
+        renderResult(payload);
+      };
+      DT.timer = setTimeout(function() {
+        DT.onResult = null;
+        resetWorker();
+        setRunning(false);
+        hideProgress();
+        ensureWorker().catch(function() {});
+        setRunState('✗ 运行超时（>12s）', 'fail');
+        failMessage('运行超时（超过 12 秒），运行环境已重启。请检查是否有死循环或超大数据量。');
+      }, 12000);
+      DT.worker.postMessage({
+        type: 'run',
+        code: code,
+        files: q.files || [],
+        checks: q.checks || []
+      });
+    }).catch(function(err) {
+      if (DT.timer) { clearTimeout(DT.timer); DT.timer = null; }
+      setRunning(false);
+      hideProgress();
+      failMessage('运行环境未就绪：' + (err.message || err));
+    });
+  }
+
+  // ---------------------------------------------------------------- 结果
+
+  function renderResult(payload) {
+    DT.lastPayload = payload;
+    DT.execCount++;
+    if (payload.completions) applyCompletions(payload.completions);
+    $('dt-out-meta').textContent = 'Out [' + DT.execCount + '] · ' + nowTime();
+    $('dt-stdout').textContent = payload.stdout || '';
+
+    if (!payload.ok) {
+      var err = payload.error || { message: '执行失败' };
+      showError(err);
+      (payload.checks || []).forEach(function(c) { updateCheck(c.id, false, '未执行'); });
+      setRunState('✗ 运行出错', 'fail');
+      markCheckMeta(0);
+      return;
+    }
+
+    if (DT.mode === 'random') {
+      var rp = judgeRandom(payload);
+      renderResultTable(payload.preview, payload.stdout);
+      if (payload.chart && DT.realtime) renderChart(payload.chart);
+      else if (DT.realtime) clearChart();
+      var rElapsed = payload.elapsed != null ? (payload.elapsed / 1000).toFixed(1) + 's' : '';
+      setRunState(rp + '/5 通过' + (rElapsed ? ' · ' + rElapsed : ''), rp === 5 ? 'ok' : 'fail');
+      setKernel(rp === 5 ? 'ok' : 'ready', rp === 5 ? '全部通过' : '就绪');
+      if (rp < 5) {
+        var failedR = [];
+        randomChecks().forEach(function(c) {
+          var el = document.querySelector('.dt-check[data-check="' + c.id + '"]');
+          if (el && el.classList.contains('failed')) {
+            var d = el.querySelector('.dt-detail');
+            failedR.push('· ' + c.desc + (d && d.textContent ? '：' + d.textContent : ''));
+          }
+        });
+        $('dt-error').classList.remove('hidden');
+        $('dt-error').textContent = '检查未通过（' + (5 - rp) + ' 项）：\n' + failedR.join('\n');
+        $('dt-diag').open = true;
+      } else {
+        $('dt-error').classList.add('hidden');
+        $('dt-error').textContent = '';
+      }
+      return;
+    }
+
+    var pass = 0;
+    var total = (payload.checks || []).length;
+    (payload.checks || []).forEach(function(item) {
+      var check = (DT.questions[DT.idx].checks || []).filter(function(c) { return c.id === item.id; })[0];
+      if (!check) return;
+      var verdict = compare(check, item.value);
+      if (verdict.passed) pass++;
+      updateCheck(item.id, verdict.passed, verdict.detail);
+    });
+    markCheckMeta(pass);
+
+    var elapsed = payload.elapsed != null ? (payload.elapsed / 1000).toFixed(1) + 's' : '';
+    setRunState(pass + '/' + total + ' 通过' + (elapsed ? ' · ' + elapsed : ''),
+      pass === total ? 'ok' : 'fail');
+    setKernel(pass === total && total ? 'ok' : 'ready', pass === total && total ? '全部通过' : '就绪');
+
+    // 断言失败时也给出可见入口：展开诊断区并列出未通过项
+    if (pass < total) {
+      var failed = (payload.checks || []).filter(function(item) {
+        var el = document.querySelector('.dt-check[data-check="' + item.id + '"]');
+        return el && el.classList.contains('failed');
+      }).map(function(item) {
+        var d = document.querySelector('.dt-check[data-check="' + item.id + '"] .dt-detail');
+        return '· ' + item.desc + (d && d.textContent ? '：' + d.textContent : '');
+      });
+      var box = $('dt-error');
+      box.classList.remove('hidden');
+      box.textContent = '检查未通过（' + (total - pass) + ' 项）：\n' + failed.join('\n');
+      $('dt-diag').open = true;
+      $('dt-jump-btn').classList.add('hidden');
+    } else {
+      $('dt-error').classList.add('hidden');
+      $('dt-jump-btn').classList.add('hidden');
+      if ($('dt-diag').open) $('dt-diag').open = false;
+    }
+
+    renderResultTable(payload.preview, payload.stdout);
+    if (payload.chart && DT.realtime) renderChart(payload.chart);
+    else if (DT.realtime) clearChart();
+
+    if (pass === total && total > 0) {
+      var q = DT.questions[DT.idx];
+      try { localStorage.setItem(DT.donePrefix + q.id, '1'); } catch (e) {}
+      renderSteps(doneSet());
+      renderFooter(doneSet());
+      $('dt-sub').textContent = '第 ' + (DT.idx + 1) + ' / ' + DT.questions.length + ' 题 · ' +
+        q.level + ' · 已完成 ' + doneCount() + ' 题';
+    }
+  }
+
+  function markCheckMeta(pass) {
+    var total = (DT.questions[DT.idx].checks || []).length;
+    $('dt-check-meta').textContent = pass + ' / ' + total;
+  }
+
+  function updateCheck(id, passed, detail) {
+    var el = document.querySelector('.dt-check[data-check="' + id + '"]');
+    if (!el) return;
+    el.classList.toggle('passed', !!passed);
+    el.classList.toggle('failed', !passed);
+    el.querySelector('.dt-check-icon').textContent = passed ? '✓' : '✗';
+    var d = el.querySelector('.dt-detail');
+    if (!passed && detail) {
+      if (!d) { d = document.createElement('div'); d.className = 'dt-detail'; el.appendChild(d); }
+      d.textContent = detail;
+    } else if (d) d.remove();
+  }
+
+  function renderResultTable(preview, stdout) {
+    var holder = $('dt-out-table');
+    if (!preview) {
+      // 没有 result 时，把 print 的内容直接显示出来（Jupyter 单元格行为）
+      if (stdout && stdout.trim()) {
+        $('dt-result-head').textContent = '标准输出（未找到 result）';
+        holder.innerHTML = '<pre class="dt-stdout-inline">' + esc(stdout) + '</pre>';
+      } else {
+        $('dt-result-head').textContent = 'result';
+        holder.innerHTML = '<div class="dt-empty">没有找到变量 result（需要输出名为 result 的 DataFrame）</div>';
+      }
+      return;
+    }
+    $('dt-result-head').textContent = 'result · ' + (preview.total != null ? preview.total + ' 行' : '');
+    holder.innerHTML = '<table class="dt-table"><thead><tr>' +
+      preview.columns.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      preview.rows.map(function(r) {
+        return '<tr>' + r.map(function(c) {
+          var v = typeof c === 'number' ? (Math.round(c * 10000) / 10000) : c;
+          return '<td>' + esc(v) + '</td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function showError(error) {
+    var box = $('dt-error');
+    box.classList.remove('hidden');
+    var parts = [];
+    parts.push(error.type ? (error.type + ': ' + error.message) : (error.message || '未知错误'));
+    if (error.trace) parts.push('\n' + error.trace);
+    box.textContent = parts.join('');
+    $('dt-diag').open = true;
+
+    var trace = String(error.trace || '');
+    var m = trace.match(/File "solution\.py", line (\d+)/) || trace.match(/line (\d+)/);
+    DT.errorLine = m ? parseInt(m[1], 10) : null;
+    var jump = $('dt-jump-btn');
+    if (DT.errorLine) {
+      jump.textContent = '定位到第 ' + DT.errorLine + ' 行';
+      jump.classList.remove('hidden');
+    } else {
+      jump.classList.add('hidden');
+    }
+  }
+
+  window.dtJumpToError = function() {
+    var ta = $('dt-code');
+    var n = DT.errorLine;
+    if (!ta || !n) return;
+    var lines = ta.value.split('\n');
+    var start = 0;
+    for (var i = 0; i < n - 1 && i < lines.length; i++) start += lines[i].length + 1;
+    ta.focus();
+    ta.setSelectionRange(start, start + (lines[n - 1] || '').length);
+    syncGutter();
+  };
+
+  // ---------------------------------------------------------------- 断言比较
+
+  function cellEqual(expected, actual, tol) {
+    if (typeof expected === 'number') {
+      return typeof actual === 'number' && Math.abs(actual - expected) <= (tol || 0);
+    }
+    return String(expected) === String(actual);
+  }
+
+  function compare(check, value) {
+    if (check.kind === 'table') return compareTable(check, value);
+    if (check.kind === 'chart') return compareChart(check, value);
+    return { passed: false, detail: '未知断言类型' };
+  }
+
+  function compareTable(check, value) {
+    if (!value || value.__kind__ !== 'df') {
+      var got = value && value.__kind__ ? value.__kind__ : typeof value;
+      return { passed: false, detail: '需要一个 DataFrame，当前得到 ' + got };
+    }
+    var cols = value.columns || [];
+    if (cols.length !== check.columns.length || cols.some(function(c, i) { return c !== check.columns[i]; })) {
+      return { passed: false, detail: '列不一致：期望 [' + check.columns.join(', ') + ']，实际 [' + cols.join(', ') + ']' };
+    }
+    if (value.rows.length !== check.rows.length) {
+      return { passed: false, detail: '行数不一致：期望 ' + check.rows.length + ' 行，实际 ' + value.rows.length + ' 行' };
+    }
+    for (var r = 0; r < check.rows.length; r++) {
+      for (var c = 0; c < check.columns.length; c++) {
+        if (!cellEqual(check.rows[r][c], value.rows[r][c], check.tol)) {
+          return {
+            passed: false,
+            detail: '第 ' + (r + 1) + ' 行「' + check.columns[c] + '」：期望 ' + check.rows[r][c] +
+              '，实际 ' + JSON.stringify(value.rows[r][c])
+          };
+        }
+      }
+    }
+    return { passed: true, detail: '' };
+  }
+
+  function compareChart(check, value) {
+    if (!value || typeof value !== 'object') return { passed: false, detail: '需要一个 ECharts option（dict）' };
+    var series = value.series;
+    series = Array.isArray(series) ? series[0] : series;
+    if (!series) return { passed: false, detail: 'option 缺少 series' };
+    if (check.type && series.type !== check.type) {
+      return { passed: false, detail: '图型不一致：期望 ' + check.type + '，实际 ' + series.type };
+    }
+    var xAxis = Array.isArray(value.xAxis) ? value.xAxis[0] : value.xAxis;
+    var x = (xAxis && xAxis.data) || [];
+    if (x.length !== check.x.length || x.some(function(v, i) { return String(v) !== String(check.x[i]); })) {
+      return { passed: false, detail: 'x 轴不一致：期望 [' + check.x.join(', ') + ']，实际 [' + x.join(', ') + ']' };
+    }
+    var y = series.data || [];
+    if (y.length !== check.y.length) {
+      return { passed: false, detail: '系列数据长度不一致：期望 ' + check.y.length + '，实际 ' + y.length };
+    }
+    for (var i = 0; i < y.length; i++) {
+      if (!cellEqual(check.y[i], y[i], check.tol)) {
+        return { passed: false, detail: '系列第 ' + (i + 1) + ' 个值：期望 ' + check.y[i] + '，实际 ' + y[i] };
+      }
+    }
+    return { passed: true, detail: '' };
+  }
+
+  // ---------------------------------------------------------------- 图表
+
+  function loadEcharts() {
+    if (window.echarts) return Promise.resolve(window.echarts);
+    if (DT.echartsPromise) return DT.echartsPromise;
+    DT.echartsPromise = new Promise(function(resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'assets/lib/echarts.min.js';
+      s.onload = function() { resolve(window.echarts); };
+      s.onerror = function() { reject(new Error('ECharts 加载失败')); };
+      document.head.appendChild(s);
+    });
+    return DT.echartsPromise;
+  }
+
+  function chartTheme() {
+    var dark = document.body.getAttribute('data-theme') === 'dark';
+    return {
+      text: dark ? '#e0e0e0' : '#333',
+      palette: ['#27ae60', '#4a90d9', '#f39c12', '#6c5ce7', '#e74c3c', '#2ecc71']
+    };
+  }
+
+  function renderChart(option) {
+    var box = $('dt-chart');
+    if (!box) return;
+    loadEcharts().then(function(ec) {
+      var th = chartTheme();
+      if (DT.chart) { DT.chart.dispose(); DT.chart = null; }
+      box.innerHTML = '';
+      DT.chart = ec.init(box, null, { renderer: 'canvas' });
+      var merged = JSON.parse(JSON.stringify(option || {}));
+      merged.backgroundColor = 'transparent';
+      merged.color = merged.color || th.palette;
+      merged.textStyle = merged.textStyle || { color: th.text };
+      merged.tooltip = merged.tooltip || { trigger: 'axis' };
+      merged.grid = merged.grid || { left: 52, right: 24, top: 28, bottom: 44 };
+      if (!merged.yAxis) merged.yAxis = { type: 'value' };
+      DT.chart.setOption(merged);
+    }).catch(function(err) {
+      box.innerHTML = '<div class="dt-empty">' + esc(err.message) + '</div>';
+    });
+  }
+
+  function clearChart() {
+    if (DT.chart) { DT.chart.dispose(); DT.chart = null; }
+    var box = $('dt-chart');
+    if (box) box.innerHTML = '<div class="dt-empty">开启"实时图表"并运行后显示</div>';
+  }
+
+  function refreshChartTheme() {
+    if (DT.chart && DT.lastPayload && DT.lastPayload.chart) renderChart(DT.lastPayload.chart);
+  }
+
+  // ---------------------------------------------------------------- 入口
+
+  function openDataTaskDemo(mode) {
+    DT.mode = mode === 'random' ? 'random' : 'fixed';
+    document.body.classList.add('dt-open');
+    if (typeof window.show === 'function') window.show('page-datatask');
+    if (!DT.editorReady) { initEditor(); DT.editorReady = true; }
+
+    if (DT.mode === 'random') {
+      newRandomTask();
+      return;
+    }
+
+    if (!DT.questions.length) {
+      fetch('data/datatask/demo.json', { cache: 'no-store' }).then(function(r) { return r.json(); }).then(function(data) {
+        DT.questions = data.questions || [];
+        renderQuestion(0);
+        ensureWorker().catch(function() {});
+      }).catch(function() {
+        failMessage('题目加载失败：data/datatask/demo.json');
+      });
+    } else {
+      renderQuestion(DT.idx);
+      ensureWorker().catch(function() {});
+    }
+  }
+
+  window.openDataTaskDemo = openDataTaskDemo;
+
+  window.openDataTaskRandom = function() { openDataTaskDemo('random'); };
+
+  window.dtNewRandom = function() {
+    if (DT.running) return;
+    if (DT.mode !== 'random') { DT.mode = 'random'; }
+    newRandomTask();
+  };
+
+  window.dtBackHome = function() {
+    document.body.classList.remove('dt-open');
+    if (typeof window.showHome === 'function') window.showHome();
+  };
+
+  window.dtSelectQ = function(i) {
+    if (DT.running || i === DT.idx) return;
+    renderQuestion(i);
+  };
+
+  window.dtPrevQ = function() {
+    if (DT.running) return;
+    if (DT.idx > 0) renderQuestion(DT.idx - 1);
+  };
+
+  window.dtNextQ = function() {
+    if (DT.running) return;
+    if (DT.idx < DT.questions.length - 1) renderQuestion(DT.idx + 1);
+  };
+
+  window.dtRun = dtRun;
+
+  window.dtToggleRealtime = function(on) {
+    DT.realtime = !!on;
+    if (!on) {
+      if (DT.chart) { DT.chart.dispose(); DT.chart = null; }
+      $('dt-chart').innerHTML = '<div class="dt-empty">实时图表已关闭</div>';
+    } else if (DT.lastPayload && DT.lastPayload.chart) {
+      renderChart(DT.lastPayload.chart);
+    } else {
+      clearChart();
+    }
+  };
+
+  window.dtShowHint = function() {
+    $('dt-hint').classList.toggle('hidden');
+  };
+
+  window.dtShowSolution = function() {
+    var el = $('dt-solution');
+    el.classList.toggle('hidden');
+    var btn = $('dt-fill-btn');
+    if (btn) btn.classList.toggle('hidden', el.classList.contains('hidden'));
+  };
+
+  window.dtFillSolution = function() {
+    var q = DT.questions[DT.idx];
+    if (!q || !q.solution) return;
+    $('dt-code').value = q.solution;
+    syncGutter();
+    persistDraft();
+  };
+
+  if (window.MutationObserver) {
+    new MutationObserver(function() { refreshChartTheme(); })
+      .observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  window.addEventListener('resize', function() {
+    if (DT.chart) DT.chart.resize();
+  });
+})();

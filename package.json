@@ -1,0 +1,12 @@
+{
+  "name": "superquestioner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "在线答题器：多题库、多答题模式、错题本管理、答题分析与统计",
+  "scripts": {
+    "start": "node scripts/server.js",
+    "check": "node scripts/check_syntax.js",
+    "test": "node scripts/check_syntax.js"
+  },
+  "license": "MIT"
+}

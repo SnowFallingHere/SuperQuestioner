@@ -2,7 +2,7 @@
 (function(){
   'use strict';
 
-  var PAGES = ['page-home','page-config','page-challenge-config','page-quiz','page-result','page-wrong-review','page-wrongbook','page-preview-config','page-preview'];
+  var PAGES = ['page-home','page-config','page-challenge-config','page-quiz','page-result','page-wrong-review','page-wrongbook','page-preview-config','page-preview','page-datatask'];
 
   function show(id) {
     PAGES.forEach(function(p){
@@ -17,16 +17,10 @@
     if (typeof window.renderSourceSelector === 'function') window.renderSourceSelector();
   }
 
-  function showResult() {
-    if (window.S.autoNextTimeout) clearTimeout(window.S.autoNextTimeout);
-    if (window.S.timerInterval) clearInterval(window.S.timerInterval);
-    if (typeof window.clearPerQuestionTimer === 'function') window.clearPerQuestionTimer();
-    if (window.S.mode === 'infinite' && typeof window.saveInfiniteProgress === 'function') window.saveInfiniteProgress();
-    show('page-result');
-  }
+  // 结果页由 core/result.js 的 showResult 负责（此处不再重复实现，
+  // 之前两份同名函数靠 script 顺序互相覆盖）
 
   window.PAGES = PAGES;
   window.show = show;
   window.showHome = showHome;
-  window.showResult = showResult;
 })();

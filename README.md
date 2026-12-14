@@ -15,10 +15,13 @@
 若要使用摄像头手势识别，需要 Node.js 环境。在项目目录执行：
 
 ```bash
-node scripts/server.js
+npm start            # 等价于 node scripts/server.js
+PORT=8080 npm start  # 自定义端口
 ```
 
 然后打开浏览器访问 `http://localhost:8080`。
+
+服务器特性：自动生成自签名证书（口令随机，存于系统临时目录）、静态资源 gzip 压缩 + ETag 缓存、拒绝 `.git` 等 dotfile 访问。仅想检查语法时可执行 `npm run check`。
 
 ## 文件结构
 
@@ -27,11 +30,12 @@ node scripts/server.js
 ├── style.css               — 样式
 ├── app.js                  — 集成入口（题库/难度/题型配置 + 启动）
 ├── favicon.svg             — 图标
-├── segmentit.js            — 中文分词库（可选，用于主观题评分）
+├── package.json            — npm 脚本（start / check）
+├── download.js             — 资源下载脚本（MediaPipe 模型 / WASM）
 ├── core/                   — 业务逻辑（已模块化拆分）
 │   ├── state.js            — 全局状态容器
 │   ├── audio.js            — 音效
-│   ├── segmentit.js        — 中文分词
+│   ├── segmentit.js        — 中文分词（运行时动态加载 scripts/segmentit.js）
 │   ├── normalize.js        — 题目字段规范化
 │   ├── latex.js            — KaTeX 异步加载 + LaTeX 渲染
 │   ├── chart.js            — 题目内嵌图表（散点/折线/柱状）
@@ -63,12 +67,16 @@ node scripts/server.js
 │   │   ├── katex.min.js         — KaTeX 库（LaTeX 公式渲染）
 │   │   ├── katex.min.css        — KaTeX 样式
 │   │   ├── fonts/               — KaTeX 字体（17 个 .woff2）
+│   │   ├── qrcodegen.min.js     — 二维码生成（多端同步）
+│   │   ├── jsqr.min.js          — 二维码识别（多端同步）
 │   │   └── vision_bundle.mjs    — MediaPipe 视觉库（摄像头手势）
 │   ├── sounds/
 │   │   └── *.ogg                — 音效文件（可选）
 │   └── wasm/                    — MediaPipe WASM 模型文件
 ├── scripts/
-│   ├── server.js            — 本地开发服务器
+│   ├── server.js            — 本地开发服务器（HTTPS + gzip + 静态文件）
+│   ├── segmentit.js         — 中文分词库（3.7MB，运行时按需加载）
+│   ├── check_syntax.js      — 语法检查（npm run check）
 │   ├── camera.js            — 摄像头手势识别
 │   ├── honor.js             — 荣誉系统
 │   ├── transportation.js    — QR 数据同步
@@ -270,7 +278,7 @@ const QUIZ_SOURCES = [
 
 - `reference` — 参考答案，分词后与用户答案分词结果对比
 - `min_match` — 词重叠率阈值（命中词数 / 参考总词数）
-- `segmentit.js` 需放在同目录以启用评分；缺失时降级为简单关键词匹配。
+- `scripts/segmentit.js` 会在页面启动后自动异步加载（约 3.7MB）；加载失败时降级为简单关键词匹配。
 
 > 向后兼容：也支持旧版 `groups`（分组匹配）和 `keywords`（平铺关键词）格式。
 
@@ -498,6 +506,12 @@ const QUIZ_SOURCES = [
 ## 深色主题
 
 点击顶部右上角 🌙/☀ 切换明暗主题。选择会记住下次打开保持。
+
+主题基于 CSS 变量（`style.css` 顶部 `:root` / `[data-theme="dark"]`）：结构色（背景、卡片、文字、边框）与强调色（主色蓝、成功绿、危险红、警告黄、紫色）都是令牌，新增组件直接引用 `var(--card-bg)` / `var(--text-secondary)` 等即可自动适配两套主题，不要再写死颜色。
+
+## 键盘操作
+
+页面大量元素是可点击的 `div/span`，已统一补 `tabindex` + `role="button"`：Tab 移动焦点，Enter / Space 触发点击，焦点环使用 `var(--primary)`。新增的可点击元素只要带 `onclick` 就会自动获得这些能力（见 [app.js](app.js) 的 `markA11y`）。
 
 ## 交互
 

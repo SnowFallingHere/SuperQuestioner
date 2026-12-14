@@ -2,13 +2,34 @@
 (function(){
   'use strict';
 
+  // 统一读取/写入 localStorage（避免各处重复 try/catch）
+  function readJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch(e) { return fallback; }
+  }
+  function writeJson(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch(e) { return false; }
+  }
+
   function exportProgress() {
     var data = {
+      version: 2,
       infiniteMap: window.S.infiniteMap || {},
       infiniteStats: { totalAnswered: window.S.totalAnswered || 0, correctCount: window.S.correctCount || 0 },
       infiniteSession: window.S.infiniteSession || {},
       customDifficulty: window.S.customDifficulty || {},
       wrongBooks: window.S.wrongBooks,
+      quizAnalysis: window.S.quizAnalysis || null,
+      quizHistory: readJson('quizDetailHistory', []),
+      honors: {
+        records: readJson('honorRecords', null),
+        dashboard: readJson('honorDashboard', null),
+        tasks: readJson('honorTasks', null)
+      },
       exportedAt: new Date().toISOString()
     };
     var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
@@ -56,6 +77,19 @@
           window.S.wrongBooks = { 'default': defaultBook };
           window.saveWrongBooks();
         }
+        // 分析 / 答题历史 / 荣誉（version 2 起导出）
+        if (data.quizAnalysis && typeof data.quizAnalysis === 'object') {
+          window.S.quizAnalysis = data.quizAnalysis;
+          if (typeof window.saveAnalysis === 'function') window.saveAnalysis();
+        }
+        if (Array.isArray(data.quizHistory)) {
+          writeJson('quizDetailHistory', data.quizHistory);
+        }
+        if (data.honors && typeof data.honors === 'object') {
+          if (data.honors.records) writeJson('honorRecords', data.honors.records);
+          if (data.honors.dashboard) writeJson('honorDashboard', data.honors.dashboard);
+          if (data.honors.tasks) writeJson('honorTasks', data.honors.tasks);
+        }
         alert('导入成功');
         if (typeof window.toggleSettings === 'function') window.toggleSettings();
         if (window.S.mode === 'infinite' && typeof window.renderQuestion === 'function') window.renderQuestion();
@@ -77,15 +111,24 @@
     window.S.customDifficulty = {};
     window.S.wrongBooks = { 'default': { name: '默认错题本', temp: {}, long: {}, notes: {} } };
     window.S.currentWrongBookId = 'default';
+    // 内存中的统计同步归零，否则重置后结算页/分析页仍是旧数据
+    window.S.correctCount = 0;
+    window.S.wrongCount = 0;
+    window.S.totalAnswered = 0;
+    window.S.streak = 0;
+    window.S.wrongList = [];
+    if (typeof window.resetAnalysis === 'function') window.resetAnalysis();
     window.saveWrongBooks();
-    try { localStorage.removeItem('infiniteProgress'); } catch(e){}
-    try { localStorage.removeItem('infiniteStats'); } catch(e){}
-    try { localStorage.removeItem('infiniteSession'); } catch(e){}
-    try { localStorage.removeItem('customDifficulty'); } catch(e){}
-    try { localStorage.removeItem('wrongBookTemp'); } catch(e){}
-    try { localStorage.removeItem('wrongBookLong'); } catch(e){}
-    try { localStorage.removeItem('wrongBookNotes'); } catch(e){}
-    try { localStorage.removeItem('wrongBooks'); } catch(e){}
+    [
+      'infiniteProgress', 'infiniteStats', 'infiniteSession', 'customDifficulty',
+      'wrongBookTemp', 'wrongBookLong', 'wrongBookNotes', 'wrongBooks',
+      'quizAnalysis', 'quizDetailHistory', '_syncStats',
+      'honorRecords', 'honorDashboard', 'honorTasks',
+      'previewSelection', 'previewViewState'
+    ].forEach(function(k) {
+      try { localStorage.removeItem(k); } catch(e) {}
+    });
+    if (typeof window.refreshWrongBookHome === 'function') window.refreshWrongBookHome();
     if (typeof window.toggleSettings === 'function') window.toggleSettings();
     if (window.S.mode === 'infinite') {
       if (typeof window.shuffle === 'function') {

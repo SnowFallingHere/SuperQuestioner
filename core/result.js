@@ -270,7 +270,7 @@
               : correct.value !== undefined && Math.abs(parseFloat(userVal) - correct.value) < 0.001;
           }
           html += '<div class="detail-opt' + (isRight ? ' correct' : (isStepsQ ? '' : ' wrong')) + '">' +
-            window.formatOptionQuotes(escHtml(sq.text).replace(/\n\n+/g, '</p><p>').replace(/\n/g, '<br>')) + '<br><span style="font-size:12px;color:#888">你的答案：' + escHtml(userVal) +
+            window.formatOptionQuotes(escHtml(sq.text).replace(/\n\n+/g, '</p><p>').replace(/\n/g, '<br>')) + '<br><span style="font-size:12px;color: var(--text-secondary)">你的答案：' + escHtml(userVal) +
             ' | 正确答案：' + correctStr + '</span></div>';
         });
       } else if (q.type === 'true_false') {
@@ -356,10 +356,10 @@
       html += '<div class="review-answer correct-ans">正确答案：' + q.answer + '</div>';
     } else if (q.type === 'calculation') {
       html += '<div class="review-answer correct-ans">正确答案：' + formatAnswer(q) + '</div>';
-      html += '<div class="review-answer" style="font-size:13px;color:#888">你的回答：' + escHtml(selected || '未回答') + '</div>';
+      html += '<div class="review-answer" style="font-size:13px;color: var(--text-secondary)">你的回答：' + escHtml(selected || '未回答') + '</div>';
     } else if (q.type === 'fill_blank') {
       html += '<div class="review-answer correct-ans">正确答案：' + formatAnswer(q) + '</div>';
-      html += '<div class="review-answer" style="font-size:13px;color:#888">你的回答：' + escHtml(selected || '未回答') + '</div>';
+      html += '<div class="review-answer" style="font-size:13px;color: var(--text-secondary)">你的回答：' + escHtml(selected || '未回答') + '</div>';
     } else {
       var isMulti = q.type === 'multiple_choice';
       var hasExtra = false;

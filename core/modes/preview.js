@@ -247,9 +247,9 @@
     if (!el) return;
     var total = window.S.previewList.length;
     if (window.S.previewViewMode === 'card') {
-      el.innerHTML = '<span id="jump-counter" style="cursor:pointer;color:#4a90d9" title="点击跳转">' + (window.S.previewIndex + 1) + '</span> / ' + total;
+      el.innerHTML = '<span id="jump-counter" style="cursor:pointer;color: var(--primary)" title="点击跳转">' + (window.S.previewIndex + 1) + '</span> / ' + total;
     } else if (window.S.cylinderModeEnabled) {
-      el.innerHTML = '<span id="jump-counter" style="cursor:pointer;color:#4a90d9" title="点击跳转">?</span> / ' + total;
+      el.innerHTML = '<span id="jump-counter" style="cursor:pointer;color: var(--primary)" title="点击跳转">?</span> / ' + total;
     } else {
       el.textContent = total + ' 题';
     }
@@ -543,8 +543,8 @@
     // 填空题：先处理引号格式化，再替换 {$N} 为可点击的空白
     var qText = q.question || '';
     if (q.type === 'fill_blank') {
-      // 先处理 @i/@d 和引号格式化（返回 HTML）
-      var formattedHtml = window.formatQuestionQuotes(qText);
+      // 先转义并处理 @i/@d 和引号格式化（返回 HTML）
+      var formattedHtml = window.formatQuestionQuotes(escHtml(qText));
       // 用占位符保护 {$N}（在 HTML 中替换）
       formattedHtml = formattedHtml.replace(/\{\$(\d+)\}/g, function(m, id) {
         return '___FILLBLANK_PH_' + id + '___';
@@ -647,7 +647,7 @@
           var ref = a.reference || v;
           // 步骤答案可能含 $...$ 包裹（如 "$V_\sigma = \dfrac{\sigma}{\bar{x}}$"），用 mix 模式按 $...$ 切分
           html += '<div class="step-row" style="margin:6px 0;padding:6px 8px;background:rgba(127,127,127,0.06);border-radius:6px">';
-          html += '<div style="font-size:12px;color:#888">第' + k + '问（' + p + '分）</div>';
+          html += '<div style="font-size:12px;color: var(--text-secondary)">第' + k + '问（' + p + '分）</div>';
           html += '<div class="latex-host step-ref" data-latex-mode="mix" data-latex-raw="' + escHtml(ref) + '"></div>';
           html += '</div>';
         });
@@ -659,12 +659,13 @@
       var ansData = q.answer || {};
       var ref = ansData.reference || '';
       html += '<div class="review-answer correct-ans">参考答案：' + escHtml(ref || JSON.stringify(ansData)) + '</div>';
-      if (ansData.min_match) html += '<div style="font-size:12px;color:#888;margin-top:4px">最低匹配度：' + Math.round(ansData.min_match * 100) + '%</div>';
+      if (ansData.min_match) html += '<div style="font-size:12px;color: var(--text-secondary);margin-top:4px">最低匹配度：' + Math.round(ansData.min_match * 100) + '%</div>';
     } else if (q.type === 'fill_blank') {
       var ans = q.answer || {};
       var opts = q.options || [];
       // 完整文章：{$N} 替换为选项全文
-      var fullText = (q.question || '').replace(/\{\$(\d+)\}/g, function(m, id) {
+      // 顺序很关键：先转义 + 引号格式化，再插入 span，避免引号正则破坏 span 属性
+      var fullText = window.formatQuestionQuotes(escHtml(q.question || '')).replace(/\{\$(\d+)\}/g, function(m, id) {
         var label = ans[id] || '?';
         var opt = opts.find(function(o) { return o.label === label; });
         return '<span class="fillblank-answer-text fillblank-correct">' + escHtml(opt ? opt.text : label) + '</span>';
@@ -677,7 +678,7 @@
         html += '<span class="fillblank-answer-text fillblank-correct">' + label + '=' + escHtml(opt ? opt.text : label) + '</span> ';
       });
       html += '</div>';
-      html += '<div class="fillblank-full-article">' + window.formatQuestionQuotes(fullText) + '</div>';
+      html += '<div class="fillblank-full-article">' + fullText + '</div>';
     } else {
       html += '<div class="review-answer correct-ans">正确答案：' + escHtml(q.answer) + '</div>';
     }

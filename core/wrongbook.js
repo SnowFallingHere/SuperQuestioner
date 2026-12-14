@@ -236,7 +236,7 @@
     saveWrongBooks();
     if (typeof window.renderWrongBookChips === 'function') window.renderWrongBookChips();
     var card = document.getElementById('wb-card');
-    if (card) card.innerHTML = '<div style="padding:20px;text-align:center;color:#999">错题本已清空</div>';
+    if (card) card.innerHTML = '<div style="padding:20px;text-align:center;color: var(--text-tertiary)">错题本已清空</div>';
     var counter = document.getElementById('wb-counter');
     if (counter) counter.textContent = '0 题';
     alert('已清空当前错题本');

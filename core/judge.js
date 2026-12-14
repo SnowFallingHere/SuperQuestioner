@@ -2,6 +2,8 @@
 (function(){
   'use strict';
 
+  var HISTORY_MAX = 10000;
+
   function logQuizAnswer(q, correct) {
     if (!q) return;
     var record = {
@@ -13,11 +15,17 @@
       correct: !!correct,
       mode: window.S.mode || 'unknown'
     };
-    var history = [];
-    try { history = JSON.parse(localStorage.getItem('quizDetailHistory') || '[]'); } catch(e) {}
+    var history = null;
+    try { history = JSON.parse(localStorage.getItem('quizDetailHistory') || '[]'); } catch(e) { history = null; }
+    if (!Array.isArray(history)) history = [];
     history.push(record);
-    if (history.length > 50000) history = history.slice(-50000);
-    localStorage.setItem('quizDetailHistory', JSON.stringify(history));
+    if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+    try {
+      localStorage.setItem('quizDetailHistory', JSON.stringify(history));
+    } catch(e) {
+      // 配额溢出：降级为最近 1000 条，避免异常打断答题流程
+      try { localStorage.setItem('quizDetailHistory', JSON.stringify(history.slice(-1000))); } catch(e2) {}
+    }
   }
 
   function getQuizDetailHistory() {
@@ -93,7 +101,8 @@
     }
 
     window.S.totalAnswered++;
-    try { localStorage.setItem('_syncStats', JSON.stringify({ c: window.S.correctCount, w: window.S.wrongCount, t: window.S.totalAnswered })); } catch(e) {}
+    // 提前落盘给多端同步用；此处计数尚未自增，按判定结果补上本次
+    try { localStorage.setItem('_syncStats', JSON.stringify({ c: window.S.correctCount + (isCorrect ? 1 : 0), w: window.S.wrongCount + (isCorrect ? 0 : 1), t: window.S.totalAnswered })); } catch(e) {}
     var key = window.qKey(q);
 
     // 分析数据
@@ -354,7 +363,8 @@
     }
 
     window.S.totalAnswered++;
-    try { localStorage.setItem('_syncStats', JSON.stringify({ c: window.S.correctCount, w: window.S.wrongCount, t: window.S.totalAnswered })); } catch(e) {}
+    // 提前落盘给多端同步用；此处计数尚未自增，按判定结果补上本次
+    try { localStorage.setItem('_syncStats', JSON.stringify({ c: window.S.correctCount + (allCorrect ? 1 : 0), w: window.S.wrongCount + (allCorrect ? 0 : 1), t: window.S.totalAnswered })); } catch(e) {}
     var key = window.qKey(q);
     var chapter = q.chapter || '未分类';
     if (!window.S.quizAnalysis.byChapter[chapter]) window.S.quizAnalysis.byChapter[chapter] = { wrong: 0, correct: 0, total: 0 };
@@ -507,7 +517,8 @@
     if (container) container.insertAdjacentHTML('beforeend', detailHtml);
 
     window.S.totalAnswered++;
-    try { localStorage.setItem('_syncStats', JSON.stringify({ c: window.S.correctCount, w: window.S.wrongCount, t: window.S.totalAnswered })); } catch(e) {}
+    // 提前落盘给多端同步用；此处计数尚未自增，按判定结果补上本次
+    try { localStorage.setItem('_syncStats', JSON.stringify({ c: window.S.correctCount + (isCorrect ? 1 : 0), w: window.S.wrongCount + (isCorrect ? 0 : 1), t: window.S.totalAnswered })); } catch(e) {}
     var key = window.qKey(q);
     var chapter = q.chapter || '未分类';
     if (!window.S.quizAnalysis.byChapter[chapter]) window.S.quizAnalysis.byChapter[chapter] = { wrong: 0, correct: 0, total: 0 };
@@ -562,7 +573,6 @@
 
   function nextQuestion() {
     window.S.currentIndex++;
-    console.log('nextQuestion: currentIndex after increment:', window.S.currentIndex, 'mode:', window.S.mode);
     if (window.S.mode === 'infinite' && typeof window.saveInfiniteProgress === 'function') {
       window.saveInfiniteProgress();
     }

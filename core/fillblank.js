@@ -3,6 +3,11 @@
 (function(){
   'use strict';
 
+  var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return ESC_MAP[c]; });
+  }
+
   // ====== 编号规则：A-Z → ZA-ZZ → ZAA-ZZZ ======
   function blankLabel(n) {
     var result = '';
@@ -53,7 +58,7 @@
     // 渲染题干（替换 {$X} 为可点击的 _______）
     var questionTextEl = document.getElementById('question-text');
     if (questionTextEl) {
-      var raw = q.question || '';
+      var raw = esc(q.question || '');
       // 先替换 {$N} 为占位符标记（避免被 formatQuestionQuotes 破坏）
       var withPlaceholders = raw.replace(/\{\$(\d+)\}/g, function(match, numStr) {
         var id = parseInt(numStr);
@@ -105,7 +110,7 @@
         html += '<div class="fillblank-list-item" data-label="' + lbl + '" data-idx="' + i + '" ' +
           'onclick="window.fillBlankSelect(this)">';
         html += '<span class="fillblank-list-label">' + lbl + '</span>';
-        html += '<span class="fillblank-list-text">' + (window.escHtml ? window.escHtml(text) : text) + '</span>';
+        html += '<span class="fillblank-list-text">' + esc(text) + '</span>';
         html += '</div>';
       });
       html += '</div>';
@@ -364,7 +369,7 @@
         inline.classList.add(d.right ? 'fillblank-correct' : 'fillblank-wrong');
         var valEl = document.getElementById('fillblank-val-' + d.id);
         if (valEl && !d.right) {
-          valEl.innerHTML = '<span style="text-decoration:line-through;color:#e74c3c">' + (window.escHtml ? window.escHtml(d.user) : d.user) + '</span> → <span style="color:#27ae60">' + (window.escHtml ? window.escHtml(d.correct) : d.correct) + '</span>';
+          valEl.innerHTML = '<span style="text-decoration:line-through;color: var(--danger)">' + (window.escHtml ? window.escHtml(d.user) : d.user) + '</span> → <span style="color: var(--success)">' + (window.escHtml ? window.escHtml(d.correct) : d.correct) + '</span>';
         }
       }
     });
@@ -517,7 +522,6 @@
     } else {
       window.S.autoNextTimeout = setTimeout(function() {
         if (window.S.mode === 'timed') window.S.timerPaused = false;
-        console.log('fillblank auto-next: calling nextQuestion(), currentIndex before:', window.S.currentIndex, 'quizQueue length:', window.S.quizQueue.length);
         window.nextQuestion();
       }, 1500);
     }

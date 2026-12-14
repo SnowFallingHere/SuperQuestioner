@@ -2,6 +2,12 @@
 (function(){
   'use strict';
 
+  // HTML 转义：题干/选项都是纯文本，直接 innerHTML 会把 < & 当标签解析
+  var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return ESC_MAP[c]; });
+  }
+
   // 工具
   function shuffle(arr) {
     var a = arr.slice();
@@ -84,9 +90,11 @@
     var body = document.body;
     var isDark = body.getAttribute('data-theme') === 'dark';
     body.setAttribute('data-theme', isDark ? '' : 'dark');
-    document.getElementById('theme-toggle').textContent = isDark ? '☀️' : '🌙';
-    localStorage.setItem('theme', isDark ? '' : 'dark');
+    var tt = document.getElementById('theme-toggle');
+    if (tt) tt.textContent = isDark ? '☀️' : '🌙';
+    try { localStorage.setItem('theme', isDark ? '' : 'dark'); } catch(e) {}
   }
+  window.toggleTheme = toggleTheme;
 
   // 主题初始化（IIFE）
   (function initTheme() {
@@ -341,7 +349,7 @@
       questionTextEl.removeAttribute('data-latex-raw');
       questionTextEl.classList.remove('latex-rendered', 'latex-skipped');
     }
-    questionTextEl.innerHTML = window.formatQuestionQuotes(q.question);
+    questionTextEl.innerHTML = window.formatQuestionQuotes(esc(q.question));
     // LaTeX 渲染
     if (window.renderLatex) {
       try { window.renderLatex(questionTextEl); } catch(e) {}
@@ -431,7 +439,7 @@
       var html = '<div class="options">';
       shuffled.forEach(function(opt, i) {
         var newLabel = String.fromCharCode(65 + i);
-        var text = window.formatOptionQuotes(opt.text || '');
+        var text = window.formatOptionQuotes(esc(opt.text || ''));
         html += '<div class="option" data-label="' + newLabel + '" onclick="clickOption(this,' + isMulti + ')">' +
           newLabel + '. ' + text + '</div>';
       });

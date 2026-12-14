@@ -24,14 +24,59 @@
   window.TYPE_LABELS = { single_choice:'单选', multiple_choice:'多选', true_false:'判断', calculation:'计算', subjective:'主观' };
 
   // ====== 启动应用 ======
+  // 键盘可达性：页面大量使用 <div onclick>，原先生效范围只限鼠标/触摸。
+  // 这里统一补 role/tabindex，并让 Enter / Space 触发点击，配合 CSS :focus-visible 显示焦点环。
+  var NATIVE_INTERACTIVE = /^(BUTTON|A|INPUT|TEXTAREA|SELECT|SUMMARY)$/;
+
+  function markInteractive(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    var list = scope.querySelectorAll('[onclick]');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (NATIVE_INTERACTIVE.test(el.tagName)) continue;
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    }
+  }
+
+  function setupA11y() {
+    markInteractive(document);
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      var el = e.target && e.target.closest ? e.target.closest('[onclick]') : null;
+      if (!el || NATIVE_INTERACTIVE.test(el.tagName)) return;
+      e.preventDefault();
+      el.click();
+    });
+
+    // 动态渲染的卡片/选项也要补上
+    if (window.MutationObserver) {
+      var pending = false;
+      var observer = new MutationObserver(function() {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function() {
+          pending = false;
+          markInteractive(document);
+        });
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   // 异步加载 KaTeX（用于 LaTeX 公式渲染）
   if (typeof window.loadKatexAsync === 'function') {
     window.loadKatexAsync();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', window.init);
+    document.addEventListener('DOMContentLoaded', function() {
+      setupA11y();
+      window.init();
+    });
   } else {
+    setupA11y();
     window.init();
   }
 })();

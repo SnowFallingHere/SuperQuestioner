@@ -77,7 +77,7 @@
     if (counterEl) counterEl.textContent = '共 ' + totalCount + ' 题';
 
     if (totalCount === 0) {
-      cardEl.innerHTML = '<div style="text-align:center;color:#999;padding:40px">暂无错题</div>';
+      cardEl.innerHTML = '<div style="text-align:center;color: var(--text-tertiary);padding:40px">暂无错题</div>';
       return;
     }
 
@@ -232,7 +232,7 @@
             else if (sq.answer.scope) aText = sq.answer.scope[0] + '~' + sq.answer.scope[1];
           }
           html += '<div class="detail-opt">' + esc(sq.text) +
-            '<br><span style="font-size:12px;color:#888">参考答案：' + esc(aText) + '</span></div>';
+            '<br><span style="font-size:12px;color: var(--text-secondary)">参考答案：' + esc(aText) + '</span></div>';
         });
         html += '<div class="detail-opt correct">正确答案：' + esc(fa(q)) + ' ✓</div>';
       } else if (q.type === 'subjective') {
@@ -365,7 +365,7 @@
     var counterEl = document.getElementById('wb-counter');
     if (window.S.wbList.length === 0) {
       if (counterEl) counterEl.textContent = '0 / 0';
-      if (cardEl) cardEl.innerHTML = '<div style="text-align:center;color:#999;padding:40px">暂无错题</div>';
+      if (cardEl) cardEl.innerHTML = '<div style="text-align:center;color: var(--text-tertiary);padding:40px">暂无错题</div>';
       return;
     }
     if (window.S.wbIndex >= window.S.wbList.length) window.S.wbIndex = window.S.wbList.length - 1;
@@ -533,7 +533,7 @@
     var fmtO = window.formatOptionQuotes || function(s) { return s; };
 
     var html = '<div class="review-item" style="padding:10px 4px">';
-    html += '<div class="question-meta" style="font-size:12px;color:#666;margin-bottom:8px">';
+    html += '<div class="question-meta" style="font-size:12px;color: var(--text-secondary);margin-bottom:8px">';
     var metaParts2 = [];
     if (q.chapter) metaParts2.push(q.chapter);
     var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断' })[q.type];
@@ -556,19 +556,19 @@
         }
         html += '<div class="option' + (isCorrect ? ' correct' : '') + '" style="padding:10px 12px;margin:6px 0;border:1px solid #e5e5e5;border-radius:6px;cursor:default" ' + tipAttr + '>';
         html += '<span style="font-weight:bold;margin-right:8px">' + (opt.label || (String.fromCharCode(65 + i))) + '</span>' + fmtO(esc(opt.text || ''));
-        if (isCorrect) html += ' <span style="color:#27ae60;margin-left:6px;font-weight:bold">✓</span>';
+        if (isCorrect) html += ' <span style="color: var(--success);margin-left:6px;font-weight:bold">✓</span>';
         html += '</div>';
       });
       html += '</div>';
-      html += '<div style="font-size:13px;color:#27ae60;margin-bottom:10px">正确答案：' + (q.answer || '未记录') + '</div>';
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">正确答案：' + (q.answer || '未记录') + '</div>';
     } else if (q.type === 'true_false') {
-      html += '<div style="font-size:13px;color:#27ae60;margin:8px 0 12px">正确答案：' + (q.answer || '未记录') + '</div>';
+      html += '<div style="font-size:13px;color: var(--success);margin:8px 0 12px">正确答案：' + (q.answer || '未记录') + '</div>';
     } else {
-      html += '<div style="font-size:13px;color:#888;margin:8px 0 12px">（未记录选项）</div>';
+      html += '<div style="font-size:13px;color: var(--text-secondary);margin:8px 0 12px">（未记录选项）</div>';
     }
 
     if (qa) {
-      html += '<div class="answer-feedback" style="font-size:13px;color:#555;margin-top:10px;padding:8px 10px;background:#f8f9fa;border-radius:6px">';
+      html += '<div class="answer-feedback" style="font-size:13px;color: var(--text-strong);margin-top:10px;padding:8px 10px;background: var(--surface-2);border-radius:6px">';
       html += '答错 ' + (qa.countWrong || 0) + ' 次 · 答对 ' + (qa.countCorrect || 0) + ' 次';
       if (qa.maxHesitation > 0) html += ' · 最长迟疑 ' + qa.maxHesitation.toFixed(1) + ' 秒';
       if (qa.avgHesitation > 0) html += ' · 平均 ' + qa.avgHesitation.toFixed(1) + ' 秒';

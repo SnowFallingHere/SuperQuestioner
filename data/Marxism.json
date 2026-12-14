@@ -5262,14 +5262,6 @@
     "answer": "正确"
   },
   {
-    "sequence": 238,
-    "chapter": "第一章",
-    "type": "true_false",
-    "difficulty": "easy",
-    "question": "矛盾的普遍性和特殊性的关系是整体和部分的关系。",
-    "answer": "错误"
-  },
-  {
     "sequence": 239,
     "chapter": "第一章",
     "type": "true_false",
@@ -7064,32 +7056,6 @@
       {
         "label": "D",
         "text": "相互作用的关系"
-      }
-    ]
-  },
-  {
-    "sequence": 313,
-    "chapter": "第二章",
-    "type": "single_choice",
-    "difficulty": "medium",
-    "question": "真理的发展是一个",
-    "answer": "D",
-    "options": [
-      {
-        "label": "A",
-        "text": "从主观真理走向客观真理的过程"
-      },
-      {
-        "label": "B",
-        "text": "从局部真理走向全面真理的过程"
-      },
-      {
-        "label": "C",
-        "text": "从具体真理走向抽象真理的过程"
-      },
-      {
-        "label": "D",
-        "text": "从相对真理走向绝对真理的过程"
       }
     ]
   },
@@ -14405,11 +14371,11 @@
     }
   },
   {
-	"sequence": 680,
+    "sequence": 680,
     "chapter": "第四章",
     "type": "true_false",
     "difficulty": "medium",
     "question": "垄断价格的产生否定了价值规律",
     "answer": "错误"
-	}
+  }
 ]

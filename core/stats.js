@@ -467,23 +467,8 @@
   }
 
   // 工具
-  function logQuizAnswer(q, correct) {
-    if (!q) return;
-    var record = {
-      timestamp: Date.now(),
-      date: new Date().toISOString().slice(0, 10),
-      source: q.source || '未知',
-      chapter: q.chapter || '未分类',
-      type: q.type || 'unknown',
-      correct: !!correct,
-      mode: window.S.mode || 'unknown'
-    };
-    var history = [];
-    try { history = JSON.parse(localStorage.getItem('quizDetailHistory') || '[]'); } catch(e) {}
-    history.push(record);
-    if (history.length > 50000) history = history.slice(-50000);
-    localStorage.setItem('quizDetailHistory', JSON.stringify(history));
-  }
+  // 注：答题记录写入与读取由 core/judge.js 提供（window.logQuizAnswer / getQuizDetailHistory / getWeekKey），
+  // 这里只保留 stats 内部需要的本地实现，避免两份同名实现互相覆盖。
 
   function getQuizDetailHistory() {
     try { return JSON.parse(localStorage.getItem('quizDetailHistory') || '[]'); } catch(e) { return []; }
@@ -572,7 +557,7 @@
     if (!container) return;
     var history = loadStatsData(filterTime);
     if (!history) {
-      container.innerHTML = '<div style="text-align:center;color:#888;padding:40px">暂无答题记录</div>';
+      container.innerHTML = '<div style="text-align:center;color: var(--text-secondary);padding:40px">暂无答题记录</div>';
       return;
     }
     var mostWrongIndex = buildChartMostWrongIndex();
@@ -622,9 +607,6 @@
   window.renderChapterWrongChart = renderChapterWrongChart;
   window.renderSourceCountChart = renderSourceCountChart;
   window.getChapterOrder = getChapterOrder;
-  window.logQuizAnswer = logQuizAnswer;
-  window.getQuizDetailHistory = getQuizDetailHistory;
-  window.getWeekKey = getWeekKey;
   window.loadStatsData = loadStatsData;
   window.buildChartMostWrongIndex = buildChartMostWrongIndex;
   window.buildChartMostCorrectIndex = buildChartMostCorrectIndex;

@@ -98,7 +98,7 @@
     });
 
     if (html === '') {
-      html = '<div style="text-align:center;color:#888;padding:20px">没有其他错题本</div>';
+      html = '<div style="text-align:center;color: var(--text-secondary);padding:20px">没有其他错题本</div>';
     }
     listEl.innerHTML = html;
     overlay.classList.remove('hidden');

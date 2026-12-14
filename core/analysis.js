@@ -67,7 +67,7 @@
     if (btnRemove) btnRemove.classList.add('hidden');
 
     var html = '<div class="review-item" style="padding:10px 4px">';
-    html += '<div class="question-meta" style="font-size:12px;color:#666;margin-bottom:8px">';
+    html += '<div class="question-meta" style="font-size:12px;color: var(--text-secondary);margin-bottom:8px">';
     var metaParts = [];
     if (q.chapter) metaParts.push(q.chapter);
     var typeLabel = { single_choice: '单选', multiple_choice: '多选', true_false: '判断' }[q.type];
@@ -84,19 +84,19 @@
         html += '<div class="option' + (isCorrect ? ' correct' : '') + '" style="padding:10px 12px;margin:6px 0;border:1px solid #e5e5e5;border-radius:6px;cursor:default">';
         html += '<span style="font-weight:bold;margin-right:8px">' + (opt.label || String.fromCharCode(65 + i)) + '</span>' +
           (window.formatOptionQuotes ? window.formatOptionQuotes(escapeHtml(opt.text || '')) : escapeHtml(opt.text || ''));
-        if (isCorrect) html += ' <span style="color:#27ae60;margin-left:6px;font-weight:bold">✓</span>';
+        if (isCorrect) html += ' <span style="color: var(--success);margin-left:6px;font-weight:bold">✓</span>';
         html += '</div>';
       });
       html += '</div>';
-      html += '<div style="font-size:13px;color:#27ae60;margin-bottom:10px">正确答案：' + (q.answer || '未记录') + '</div>';
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">正确答案：' + (q.answer || '未记录') + '</div>';
     } else if (q.type === 'true_false') {
-      html += '<div style="font-size:13px;color:#27ae60;margin:8px 0 12px">正确答案：' + (q.answer || '未记录') + '</div>';
+      html += '<div style="font-size:13px;color: var(--success);margin:8px 0 12px">正确答案：' + (q.answer || '未记录') + '</div>';
     } else {
-      html += '<div style="font-size:13px;color:#888;margin:8px 0 12px">（未记录选项）</div>';
+      html += '<div style="font-size:13px;color: var(--text-secondary);margin:8px 0 12px">（未记录选项）</div>';
     }
 
     if (qa) {
-      html += '<div class="answer-feedback" style="font-size:13px;color:#555;margin-top:10px;padding:8px 10px;background:#f8f9fa;border-radius:6px">';
+      html += '<div class="answer-feedback" style="font-size:13px;color: var(--text-strong);margin-top:10px;padding:8px 10px;background: var(--surface-2);border-radius:6px">';
       html += '答错 ' + (qa.countWrong || 0) + ' 次 · 答对 ' + (qa.countCorrect || 0) + ' 次';
       if (qa.maxHesitation > 0) html += ' · 最长迟疑 ' + qa.maxHesitation.toFixed(1) + ' 秒';
       if (qa.avgHesitation > 0) html += ' · 平均 ' + qa.avgHesitation.toFixed(1) + ' 秒';
@@ -171,7 +171,7 @@
       if (slowest && slowest.maxHesitation > 0) {
         var label = (slowest.chapter ? slowest.chapter + '·' : '') + slowest.question;
         var slowestOnClick = 'data-analysis-key="' + localEscapeAttr(slowest.key) + '"';
-        slowestHtml = '最久迟疑的题目：<b style="color:#f39c12;cursor:pointer" ' + slowestOnClick + ' title="' + localEscapeAttr(label) + '">' +
+        slowestHtml = '最久迟疑的题目：<b style="color: var(--warning);cursor:pointer" ' + slowestOnClick + ' title="' + localEscapeAttr(label) + '">' +
           localEscapeXml(label.substring(0, 30)) + (label.length > 30 ? '…' : '') + '</b>（最长 ' + slowest.maxHesitation.toFixed(1) + ' 秒）<br>';
       }
 
@@ -183,7 +183,7 @@
         .sort(function(a, b) { return b.countWrong - a.countWrong; })
         .slice(0, 40);
       if (mostWrongRows.length === 0) {
-        mostWrongChart = '<div style="color:#999;text-align:center;padding:30px">暂无错题记录</div>';
+        mostWrongChart = '<div style="color: var(--text-tertiary);text-align:center;padding:30px">暂无错题记录</div>';
       } else {
         var maxC = Math.max.apply(null, mostWrongRows.map(function(q) { return q.countWrong; }).concat([1]));
         mostWrongChart = mostWrongRows.map(function(q) {
@@ -197,7 +197,7 @@
       var questionChart;
       var qRows = byQuestion.filter(function(q) { return q.maxHesitation > 0; }).slice(0, 40);
       if (qRows.length === 0) {
-        questionChart = '<div style="color:#999;text-align:center;padding:30px">暂无迟疑记录</div>';
+        questionChart = '<div style="color: var(--text-tertiary);text-align:center;padding:30px">暂无迟疑记录</div>';
       } else {
         var maxH = Math.max.apply(null, qRows.map(function(q) { return q.maxHesitation; }).concat([1]));
         questionChart = qRows.map(function(q) {
@@ -209,10 +209,10 @@
 
       analysisEl.innerHTML = '' +
         '<div style="padding:12px 18px 4px;">' +
-          '<h4 style="margin:0 0 10px 0;font-size:15px">📊 答题分析 <span style="font-size:12px;color:#999;font-weight:normal;margin-left:8px">(实时：每答一题自动更新)</span></h4>' +
-          '<div style="font-size:13px;color:#666;line-height:1.7">' +
+          '<h4 style="margin:0 0 10px 0;font-size:15px">📊 答题分析 <span style="font-size:12px;color: var(--text-tertiary);font-weight:normal;margin-left:8px">(实时：每答一题自动更新)</span></h4>' +
+          '<div style="font-size:13px;color: var(--text-secondary);line-height:1.7">' +
             '累计答题：<b>' + totalA + '</b> 题 · 累计错题：<b>' + totalWrong + '</b> 题<br>' +
-            (worstChapter && worstChapter.wrong > 0 ? '错题最多的章节：<b style="color:#e74c3c">' + localEscapeXml(worstChapter.name) + '</b>（' + worstChapter.wrong + ' 次）<br>' : '') +
+            (worstChapter && worstChapter.wrong > 0 ? '错题最多的章节：<b style="color: var(--danger)">' + localEscapeXml(worstChapter.name) + '</b>（' + worstChapter.wrong + ' 次）<br>' : '') +
             slowestHtml +
             '最后更新：' + updated +
           '</div>' +
@@ -299,7 +299,6 @@
   }
 
   function jumpToAnalysisQuestion(arg) {
-    console.log('[jumpToAnalysisQuestion] 入参:', arg, 'typeof:', typeof arg);
     try {
       if (!window.S.currentWrongBookId || !window.S.wrongBooks[window.S.currentWrongBookId]) {
         var ids = Object.keys(window.S.wrongBooks);

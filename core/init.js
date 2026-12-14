@@ -47,6 +47,11 @@
     var area = document.getElementById('wrongbook-area');
     if (!area) return;
 
+    var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return ESC_MAP[c]; }); }
+    // 拼进 onclick 的字符串需要额外处理引号与反斜杠
+    function escJs(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
     var html = '';
     Object.keys(window.S.wrongBooks).forEach(function(id){
       var wb = window.S.wrongBooks[id];
@@ -55,12 +60,12 @@
       var longCount = Object.keys(wb.long).length;
       var totalCount = tempCount + longCount;
       var chipClass = totalCount > 0 ? 'source-chip wb-chip green active' : 'source-chip wb-chip';
-      html += '<div class="' + chipClass + '" data-wb-id="' + id + '" onclick="openWrongBook(\'' + id + '\')">' +
-        wb.name + '<span class="wb-count">(' + totalCount + '题)</span>' +
+      html += '<div class="' + chipClass + '" data-wb-id="' + esc(id) + '" onclick="openWrongBook(\'' + escJs(id) + '\')">' +
+        esc(wb.name) + '<span class="wb-count">(' + totalCount + '题)</span>' +
         '<span class="count-detail">暂' + tempCount + '/长' + longCount + '</span>' +
         '<span class="wb-actions" onclick="event.stopPropagation()">' +
-        '<span class="wb-action-icon" onclick="renameWrongBookPrompt(\'' + id + '\')" title="重命名">✏️</span>' +
-        '<span class="wb-action-icon" onclick="deleteWrongBookPrompt(\'' + id + '\')" title="删除">🗑️</span>' +
+        '<span class="wb-action-icon" onclick="renameWrongBookPrompt(\'' + escJs(id) + '\')" title="重命名">✏️</span>' +
+        '<span class="wb-action-icon" onclick="deleteWrongBookPrompt(\'' + escJs(id) + '\')" title="删除">🗑️</span>' +
         '</span></div>';
     });
     // 添加新建按钮
@@ -162,78 +167,73 @@
     });
   }
 
-  // 异步加载题库数据
+  // 异步加载题库数据（单个题库失败不影响其他题库）
   function loadQuizDataAsync() {
-    try {
-      Promise.all(
-        (window.QUIZ_SOURCES || []).map(function(s){ return fetch(s.file).then(function(r){ return r.json(); }); })
-      ).then(function(results){
-        results.forEach(function(data, i){
-          var name = (window.QUIZ_SOURCES || [])[i].name;
-          // 兼容两种格式：直接的 questions 数组 或 {name, questions: [...]} 包装
-          var questions = data;
-          if (data && !Array.isArray(data) && Array.isArray(data.questions)) {
-            questions = data.questions;
-            // 若 json 没指定 name，用 QUIZ_SOURCES 中的 name
-            if (!data.name && name) { /* 保持原 name */ }
-          } else if (data && !Array.isArray(data) && typeof data === 'object' && data.question) {
-            // 兼容单题对象格式（如 text.json）：{sequence, chapter, type, question, ...}
-            questions = [data];
-          }
-          if (!Array.isArray(questions)) {
-            console.warn('题库格式无效（不是数组）:', name, data);
-            questions = [];
-          }
-          questions.forEach(function(q){
-            if (typeof window.normalize === 'function') window.normalize(q, name);
-          });
-          window.S.sourceData[name] = questions;
-        });
-
-        // 聚合到 S.allQuestions（兼容 window.ALL_QUESTIONS getter）
-        window.S.allQuestions = [];
-        Object.keys(window.S.sourceData).forEach(function(k){
-          window.S.allQuestions = window.S.allQuestions.concat(window.S.sourceData[k] || []);
-        });
-
-        renderSourceSelector();
-        if (typeof window.updateActiveQuestions === 'function') window.updateActiveQuestions();
-
-        // 异步加载 segmentit.js（不阻塞页面渲染）
-        if (typeof window.loadSegmentitAsync === 'function') window.loadSegmentitAsync();
-      }).catch(function(e){
-        console.error('加载题库失败:', e);
-        var src = document.getElementById('source-area');
-        if (src) src.innerHTML = '<div class="loading">加载题库失败：' + e.message + '</div>';
+    var sources = window.QUIZ_SOURCES || [];
+    var failed = [];
+    Promise.all(sources.map(function(s) {
+      return fetch(s.file).then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function(data) {
+        return { source: s, data: data };
+      }).catch(function(e) {
+        failed.push(s.name + '（' + (e && e.message ? e.message : '加载失败') + '）');
+        return null;
       });
-    } catch(e) {
-      console.error('加载题库失败:', e);
-      var src2 = document.getElementById('source-area');
-      if (src2) src2.innerHTML = '<div class="loading">加载题库失败：' + e.message + '</div>';
-    }
-  }
+    })).then(function(results) {
+      results.forEach(function(item) {
+        if (!item) return;
+        var name = item.source.name;
+        var data = item.data;
+        // 兼容两种格式：直接的 questions 数组 或 {name, questions: [...]} 包装
+        var questions = data;
+        if (data && !Array.isArray(data) && Array.isArray(data.questions)) {
+          questions = data.questions;
+        } else if (data && !Array.isArray(data) && data.question) {
+          // 兼容单题对象格式（如 text.json）：{sequence, chapter, type, question, ...}
+          questions = [data];
+        }
+        if (!Array.isArray(questions)) {
+          console.warn('题库格式无效（不是数组）:', name, data);
+          failed.push(name + '（格式无效）');
+          questions = [];
+        }
+        questions.forEach(function(q) {
+          if (typeof window.normalize === 'function') window.normalize(q, name);
+        });
+        window.S.sourceData[name] = questions;
+      });
 
-  // 主题切换（兼容 render.js 之外的引用）
-  function toggleTheme() {
-    var body = document.body;
-    var isDark = body.getAttribute('data-theme') === 'dark';
-    body.setAttribute('data-theme', isDark ? '' : 'dark');
-    var tt = document.getElementById('theme-toggle');
-    if (tt) tt.textContent = isDark ? '☀️' : '🌙';
-    try { localStorage.setItem('theme', isDark ? '' : 'dark'); } catch(e) {}
-  }
+      if (failed.length > 0) console.warn('以下题库未加载成功:', failed.join('；'));
 
-  // 主题初始化
-  (function initTheme(){
-    try {
-      var saved = localStorage.getItem('theme');
-      if (saved === 'dark') {
-        document.body.setAttribute('data-theme', 'dark');
-        var tt = document.getElementById('theme-toggle');
-        if (tt) tt.textContent = '🌙';
+      // 聚合到 S.allQuestions（兼容 window.ALL_QUESTIONS getter）
+      window.S.allQuestions = [];
+      Object.keys(window.S.sourceData).forEach(function(k) {
+        window.S.allQuestions = window.S.allQuestions.concat(window.S.sourceData[k] || []);
+      });
+
+      if (window.S.allQuestions.length === 0) {
+        var srcEl = document.getElementById('source-area');
+        if (srcEl) {
+          srcEl.innerHTML = '<div class="loading">题库加载失败：' + (failed.join('；') || '没有可用的题库文件') + '</div>';
+        }
+        return;
       }
-    } catch(e) {}
-  })();
+
+      renderSourceSelector();
+      if (typeof window.updateActiveQuestions === 'function') window.updateActiveQuestions();
+
+      // 异步加载 segmentit.js（不阻塞页面渲染）
+      if (typeof window.loadSegmentitAsync === 'function') window.loadSegmentitAsync();
+    }).catch(function(e) {
+      console.error('加载题库失败:', e);
+      var src = document.getElementById('source-area');
+      if (src) src.innerHTML = '<div class="loading">加载题库失败：' + e.message + '</div>';
+    });
+  }
+
+  // 主题切换与主题初始化统一由 core/render.js 提供（loadTheme 时同时写入 window）
 
   // 主初始化入口
   async function init() {
@@ -372,6 +372,5 @@
   window.setupWBChipClickHandlers = setupWBChipClickHandlers;
   window.setupWBChipLongPress = setupWBChipLongPress;
   window.loadQuizDataAsync = loadQuizDataAsync;
-  window.toggleTheme = toggleTheme;
   window.init = init;
 })();

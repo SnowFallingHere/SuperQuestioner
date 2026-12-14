@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "datasetVersion": 1,
+  "questions": [
+    {
+      "id": "weather-city-stats",
+      "level": "基础",
+      "title": "天气 · 三城雨天与平均温",
+      "short": "天气统计",
+      "goal": "读取 data/chartsource/weather/weather.csv，按城市统计：雨天（降雨量 > 0 的天数）与平均温（保留 2 位小数）。\n\n输出变量 result（DataFrame），列顺序为 城市、雨天、平均温，城市顺序为 北京、上海、广州。\n再构造变量 option：ECharts 柱状图，x 轴为城市，series[0].data 为雨天。",
+      "files": ["data/chartsource/weather/weather.csv"],
+      "outputs": [
+        { "var": "result", "desc": "城市 / 雨天 / 平均温，3 行；城市顺序 北京、上海、广州" },
+        { "var": "option", "desc": "柱状图：x 轴为城市，series[0].data 为雨天" }
+      ],
+      "checks": [
+        {
+          "id": "a1",
+          "desc": "result：城市 / 雨天 / 平均温",
+          "kind": "table",
+          "expr": "result",
+          "columns": ["城市", "雨天", "平均温"],
+          "rows": [["北京", 51, 14.29], ["上海", 127, 18.22], ["广州", 168, 23.95]],
+          "tol": 0.01
+        },
+        {
+          "id": "a2",
+          "desc": "option：柱状图 x 与系列数据",
+          "kind": "chart",
+          "expr": "option",
+          "type": "bar",
+          "x": ["北京", "上海", "广州"],
+          "y": [51, 127, 168],
+          "tol": 0
+        }
+      ],
+      "hint": "降雨量里有 -1 这类越界值，按规则应置空（不参与“雨天”统计）；平均温记得 round(2)。",
+      "solution": "import pandas as pd\n\ndf = pd.read_csv('data/chartsource/weather/weather.csv', encoding='utf-8')\ndf['降雨量'] = pd.to_numeric(df['降雨量'], errors='coerce')\ndf.loc[df['降雨量'] < 0, '降雨量'] = float('nan')\ndf['平均温'] = pd.to_numeric(df['平均温'], errors='coerce')\n\nresult = (df.assign(雨天=df['降雨量'] > 0)\n            .groupby('城市')\n            .agg(雨天=('雨天', 'sum'), 平均温=('平均温', 'mean'))\n            .round(2)\n            .reindex(['北京', '上海', '广州'])\n            .reset_index())\n\noption = {\n    'xAxis': {'type': 'category', 'data': result['城市'].tolist()},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'data': result['雨天'].tolist()}],\n}"
+    },
+    {
+      "id": "ads-channel-ctr",
+      "level": "基础",
+      "title": "广告 · 分渠道曝光与点击率",
+      "short": "广告 CTR",
+      "goal": "读取 data/chartsource/ads/ads_funnel.csv，清洗后按渠道统计：曝光数、点击数、CTR（点击/曝光，保留 4 位小数）。\n\n输出变量 result（DataFrame），列顺序为 渠道、曝光、点击、CTR，渠道顺序为 朋友圈、短视频、搜索、开屏。\n再构造变量 option：柱状图，x 轴为渠道，series[0].data 为 CTR。",
+      "files": ["data/chartsource/ads/ads_funnel.csv"],
+      "outputs": [
+        { "var": "result", "desc": "渠道 / 曝光 / 点击 / CTR，4 行；渠道顺序 朋友圈、短视频、搜索、开屏" },
+        { "var": "option", "desc": "柱状图：x 轴为渠道，series[0].data 为 CTR" }
+      ],
+      "checks": [
+        {
+          "id": "a1",
+          "desc": "result：渠道 / 曝光 / 点击 / CTR",
+          "kind": "table",
+          "expr": "result",
+          "columns": ["渠道", "曝光", "点击", "CTR"],
+          "rows": [
+            ["朋友圈", 1183, 129, 0.109],
+            ["短视频", 1181, 190, 0.1609],
+            ["搜索", 1200, 113, 0.0942],
+            ["开屏", 1263, 51, 0.0404]
+          ],
+          "tol": 0.0002
+        },
+        {
+          "id": "a2",
+          "desc": "option：柱状图 x 与系列数据",
+          "kind": "chart",
+          "expr": "option",
+          "type": "bar",
+          "x": ["朋友圈", "短视频", "搜索", "开屏"],
+          "y": [0.109, 0.1609, 0.0942, 0.0404],
+          "tol": 0.0002
+        }
+      ],
+      "hint": "先删掉“购买但没有点击”“购买却没有金额”的矛盾行，再 groupby；CTR 用 round(4)。",
+      "solution": "import pandas as pd\n\ndf = pd.read_csv('data/chartsource/ads/ads_funnel.csv', encoding='utf-8')\nfor c in ['是否点击', '是否购买', '订单金额']:\n    df[c] = pd.to_numeric(df[c], errors='coerce')\n\ndf = df[~((df['是否购买'] == 1) & (df['是否点击'] == 0))]\ndf = df[~((df['是否购买'] == 1) & df['订单金额'].isna())]\ndf = df.drop_duplicates()\n\nresult = (df.groupby('渠道')\n           .agg(曝光=('是否点击', 'size'), 点击=('是否点击', 'sum'))\n           .assign(CTR=lambda x: (x['点击'] / x['曝光']).round(4))\n           .reindex(['朋友圈', '短视频', '搜索', '开屏'])\n           .reset_index())\n\noption = {\n    'xAxis': {'type': 'category', 'data': result['渠道'].tolist()},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'data': result['CTR'].tolist()}],\n}"
+    },
+    {
+      "id": "bookstore-top-category",
+      "level": "进阶",
+      "title": "图书 · 三省合并后的品类 Top3",
+      "short": "图书 Top3",
+      "goal": "合并 data/chartsource/bookstore/ 下三省销售表（book_sales_*.csv）与门店维表（dim_stores.csv）。\n\n清洗规则：金额去 ¥/千分位、空金额可补算、负数量未退货删行、完全重复行去重、门店代码 upper+strip、日期三种格式统一。\n\n按品类汇总 GMV（金额之和，退货为负），取金额最高的 3 个品类。输出 result（列：品类、金额，按金额降序），并构造 option 柱状图（x=品类，series[0].data=金额）。",
+      "files": [
+        "data/chartsource/bookstore/book_sales_beijing.csv",
+        "data/chartsource/bookstore/book_sales_shanghai.csv",
+        "data/chartsource/bookstore/book_sales_guangdong.csv",
+        "data/chartsource/bookstore/dim_stores.csv"
+      ],
+      "outputs": [
+        { "var": "result", "desc": "品类 / 金额，3 行；按金额降序" },
+        { "var": "option", "desc": "柱状图：x 轴为品类，series[0].data 为金额" }
+      ],
+      "checks": [
+        {
+          "id": "a1",
+          "desc": "result：Top3 品类与 GMV",
+          "kind": "table",
+          "expr": "result",
+          "columns": ["品类", "金额"],
+          "rows": [["计算机", 137778.66], ["少儿", 135628.98], ["经管", 128334.3]],
+          "tol": 0.02
+        },
+        {
+          "id": "a2",
+          "desc": "option：柱状图 x 与系列数据",
+          "kind": "chart",
+          "expr": "option",
+          "type": "bar",
+          "x": ["计算机", "少儿", "经管"],
+          "y": [137778.66, 135628.98, 128334.3],
+          "tol": 0.5
+        }
+      ],
+      "hint": "三省列序不同，必须按列名取值；金额可能带 ¥ 或为空（空且数量单价齐全时可补算）；完全重复行要去重；合并门店维表前先规范门店代码。",
+      "solution": "import pandas as pd\n\ndef load(name):\n    return pd.read_csv(f'data/chartsource/bookstore/{name}.csv', encoding='utf-8')\n\nframes = []\nfor k in ['beijing', 'shanghai', 'guangdong']:\n    df = load('book_sales_' + k)\n    df['销售日期'] = pd.to_datetime(\n        df['销售日期'].str.replace('.', '-', regex=False).str.replace('/', '-', regex=False),\n        errors='coerce')\n    df['门店代码'] = df['门店代码'].str.strip().str.upper()\n    for c in ['书名', '作者', '出版社']:\n        df[c] = df[c].str.strip()\n    df['数量'] = pd.to_numeric(df['数量'], errors='coerce')\n    df['单价'] = pd.to_numeric(df['单价'], errors='coerce')\n    df['折扣'] = pd.to_numeric(df['折扣'], errors='coerce')\n    df['金额'] = pd.to_numeric(\n        df['金额'].str.replace('¥', '', regex=False).str.replace(',', '', regex=False),\n        errors='coerce')\n    df['是否退货'] = pd.to_numeric(df['是否退货'], errors='coerce')\n\n    df = df[~((df['数量'] < 0) & (df['是否退货'] == 0))]\n    need = df['金额'].isna() & df['数量'].notna() & df['单价'].notna()\n    df.loc[need, '金额'] = (df.loc[need, '数量'] * df.loc[need, '单价'] * df.loc[need, '折扣']).round(2)\n    df = df.dropna(subset=['金额', '数量', '销售日期']).drop_duplicates()\n    frames.append(df)\n\nbook = pd.concat(frames, ignore_index=True)\nstores = load('dim_stores')\nstores['门店代码'] = stores['门店代码'].str.strip().str.upper()\nbook = book.merge(stores[['门店代码', '所属地区']], on='门店代码', how='left')\n\nresult = (book.groupby('品类')['金额'].sum().round(2)\n              .sort_values(ascending=False).head(3).reset_index())\n\noption = {\n    'xAxis': {'type': 'category', 'data': result['品类'].tolist()},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'data': result['金额'].tolist()}],\n}"
+    }
+  ]
+}

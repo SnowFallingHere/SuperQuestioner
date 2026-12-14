@@ -86,6 +86,16 @@
       </div>
     </div>
   </div>
+  <div id="datatask-area" class="mode-cards">
+    <div class="mode-card datatask-card" onclick="openDataTaskDemo()">
+      <h2>数据实战 <span class="dt-demo-badge">Demo</span></h2>
+      <p>在代码编辑器里用 pandas 完成清洗、聚合与图表（不依赖题库选择）</p>
+    </div>
+    <div class="mode-card datatask-card" onclick="openDataTaskRandom()">
+      <h2>随机实战 <span class="dt-demo-badge">随机</span></h2>
+      <p>随机生成自然语言需求，自己组合数据、指标与图表，运行即判分</p>
+    </div>
+  </div>
 </div>
 
 <!-- Timed Config -->
@@ -256,6 +266,124 @@
     <button class="btn btn-secondary" id="btn-preview-prev" onclick="previewPrev()">上一题</button>
     <button class="btn btn-primary" id="btn-preview-next" onclick="previewNext()">下一题</button>
   </div>
+</div>
+
+<!-- 数据实战（Demo） -->
+<div id="page-datatask" class="hidden">
+  <header class="dt-top">
+    <div class="dt-top-left">
+      <span class="quiz-back-btn" onclick="dtBackHome()">← 返回</span>
+      <div class="dt-heading">
+        <h1 id="dt-title" class="dt-title">数据实战</h1>
+        <div id="dt-sub" class="dt-sub"></div>
+      </div>
+    </div>
+    <div class="dt-top-right">
+      <label class="dt-switch" title="运行后自动渲染图表">
+        <span class="toggle-switch">
+          <input type="checkbox" id="dt-realtime" checked onchange="dtToggleRealtime(this.checked)">
+          <span class="toggle-slider"></span>
+        </span>
+        <span class="dt-switch-text">实时图表</span>
+      </label>
+      <span id="dt-kernel" class="dt-kernel">未启动</span>
+    </div>
+  </header>
+
+  <nav id="dt-steps" class="dt-steps"></nav>
+
+  <div id="dt-progress" class="dt-progress idle">
+    <div class="dt-progress-track"><div class="dt-progress-bar" id="dt-progress-bar"></div></div>
+    <span class="dt-progress-text" id="dt-progress-text"></span>
+  </div>
+
+  <div class="dt-work">
+    <aside class="dt-side">
+      <section class="dt-panel">
+        <div class="dt-panel-head">任务说明</div>
+        <div id="dt-goal" class="dt-goal"></div>
+        <div class="dt-block-label">交付物</div>
+        <div id="dt-outputs" class="dt-outputs"></div>
+        <div class="dt-block-label">数据文件</div>
+        <div id="dt-files" class="dt-files"></div>
+      </section>
+      <section class="dt-panel">
+        <div class="dt-panel-head">数据预览 <span id="dt-data-meta" class="dt-meta"></span></div>
+        <div id="dt-data-tabs" class="dt-data-tabs"></div>
+        <input id="dt-col-search" class="dt-search" placeholder="筛选字段（如 城市、降雨）" oninput="dtFilterCols(this.value)">
+        <div id="dt-data-table" class="dt-data-table"></div>
+      </section>
+      <section class="dt-panel">
+        <div class="dt-panel-head">
+          <span>变量 <span id="dt-vars-meta" class="dt-meta"></span></span>
+          <button class="dt-mini-btn" onclick="dtRefreshNs()" title="从运行时重新读取命名空间">刷新</button>
+        </div>
+        <div id="dt-vars" class="dt-vars"><div class="dt-empty">运行一次后显示变量与类型</div></div>
+      </section>
+      <section class="dt-panel">
+        <div class="dt-panel-head">验收清单 <span id="dt-check-meta" class="dt-meta"></span></div>
+        <div id="dt-checks" class="dt-checks"></div>
+      </section>
+    </aside>
+
+    <main class="dt-main">
+      <section class="dt-editor-card">
+        <div class="dt-editor-head">
+          <div class="dt-file-tag">
+            <span class="dt-lang">Python</span>
+            <span class="dt-filename">solution.py</span>
+          </div>
+          <div class="dt-editor-status">
+            <span id="dt-save" class="dt-save">已保存</span>
+            <span id="dt-run-state" class="dt-run-state"></span>
+          </div>
+          <div class="dt-editor-actions">
+            <button class="dt-ghost-btn" onclick="dtShowHint()">提示</button>
+            <button class="dt-ghost-btn" id="dt-sol-open-btn" onclick="dtShowSolution()">看答案</button>
+            <button class="dt-run-btn" id="dt-run" onclick="dtRun()">运行 <kbd>Ctrl</kbd><kbd>Enter</kbd></button>
+          </div>
+        </div>
+        <div id="dt-hint" class="dt-hint hidden"></div>
+        <pre id="dt-solution" class="dt-solution hidden"></pre>
+        <button class="dt-ghost-btn hidden" id="dt-fill-btn" onclick="dtFillSolution()">填入编辑器</button>
+        <div class="dt-editor-wrap">
+          <div id="dt-gutter" class="dt-gutter"></div>
+          <textarea id="dt-code" class="dt-code" spellcheck="false" autocomplete="off"
+                    autocapitalize="off" placeholder="# 在这里写 pandas 代码，Ctrl+Enter 运行"></textarea>
+          <div id="dt-complete" class="dt-complete hidden" role="listbox"></div>
+        </div>
+      </section>
+
+      <section class="dt-output">
+        <div class="dt-output-head">
+          <div class="dt-output-title">运行结果</div>
+          <span id="dt-out-meta" class="dt-meta">Out [ ]</span>
+        </div>
+        <div class="dt-output-body">
+          <div class="dt-pane">
+            <div class="dt-pane-head" id="dt-result-head">result</div>
+            <div id="dt-out-table" class="dt-pane-body"></div>
+          </div>
+          <div class="dt-pane">
+            <div class="dt-pane-head">图表</div>
+            <div id="dt-chart" class="dt-pane-body dt-chart"></div>
+          </div>
+        </div>
+        <details class="dt-diag" id="dt-diag">
+          <summary>运行日志 / 错误</summary>
+          <pre id="dt-stdout" class="dt-stdout"></pre>
+          <pre id="dt-error" class="dt-error hidden"></pre>
+          <button class="dt-ghost-btn hidden" id="dt-jump-btn" onclick="dtJumpToError()">定位到出错行</button>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <footer class="dt-footer">
+    <button class="dt-ghost-btn" onclick="dtPrevQ()">← 上一题</button>
+    <span id="dt-footer-status" class="dt-footer-status"></span>
+    <button class="dt-primary-btn" onclick="dtNextQ()">下一题 →</button>
+  </footer>
 </div>
 
 <!-- Settings Panel (overlay) -->
@@ -589,48 +717,51 @@
   </div>
 
 <!-- 基础层 -->
-<script src="core/state.js"></script>
-<script src="core/audio.js"></script>
-<script src="core/segmentit.js"></script>
-<script src="core/normalize.js"></script>
-<script src="core/latex.js"></script>
-<script src="core/chart.js"></script>
-<script src="core/steps.js"></script>
-<script src="core/fillblank.js"></script>
+<script src="core/state.js" defer></script>
+<script src="core/audio.js" defer></script>
+<script src="core/segmentit.js" defer></script>
+<script src="core/normalize.js" defer></script>
+<script src="core/latex.js" defer></script>
+<script src="core/chart.js" defer></script>
+<script src="core/steps.js" defer></script>
+<script src="core/fillblank.js" defer></script>
 <!-- 数据层 -->
-<script src="core/stats.js"></script>
-<script src="core/analysis.js"></script>
-<script src="core/wrongbook.js"></script>
-<script src="core/notes.js"></script>
-<script src="core/prompts.js"></script>
+<script src="core/stats.js" defer></script>
+<script src="core/analysis.js" defer></script>
+<script src="core/wrongbook.js" defer></script>
+<script src="core/notes.js" defer></script>
+<script src="core/prompts.js" defer></script>
 <!-- 导航 -->
-<script src="core/navigation.js"></script>
-<script src="core/importExport.js"></script>
+<script src="core/navigation.js" defer></script>
+<script src="core/importExport.js" defer></script>
 <!-- 模式层 -->
-<script src="core/modes/challenge.js"></script>
-<script src="core/modes/infinite.js"></script>
-<script src="core/modes/wrongbook.js"></script>
-<script src="core/modes/timed.js"></script>
-<script src="core/modes/preview.js"></script>
+<script src="core/modes/challenge.js" defer></script>
+<script src="core/modes/infinite.js" defer></script>
+<script src="core/modes/wrongbook.js" defer></script>
+<script src="core/modes/timed.js" defer></script>
+<script src="core/modes/preview.js" defer></script>
 <!-- 渲染层 -->
-<script src="core/render.js"></script>
-<script src="core/judge.js"></script>
-<script src="core/latexInput.js"></script>
+<script src="core/render.js" defer></script>
+<script src="core/judge.js" defer></script>
+<script src="core/latexInput.js" defer></script>
 <!-- 结果与回顾 -->
-<script src="core/result.js"></script>
+<script src="core/result.js" defer></script>
 <!-- 浏览 -->
-<script src="core/wbbrowser.js"></script>
+<script src="core/wbbrowser.js" defer></script>
 <!-- 工具 -->
-<script src="core/streak.js"></script>
-<script src="core/debug.js"></script>
+<script src="core/streak.js" defer></script>
+<script src="core/debug.js" defer></script>
+<!-- 数据实战 Demo -->
+<script src="data/datatask/catalog.js" defer></script>
+<script src="core/datatask.js" defer></script>
 <!-- 初始化 -->
-<script src="core/init.js"></script>
+<script src="core/init.js" defer></script>
 <!-- 外部插件 -->
-<script src="scripts/honor.js"></script>
-<script src="scripts/transportation.js"></script>
-<script src="scripts/camera.js"></script>
-<script src="scripts/motion.js"></script>
+<script src="scripts/honor.js" defer></script>
+<script src="scripts/transportation.js" defer></script>
+<script src="scripts/camera.js" defer></script>
+<script src="scripts/motion.js" defer></script>
 <!-- 集成入口 -->
-<script src="app.js"></script>
+<script src="app.js" defer></script>
 </body>
 </html>
