@@ -1,0 +1,1559 @@
+[
+  {
+    "sequence": 1,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "跨境电商的核心特征是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "国内不同城市之间的商品交易" },
+      { "label": "B", "text": "分属不同关境的交易主体通过电商平台完成交易" },
+      { "label": "C", "text": "仅支持保税仓发货的零售业务" },
+      { "label": "D", "text": "只面向企业的大宗货物贸易" }
+    ]
+  },
+  {
+    "sequence": 2,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "按照交易主体划分，跨境电商B2C指的是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "企业对消费者的跨境零售模式" },
+      { "label": "B", "text": "企业对企业的跨境批发模式" },
+      { "label": "C", "text": "消费者对消费者的二手交易模式" },
+      { "label": "D", "text": "线上对线下的服务交易模式" }
+    ]
+  },
+  {
+    "sequence": 3,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "以下哪种模式属于跨境进口电商的典型形态",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "国内商家通过Temu向美国消费者发货" },
+      { "label": "B", "text": "工厂通过阿里巴巴国际站承接海外订单" },
+      { "label": "C", "text": "消费者通过天猫国际购买海外品牌商品" },
+      { "label": "D", "text": "国内卖家在Shopee开设本土店铺" }
+    ]
+  },
+  {
+    "sequence": 4,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "跨境电商“9610监管模式”对应的是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "保税进口模式" },
+      { "label": "B", "text": "直购进口/一般出口零售模式" },
+      { "label": "C", "text": "跨境电商B2B直接出口" },
+      { "label": "D", "text": "海外仓出口模式" }
+    ]
+  },
+  {
+    "sequence": 5,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "保税进口“1210模式”的核心特点是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "货物提前存入国内保税仓，消费者下单后从保税仓清关发货" },
+      { "label": "B", "text": "货物从海外仓直接发往国内消费者" },
+      { "label": "C", "text": "仅适用于企业大宗货物进口" },
+      { "label": "D", "text": "无需缴纳进口关税和增值税" }
+    ]
+  },
+  {
+    "sequence": 6,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "以下属于中国本土出海的快时尚跨境独立站品牌是",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "Amazon" },
+      { "label": "B", "text": "Zara" },
+      { "label": "C", "text": "Etsy" },
+      { "label": "D", "text": "SHEIN" }
+    ]
+  },
+  {
+    "sequence": 7,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "Temu平台的运营模式核心是",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "商家自主运营、自负流量" },
+      { "label": "B", "text": "纯SaaS建站工具" },
+      { "label": "C", "text": "全托管模式，平台负责运营与流量" },
+      { "label": "D", "text": "B2B大宗批发模式" }
+    ]
+  },
+  {
+    "sequence": 8,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "以下关于独立站模式的描述，正确的是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "必须依托第三方平台流量才能运营" },
+      { "label": "B", "text": "商家拥有独立域名，可自主掌控用户数据" },
+      { "label": "C", "text": "无需自行处理支付与物流" },
+      { "label": "D", "text": "不存在任何合规风险" }
+    ]
+  },
+  {
+    "sequence": 9,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "question": "跨境电商“9710监管代码”对应的业务场景是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "跨境电商B2B直接出口" },
+      { "label": "B", "text": "跨境电商零售进口" },
+      { "label": "C", "text": "海外仓出口" },
+      { "label": "D", "text": "保税备货进口" }
+    ]
+  },
+  {
+    "sequence": 10,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "以下哪种不属于跨境电商出口的主流物流路径",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "邮政小包直邮" },
+      { "label": "B", "text": "专线物流" },
+      { "label": "C", "text": "海外仓本地配送" },
+      { "label": "D", "text": "国内保税仓发货" }
+    ]
+  },
+  {
+    "sequence": 11,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "以下属于中国企业出海的跨境电商平台或品牌有",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "TikTok Shop" },
+      { "label": "B", "text": "速卖通（AliExpress）" },
+      { "label": "C", "text": "Temu" },
+      { "label": "D", "text": "eBay" }
+    ]
+  },
+  {
+    "sequence": 12,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "跨境电商按照交易方向可分为",
+    "answer": "AC",
+    "options": [
+      { "label": "A", "text": "跨境出口电商" },
+      { "label": "B", "text": "跨境批发电商" },
+      { "label": "C", "text": "跨境进口电商" },
+      { "label": "D", "text": "跨境服务电商" }
+    ]
+  },
+  {
+    "sequence": 13,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于跨境电商零售进口常见监管模式的有",
+    "answer": "BD",
+    "options": [
+      { "label": "A", "text": "9710" },
+      { "label": "B", "text": "9610" },
+      { "label": "C", "text": "9810" },
+      { "label": "D", "text": "1210" }
+    ]
+  },
+  {
+    "sequence": 14,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "相比传统外贸，跨境电商零售的优势包括",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "中间环节更少，利润空间更高" },
+      { "label": "B", "text": "直接触达终端消费者，数据反馈更快" },
+      { "label": "C", "text": "完全无需合规与清关流程" },
+      { "label": "D", "text": "品类灵活，可快速测试市场需求" }
+    ]
+  },
+  {
+    "sequence": 15,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "question": "以下属于独立站常用建站工具的有",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "Shopify" },
+      { "label": "B", "text": "Shopline" },
+      { "label": "C", "text": "WordPress+WooCommerce" },
+      { "label": "D", "text": "Mercado Libre" }
+    ]
+  },
+  {
+    "sequence": 16,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "跨境电商只包含出口业务，不包含进口业务。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 17,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "SHEIN是中国出海的快时尚跨境电商品牌，主要采用独立站模式运营。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 18,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "Shopify是全球知名的第三方电商平台，商家入驻后可获得平台自带的公域流量。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 19,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "1210保税进口模式下，商品在消费者下单前已经运抵国内保税仓。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 20,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "true_false",
+    "difficulty": "hard",
+    "question": "9810监管代码适用于跨境电商出口海外仓模式。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 21,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "跨境电商中，企业面向终端消费者的零售模式缩写为{$1}，企业面向企业的批发模式缩写为{$2}。",
+    "options": [
+      { "label": "A", "text": "B2C" },
+      { "label": "B", "text": "B2B" },
+      { "label": "C", "text": "C2C" },
+      { "label": "D", "text": "O2O" },
+      { "label": "E", "text": "P2P" },
+      { "label": "F", "text": "B2G" }
+    ],
+    "answer": {
+      "1": "A",
+      "2": "B"
+    }
+  },
+  {
+    "sequence": 22,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "保税备货进口对应的海关监管代码是{$1}，直购进口对应的监管代码是{$2}。",
+    "options": [
+      { "label": "A", "text": "1210" },
+      { "label": "B", "text": "9610" },
+      { "label": "C", "text": "9710" },
+      { "label": "D", "text": "9810" },
+      { "label": "E", "text": "0110" },
+      { "label": "F", "text": "0214" }
+    ],
+    "answer": {
+      "1": "A",
+      "2": "B"
+    }
+  },
+  {
+    "sequence": 23,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "calculation",
+    "difficulty": "medium",
+    "question": "当日美元兑人民币汇率为1美元=7.25元人民币，某跨境商品售价为49.99美元，请问折合人民币约为多少元？",
+    "answer": {
+      "1": { "value": 362.43, "decimals": 2 }
+    }
+  },
+  {
+    "sequence": 24,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "简述跨境电商相比传统外贸的核心差异与优势。",
+    "answer": {
+      "reference": "跨境电商与传统外贸的核心差异在于交易链路、主体形态和交付方式。优势主要包括：第一，中间环节更少，省去多级批发商，卖家利润空间更高；第二，直接触达终端消费者，可快速获取市场反馈，灵活调整选品；第三，准入门槛更低，中小卖家也可参与全球贸易；第四，数字化程度高，运营、营销、支付全链路可追踪；第五，品类更灵活，可通过小批量测试快速验证市场需求。传统外贸则以大额B2B订单为主，周期长、环节多，对资金和资源要求更高。",
+      "min_match": 0.25
+    }
+  },
+  {
+    "sequence": 25,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "全球规模最大的跨境电商零售平台是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "Amazon" },
+      { "label": "B", "text": "Wish" },
+      { "label": "C", "text": "Etsy" },
+      { "label": "D", "text": "Coupang" }
+    ]
+  },
+  {
+    "sequence": 26,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "韩国最大的本土电商平台是",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "Noon" },
+      { "label": "B", "text": "Mercado Libre" },
+      { "label": "C", "text": "Lazada" },
+      { "label": "D", "text": "Coupang" }
+    ]
+  },
+  {
+    "sequence": 27,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "拉美地区市场份额最高的电商平台是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "Shopee" },
+      { "label": "B", "text": "Mercado Libre" },
+      { "label": "C", "text": "Noon" },
+      { "label": "D", "text": "eBay" }
+    ]
+  },
+  {
+    "sequence": 28,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "中东地区主流的本土电商平台是",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "Shopee" },
+      { "label": "B", "text": "Lazada" },
+      { "label": "C", "text": "Noon" },
+      { "label": "D", "text": "Etsy" }
+    ]
+  },
+  {
+    "sequence": 29,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "主打手工、原创、复古品类的欧美电商平台是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "Etsy" },
+      { "label": "B", "text": "Wish" },
+      { "label": "C", "text": "eBay" },
+      { "label": "D", "text": "Amazon" }
+    ]
+  },
+  {
+    "sequence": 30,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "东南亚市场主流电商平台Shopee的母公司位于",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "中国内地" },
+      { "label": "B", "text": "新加坡" },
+      { "label": "C", "text": "美国" },
+      { "label": "D", "text": "马来西亚" }
+    ]
+  },
+  {
+    "sequence": 31,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "阿里巴巴旗下面向东南亚市场的电商平台是",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "Shopee" },
+      { "label": "B", "text": "Temu" },
+      { "label": "C", "text": "Lazada" },
+      { "label": "D", "text": "Daraz" }
+    ]
+  },
+  {
+    "sequence": 32,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "Amazon FBA指的是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "亚马逊官方仓储与配送服务" },
+      { "label": "B", "text": "亚马逊广告投放系统" },
+      { "label": "C", "text": "亚马逊商家入驻通道" },
+      { "label": "D", "text": "亚马逊跨境支付工具" }
+    ]
+  },
+  {
+    "sequence": 33,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "以下平台中，以拍卖+一口价模式起家的是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "Amazon" },
+      { "label": "B", "text": "eBay" },
+      { "label": "C", "text": "Etsy" },
+      { "label": "D", "text": "Wish" }
+    ]
+  },
+  {
+    "sequence": 34,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "question": "以下关于TikTok Shop的描述，错误的是",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "是字节跳动旗下的跨境电商业务" },
+      { "label": "B", "text": "支持短视频与直播带货" },
+      { "label": "C", "text": "已覆盖东南亚、英美等多个市场" },
+      { "label": "D", "text": "仅支持本土店铺，不支持跨境店铺" }
+    ]
+  },
+  {
+    "sequence": 35,
+    "chapter": "第二章 主流平台与站点",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "以下属于欧美主流跨境电商平台的有",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "Amazon" },
+      { "label": "B", "text": "eBay" },
+      { "label": "C", "text": "Shopee" },
+      { "label": "D", "text": "Etsy" }
+    ]
+  },
+  {
+    "sequence": 36,
+    "chapter": "第二章 主流平台与站点",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "以下属于东南亚市场主流电商平台的有",
+    "answer": "AC",
+    "options": [
+      { "label": "A", "text": "Shopee" },
+      { "label": "B", "text": "Coupang" },
+      { "label": "C", "text": "Lazada" },
+      { "label": "D", "text": "Noon" }
+    ]
+  },
+  {
+    "sequence": 37,
+    "chapter": "第二章 主流平台与站点",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "关于Amazon平台的特点，以下说法正确的有",
+    "answer": "BCD",
+    "options": [
+      { "label": "A", "text": "仅允许美国本土商家入驻" },
+      { "label": "B", "text": "重产品轻店铺，平台流量向优质Listing倾斜" },
+      { "label": "C", "text": "提供FBA官方仓配服务" },
+      { "label": "D", "text": "覆盖北美、欧洲、日本等多个站点" }
+    ]
+  },
+  {
+    "sequence": 38,
+    "chapter": "第二章 主流平台与站点",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下平台中，采用全托管模式的有",
+    "answer": "AB",
+    "options": [
+      { "label": "A", "text": "Temu" },
+      { "label": "B", "text": "速卖通全托管" },
+      { "label": "C", "text": "Shopify独立站" },
+      { "label": "D", "text": "eBay" }
+    ]
+  },
+  {
+    "sequence": 39,
+    "chapter": "第二章 主流平台与站点",
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "question": "以下关于Etsy平台的描述，正确的有",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "主打手工、原创、复古、手作品类" },
+      { "label": "B", "text": "对知识产权和原创性要求严格" },
+      { "label": "C", "text": "核心用户以欧美中高端消费者为主" },
+      { "label": "D", "text": "适合铺货模式大量上架标品" }
+    ]
+  },
+  {
+    "sequence": 40,
+    "chapter": "第二章 主流平台与站点",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "Mercado Libre是拉美地区最大的电商平台，业务覆盖多个拉美国家。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 41,
+    "chapter": "第二章 主流平台与站点",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "Coupang是日本最大的本土电商平台。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 42,
+    "chapter": "第二章 主流平台与站点",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "速卖通（AliExpress）是阿里巴巴旗下面向全球市场的跨境B2C零售平台。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 43,
+    "chapter": "第二章 主流平台与站点",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "Noon是主要面向东南亚市场的电商平台。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 44,
+    "chapter": "第二章 主流平台与站点",
+    "type": "true_false",
+    "difficulty": "hard",
+    "question": "Wish平台主打低价性价比商品，核心用户群以欧美下沉市场为主。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 45,
+    "chapter": "第二章 主流平台与站点",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "亚马逊官方提供的仓储配送服务简称{$1}，商家将货物提前送至亚马逊仓库，由平台负责打包发货与售后。",
+    "options": [
+      { "label": "A", "text": "FBA" },
+      { "label": "B", "text": "FBM" },
+      { "label": "C", "text": "SOP" },
+      { "label": "D", "text": "SKU" },
+      { "label": "E", "text": "ERP" },
+      { "label": "F", "text": "CRM" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 46,
+    "chapter": "第二章 主流平台与站点",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "字节跳动旗下的跨境电商业务名为{$1}，支持短视频与直播带货模式；拼多多旗下跨境电商平台名为{$2}，采用全托管运营模式。",
+    "options": [
+      { "label": "A", "text": "TikTok Shop" },
+      { "label": "B", "text": "Temu" },
+      { "label": "C", "text": "SHEIN" },
+      { "label": "D", "text": "Wish" },
+      { "label": "E", "text": "Lazada" },
+      { "label": "F", "text": "Shopee" }
+    ],
+    "answer": {
+      "1": "A",
+      "2": "B"
+    }
+  },
+  {
+    "sequence": 47,
+    "chapter": "第二章 主流平台与站点",
+    "type": "calculation",
+    "difficulty": "medium",
+    "question": "某卖家在Amazon美国站销售商品，售价为59.99美元，平台佣金费率为15%。请问该笔订单需要支付的平台佣金为多少美元？",
+    "answer": {
+      "1": { "value": 9.00, "decimals": 2 }
+    }
+  },
+  {
+    "sequence": 48,
+    "chapter": "第二章 主流平台与站点",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "对比第三方平台模式与独立站模式的优缺点。",
+    "answer": {
+      "reference": "第三方平台模式的优点包括：自带公域流量，新手起量快；平台提供支付、物流、信任体系，入驻门槛低；规则成熟，运营体系标准化。缺点包括：平台规则严格，易受封号、限流影响；用户数据归平台所有，无法沉淀私域；佣金与广告成本高；同质化竞争激烈，价格战严重。独立站模式的优点包括：拥有独立域名与品牌自主权；用户数据完全自有，可沉淀私域做复购；无平台佣金，利润空间更高；可自定义页面与玩法，品牌塑造空间大。缺点包括：无自带流量，需要自行通过广告、社媒引流，获客成本高；需要自行搭建支付、物流、售后体系；建站与运营技术门槛更高；信任建立周期长。",
+      "min_match": 0.25
+    }
+  },
+  {
+    "sequence": 49,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "跨境物流中，邮政小包的核心优势是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "运费低廉，覆盖国家广" },
+      { "label": "B", "text": "时效最快，稳定性最高" },
+      { "label": "C", "text": "全程可追踪，丢件率为零" },
+      { "label": "D", "text": "适合大件重物运输" }
+    ]
+  },
+  {
+    "sequence": 50,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "海外仓模式的核心优势是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "库存压力小，资金占用少" },
+      { "label": "B", "text": "本地配送时效快，用户体验好" },
+      { "label": "C", "text": "无需承担滞销库存风险" },
+      { "label": "D", "text": "适合所有品类的商品" }
+    ]
+  },
+  {
+    "sequence": 51,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "跨境物流中“体积重”的计算规则通常是",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "长×宽×高（厘米）÷ 1000" },
+      { "label": "B", "text": "长×宽×高（米）÷ 5000" },
+      { "label": "C", "text": "长×宽×高（厘米）÷ 5000或6000" },
+      { "label": "D", "text": "长+宽+高（厘米）÷ 5000" }
+    ]
+  },
+  {
+    "sequence": 52,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "DDP贸易术语的含义是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "完税后交货，卖方承担全部运费、关税与风险" },
+      { "label": "B", "text": "未完税交货，买方承担进口关税" },
+      { "label": "C", "text": "船上交货，货物越过船舷后风险转移" },
+      { "label": "D", "text": "工厂交货，买方自行上门提货" }
+    ]
+  },
+  {
+    "sequence": 53,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "以下哪种物流方式时效最快",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "邮政小包" },
+      { "label": "B", "text": "海运专线" },
+      { "label": "C", "text": "铁路运输" },
+      { "label": "D", "text": "商业快递（DHL/UPS/FedEx）" }
+    ]
+  },
+  {
+    "sequence": 54,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "question": "关于“虚拟海外仓”，以下描述正确的是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "货物提前存储在目的国海外仓" },
+      { "label": "B", "text": "国内发货但显示目的国本土配送，实际是直邮" },
+      { "label": "C", "text": "完全不需要清关流程" },
+      { "label": "D", "text": "时效比真实海外仓更快" }
+    ]
+  },
+  {
+    "sequence": 55,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "中欧班列属于跨境物流中的",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "空运模式" },
+      { "label": "B", "text": "海运模式" },
+      { "label": "C", "text": "铁路运输模式" },
+      { "label": "D", "text": "卡航模式" }
+    ]
+  },
+  {
+    "sequence": 56,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "跨境物流计费时，实际重量与体积重的计费规则通常是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "取两者较大值计费" },
+      { "label": "B", "text": "按实际重量计费" },
+      { "label": "C", "text": "按体积重计费" },
+      { "label": "D", "text": "取两者平均值计费" }
+    ]
+  },
+  {
+    "sequence": 57,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "跨境出口物流的主流模式包括",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "邮政小包" },
+      { "label": "B", "text": "专线物流" },
+      { "label": "C", "text": "商业快递" },
+      { "label": "D", "text": "海外仓本地配送" }
+    ]
+  },
+  {
+    "sequence": 58,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "海外仓模式的缺点包括",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "库存资金占用大，滞销风险高" },
+      { "label": "B", "text": "选品失误容易造成库存积压" },
+      { "label": "C", "text": "配送时效比直邮慢" },
+      { "label": "D", "text": "仓储与管理成本较高" }
+    ]
+  },
+  {
+    "sequence": 59,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于国际商业快递的有",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "DHL" },
+      { "label": "B", "text": "UPS" },
+      { "label": "C", "text": "FedEx" },
+      { "label": "D", "text": "中国邮政小包" }
+    ]
+  },
+  {
+    "sequence": 60,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "question": "适合使用海外仓模式的商品特征有",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "销量稳定、周转快的爆款商品" },
+      { "label": "B", "text": "体积大、重量大，直邮成本过高的商品" },
+      { "label": "C", "text": "季节性极强、生命周期短的商品" },
+      { "label": "D", "text": "对配送时效要求高的商品" }
+    ]
+  },
+  {
+    "sequence": 61,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "海运是跨境物流中成本最低、时效最慢的运输方式。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 62,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "海外仓模式下，消费者退货的处理难度比直邮模式更高。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 63,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "DDU术语下，进口国的关税由买方承担。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 64,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "所有跨境商品都适合走海外仓模式。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 65,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "跨境物流中，完税后交货的贸易术语是{$1}，未完税交货的贸易术语是{$2}。",
+    "options": [
+      { "label": "A", "text": "DDP" },
+      { "label": "B", "text": "DDU" },
+      { "label": "C", "text": "FOB" },
+      { "label": "D", "text": "EXW" },
+      { "label": "E", "text": "CIF" },
+      { "label": "F", "text": "CFR" }
+    ],
+    "answer": {
+      "1": "A",
+      "2": "B"
+    }
+  },
+  {
+    "sequence": 66,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "跨境物流计费时，通常在实际重量和体积重中取{$1}作为计费重量；体积重的常见计算公式为长×宽×高（厘米）÷{$2}。",
+    "options": [
+      { "label": "A", "text": "较大值" },
+      { "label": "B", "text": "较小值" },
+      { "label": "C", "text": "5000" },
+      { "label": "D", "text": "1000" },
+      { "label": "E", "text": "平均值" },
+      { "label": "F", "text": "10000" }
+    ],
+    "answer": {
+      "1": "A",
+      "2": "C"
+    }
+  },
+  {
+    "sequence": 67,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "calculation",
+    "difficulty": "medium",
+    "question": "某商品包装尺寸为30cm×20cm×15cm，实际重量为1.2kg，物流商体积重计算公式为长×宽×高÷5000。请问该商品的计费重量为多少千克？",
+    "answer": {
+      "1": { "value": 1.8, "decimals": 1 }
+    }
+  },
+  {
+    "sequence": 68,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "简述直邮模式与海外仓模式各自的适用场景。",
+    "answer": {
+      "reference": "直邮模式适合以下场景：第一，新品测款阶段，销量不确定，不想积压库存；第二，体积小、重量轻、单价低的商品；第三，品类分散、SKU众多的铺货模式；第四，季节性强、生命周期短的商品，避免滞销风险。海外仓模式适合以下场景：第一，销量稳定的爆款商品，周转快，库存风险低；第二，体积大、重量大，直邮运费过高的大件商品；第三，对配送时效和用户体验要求高的品类；第四，目标市场退货率高，需要本地退换货服务的商品。直邮模式资金压力小、灵活度高，但时效慢、用户体验弱；海外仓模式时效快、体验好，但资金占用大、库存风险高。",
+      "min_match": 0.25
+    }
+  },
+  {
+    "sequence": 69,
+    "chapter": "第四章 税务与合规",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "欧盟市场要求跨境卖家注册缴纳的增值税简称是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "VAT" },
+      { "label": "B", "text": "GST" },
+      { "label": "C", "text": "EORI" },
+      { "label": "D", "text": "FDA" }
+    ]
+  },
+  {
+    "sequence": 70,
+    "chapter": "第四章 税务与合规",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "英国脱欧后，跨境卖家进入英国市场需要注册的税号是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "欧盟VAT" },
+      { "label": "B", "text": "英国VAT" },
+      { "label": "C", "text": "GST" },
+      { "label": "D", "text": "EIN" }
+    ]
+  },
+  {
+    "sequence": 71,
+    "chapter": "第四章 税务与合规",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "EORI号的作用是",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "缴纳增值税的税号" },
+      { "label": "B", "text": "产品安全认证编号" },
+      { "label": "C", "text": "欧盟境内进出口清关的登记号" },
+      { "label": "D", "text": "平台入驻资质编号" }
+    ]
+  },
+  {
+    "sequence": 72,
+    "chapter": "第四章 税务与合规",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "美国市场针对进口商品的消费税/销售税制度特点是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "全国统一税率，由联邦政府征收" },
+      { "label": "B", "text": "各州自行制定税率与征收规则" },
+      { "label": "C", "text": "所有跨境卖家都无需缴纳" },
+      { "label": "D", "text": "仅本土卖家需要缴纳" }
+    ]
+  },
+  {
+    "sequence": 73,
+    "chapter": "第四章 税务与合规",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "CE认证是以下哪个市场的产品安全强制认证",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "欧盟" },
+      { "label": "B", "text": "美国" },
+      { "label": "C", "text": "日本" },
+      { "label": "D", "text": "韩国" }
+    ]
+  },
+  {
+    "sequence": 74,
+    "chapter": "第四章 税务与合规",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "question": "欧盟IOSS增值税一站式服务的适用场景是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "所有价值的进口商品" },
+      { "label": "B", "text": "150欧元以下的低值货物自发货" },
+      { "label": "C", "text": "海外仓本地配送商品" },
+      { "label": "D", "text": "仅适用于本土企业" }
+    ]
+  },
+  {
+    "sequence": 75,
+    "chapter": "第四章 税务与合规",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "question": "以下不属于产品合规认证的是",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "FCC认证（美国电磁兼容）" },
+      { "label": "B", "text": "ROHS认证（欧盟环保）" },
+      { "label": "C", "text": "PSE认证（日本电器安全）" },
+      { "label": "D", "text": "SKU编码" }
+    ]
+  },
+  {
+    "sequence": 76,
+    "chapter": "第四章 税务与合规",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "跨境电商进口“行邮税”针对的是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "个人自用进境物品" },
+      { "label": "B", "text": "企业大宗进口货物" },
+      { "label": "C", "text": "保税仓批发商品" },
+      { "label": "D", "text": "海外仓出口商品" }
+    ]
+  },
+  {
+    "sequence": 77,
+    "chapter": "第四章 税务与合规",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "以下属于欧盟市场合规要求的有",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "VAT增值税注册与申报" },
+      { "label": "B", "text": "CE产品安全认证" },
+      { "label": "C", "text": "FDA食品药品注册" },
+      { "label": "D", "text": "EORI清关号" }
+    ]
+  },
+  {
+    "sequence": 78,
+    "chapter": "第四章 税务与合规",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "跨境电商卖家常见的税务风险包括",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "未注册VAT号直接销售" },
+      { "label": "B", "text": "低申报、漏申报销售额" },
+      { "label": "C", "text": "套用他人税号" },
+      { "label": "D", "text": "按时如实申报纳税" }
+    ]
+  },
+  {
+    "sequence": 79,
+    "chapter": "第四章 税务与合规",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于美国市场产品合规要求的有",
+    "answer": "ACD",
+    "options": [
+      { "label": "A", "text": "FCC电磁兼容认证" },
+      { "label": "B", "text": "CE安全认证" },
+      { "label": "C", "text": "FDA食品/药品/化妆品注册" },
+      { "label": "D", "text": "CPSC消费品安全标准" }
+    ]
+  },
+  {
+    "sequence": 80,
+    "chapter": "第四章 税务与合规",
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "question": "关于跨境电商进口综合税，以下说法正确的有",
+    "answer": "BD",
+    "options": [
+      { "label": "A", "text": "完全免税，无需缴纳任何税费" },
+      { "label": "B", "text": "包含关税、增值税、消费税" },
+      { "label": "C", "text": "没有交易额度限制" },
+      { "label": "D", "text": "有单次与年度交易限值，超限按一般贸易征税" }
+    ]
+  },
+  {
+    "sequence": 81,
+    "chapter": "第四章 税务与合规",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "VAT是增值税的简称，欧盟各国的VAT税率完全相同。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 82,
+    "chapter": "第四章 税务与合规",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "CE认证是进入欧盟市场的强制性产品安全认证。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 83,
+    "chapter": "第四章 税务与合规",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "只要商品从中国直邮到欧盟，就一定不需要注册VAT。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 84,
+    "chapter": "第四章 税务与合规",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "GST是澳大利亚、加拿大等国征收的商品及服务税。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 85,
+    "chapter": "第四章 税务与合规",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "欧盟市场强制要求的增值税简称是{$1}，进出口清关所需的登记号简称是{$2}。",
+    "options": [
+      { "label": "A", "text": "VAT" },
+      { "label": "B", "text": "EORI" },
+      { "label": "C", "text": "GST" },
+      { "label": "D", "text": "FDA" },
+      { "label": "E", "text": "CE" },
+      { "label": "F", "text": "ROHS" }
+    ],
+    "answer": {
+      "1": "A",
+      "2": "B"
+    }
+  },
+  {
+    "sequence": 86,
+    "chapter": "第四章 税务与合规",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "日本市场的电器产品强制安全认证是{$1}，美国市场的电磁兼容强制认证是{$2}。",
+    "options": [
+      { "label": "A", "text": "PSE" },
+      { "label": "B", "text": "FCC" },
+      { "label": "C", "text": "CE" },
+      { "label": "D", "text": "KC" },
+      { "label": "E", "text": "FDA" },
+      { "label": "F", "text": "CPSC" }
+    ],
+    "answer": {
+      "1": "A",
+      "2": "B"
+    }
+  },
+  {
+    "sequence": 87,
+    "chapter": "第四章 税务与合规",
+    "type": "calculation",
+    "difficulty": "medium",
+    "question": "某商品发往德国，税前售价为100欧元，德国VAT税率为19%。请问包含VAT的最终售价应为多少欧元？",
+    "answer": {
+      "1": { "value": 119, "decimals": 2 }
+    }
+  },
+  {
+    "sequence": 88,
+    "chapter": "第四章 税务与合规",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "简述跨境电商卖家常见的合规风险类型。",
+    "answer": {
+      "reference": "跨境电商卖家常见的合规风险主要分为几类：第一，税务合规风险，包括未注册当地税号、低申报漏申报、税号套用、不按时申报缴纳增值税与销售税等，可能导致罚款、封店、货物被扣；第二，产品合规风险，包括缺少目标市场强制认证（CE/FCC/PSE等）、产品不符合安全标准、标签与说明书不合规、缺少必要的警示信息等；第三，知识产权合规风险，包括商标侵权、专利侵权、版权侵权、盗用图片与文案，可能导致Listing下架、账户冻结、赔偿诉讼；第四，数据与隐私合规风险，如违反欧盟GDPR隐私法规、违规收集用户信息；第五，海关合规风险，如低报货值、错误申报品名、瞒报数量、违禁品运输等，可能导致货物被扣、罚款甚至刑事责任。",
+      "min_match": 0.25
+    }
+  },
+  {
+    "sequence": 89,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "跨境电商中，SKU指的是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "库存总量单位" },
+      { "label": "B", "text": "最小库存单位，用于区分不同规格商品" },
+      { "label": "C", "text": "订单编号" },
+      { "label": "D", "text": "物流追踪号" }
+    ]
+  },
+  {
+    "sequence": 90,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "ACOS是亚马逊广告的核心指标，它的含义是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "广告花费占广告销售额的比例" },
+      { "label": "B", "text": "广告点击量占展示量的比例" },
+      { "label": "C", "text": "订单转化率" },
+      { "label": "D", "text": "客单价" }
+    ]
+  },
+  {
+    "sequence": 91,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "跨境电商定价时，以下哪项通常不计入成本",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "产品采购成本" },
+      { "label": "B", "text": "头程物流费" },
+      { "label": "C", "text": "平台佣金" },
+      { "label": "D", "text": "同行竞品售价" }
+    ]
+  },
+  {
+    "sequence": 92,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "ROAS（广告产出比）的计算公式是",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "广告花费 ÷ 广告销售额" },
+      { "label": "B", "text": "点击量 ÷ 展示量" },
+      { "label": "C", "text": "广告销售额 ÷ 广告花费" },
+      { "label": "D", "text": "订单数 ÷ 点击量" }
+    ]
+  },
+  {
+    "sequence": 93,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "以下不属于独立站主流引流渠道的是",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "Facebook/Google广告" },
+      { "label": "B", "text": "TikTok/Instagram社媒营销" },
+      { "label": "C", "text": "网红达人合作" },
+      { "label": "D", "text": "平台自然搜索流量" }
+    ]
+  },
+  {
+    "sequence": 94,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "question": "跨境电商“站外引流”的核心目的是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "降低产品采购成本" },
+      { "label": "B", "text": "从平台外获取流量，提升销量与排名" },
+      { "label": "C", "text": "减少物流费用" },
+      { "label": "D", "text": "规避平台合规审核" }
+    ]
+  },
+  {
+    "sequence": 95,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "Listing优化中，以下哪项对搜索排名影响最核心",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "关键词布局与精准度" },
+      { "label": "B", "text": "店铺装修风格" },
+      { "label": "C", "text": "客服头像" },
+      { "label": "D", "text": "店铺名称" }
+    ]
+  },
+  {
+    "sequence": 96,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "跨境电商商品定价时，需要考虑的成本项包括",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "产品采购成本" },
+      { "label": "B", "text": "头程与尾程物流费" },
+      { "label": "C", "text": "平台佣金与提现手续费" },
+      { "label": "D", "text": "广告与营销费用" }
+    ]
+  },
+  {
+    "sequence": 97,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于跨境电商常用营销方式的有",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "平台站内广告" },
+      { "label": "B", "text": "社交媒体营销" },
+      { "label": "C", "text": "线下门店地推" },
+      { "label": "D", "text": "网红达人带货" }
+    ]
+  },
+  {
+    "sequence": 98,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "question": "以下指标中，用于衡量广告效果的有",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "CTR（点击率）" },
+      { "label": "B", "text": "CVR（转化率）" },
+      { "label": "C", "text": "MOQ（起订量）" },
+      { "label": "D", "text": "ACOS（广告销售成本比）" }
+    ]
+  },
+  {
+    "sequence": 99,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "ACOS数值越低，说明广告投入的产出效率越高。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 100,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "Listing的标题、五点描述、图片、评价都会影响转化率。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 101,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "独立站运营不需要考虑流量获取，依靠自然流量即可起量。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 102,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "衡量广告花费占销售额比例的指标是{$1}，衡量广告销售额与花费比值的指标是{$2}。",
+    "options": [
+      { "label": "A", "text": "ACOS" },
+      { "label": "B", "text": "ROAS" },
+      { "label": "C", "text": "CTR" },
+      { "label": "D", "text": "CVR" },
+      { "label": "E", "text": "SKU" },
+      { "label": "F", "text": "SPU" }
+    ],
+    "answer": {
+      "1": "A",
+      "2": "B"
+    }
+  },
+  {
+    "sequence": 103,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "fill_blank",
+    "mode": "type",
+    "difficulty": "medium",
+    "question": "亚马逊平台的官方仓储配送服务简称是{$1}。",
+    "answer": {
+      "1": "FBA"
+    }
+  },
+  {
+    "sequence": 104,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "calculation",
+    "difficulty": "medium",
+    "question": "某商品采购成本30元，头程运费5元，平台佣金按售价15%计，广告费率按售价10%计，其他固定成本2元。若目标毛利率为30%，按人民币计算，该商品售价至少应为多少元？",
+    "sub_questions": [
+      { "id": 1, "text": "计算保本售价（毛利率为0）" },
+      { "id": 2, "text": "计算毛利率30%时的目标售价" }
+    ],
+    "answer": {
+      "1": { "scope": [52.3, 52.31] },
+      "2": { "scope": [74.7, 74.72] }
+    }
+  },
+  {
+    "sequence": 105,
+    "chapter": "第五章 运营、定价与营销",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "简述跨境电商Listing优化的核心维度。",
+    "answer": {
+      "reference": "跨境电商Listing优化的核心维度包括：第一，标题优化，合理布局核心关键词、产品属性、核心卖点，兼顾搜索权重与可读性；第二，主图与副图优化，主图突出产品主体、符合平台规范，副图展示卖点、场景、细节、尺寸、包装，提升转化；第三，五点描述与详情页，提炼核心痛点与卖点，结构化呈现功能、参数、使用场景、售后保障；第四，关键词布局，覆盖大词、长尾词、场景词，埋入标题、五点、Search Term、描述中，提升搜索排名；第五，评价与QA，积累优质评价、回复差评、优化QA内容，降低用户决策顾虑；第六，价格与库存，设置合理定价、保持库存充足，避免断货影响排名。优质的Listing既要满足平台算法的搜索权重要求，也要符合消费者的决策逻辑，最终提升点击率与转化率。",
+      "min_match": 0.25
+    }
+  },
+  {
+    "sequence": 106,
+    "chapter": "第六章 风险与知识产权",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "以下不属于知识产权类型的是",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "商标权" },
+      { "label": "B", "text": "专利权" },
+      { "label": "C", "text": "著作权" },
+      { "label": "D", "text": "物流承运权" }
+    ]
+  },
+  {
+    "sequence": 107,
+    "chapter": "第六章 风险与知识产权",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "跨境电商中最常见的侵权风险是",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "商标侵权与图片版权侵权" },
+      { "label": "B", "text": "金融诈骗" },
+      { "label": "C", "text": "劳务纠纷" },
+      { "label": "D", "text": "食品安全事故" }
+    ]
+  },
+  {
+    "sequence": 108,
+    "chapter": "第六章 风险与知识产权",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "以下行为中，构成图片版权侵权的是",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "自己拍摄产品主图并使用" },
+      { "label": "B", "text": "直接下载竞品或图库的图片用于自己的Listing" },
+      { "label": "C", "text": "购买商用图库授权后使用图片" },
+      { "label": "D", "text": "聘请设计师原创设计图片" }
+    ]
+  },
+  {
+    "sequence": 109,
+    "chapter": "第六章 风险与知识产权",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "关于品牌备案，以下说法正确的是",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "备案后可以随意使用他人品牌名" },
+      { "label": "B", "text": "只有本土公司才能注册品牌" },
+      { "label": "C", "text": "可保护自身商标，打击跟卖与侵权" },
+      { "label": "D", "text": "备案后不会再出现侵权问题" }
+    ]
+  },
+  {
+    "sequence": 110,
+    "chapter": "第六章 风险与知识产权",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "question": "以下哪种情况不属于专利侵权",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "未经授权生产销售他人外观设计专利的产品" },
+      { "label": "B", "text": "使用他人发明专利的技术方案生产商品" },
+      { "label": "C", "text": "仿制具有实用新型专利的产品结构" },
+      { "label": "D", "text": "销售自己独立研发并申请专利的产品" }
+    ]
+  },
+  {
+    "sequence": 111,
+    "chapter": "第六章 风险与知识产权",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "跨境电商常见的知识产权类型包括",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "商标权" },
+      { "label": "B", "text": "专利权" },
+      { "label": "C", "text": "著作权（版权）" },
+      { "label": "D", "text": "货物所有权" }
+    ]
+  },
+  {
+    "sequence": 112,
+    "chapter": "第六章 风险与知识产权",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "跨境电商侵权可能导致的后果有",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "Listing下架" },
+      { "label": "B", "text": "店铺资金冻结" },
+      { "label": "C", "text": "账号封禁" },
+      { "label": "D", "text": "法律诉讼与赔偿" }
+    ]
+  },
+  {
+    "sequence": 113,
+    "chapter": "第六章 风险与知识产权",
+    "type": "multiple_choice",
+    "difficulty": "hard",
+    "question": "以下属于跨境电商运营风险的有",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "汇率波动风险" },
+      { "label": "B", "text": "平台政策变动风险" },
+      { "label": "C", "text": "产品销量上升" },
+      { "label": "D", "text": "物流延误与丢件风险" }
+    ]
+  },
+  {
+    "sequence": 114,
+    "chapter": "第六章 风险与知识产权",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "只要在国内注册了商标，就可以在全球所有国家受到商标权保护。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 115,
+    "chapter": "第六章 风险与知识产权",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "盗用他人产品图片、文案用于自己的店铺，属于著作权侵权行为。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 116,
+    "chapter": "第六章 风险与知识产权",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "跟卖亚马逊平台上有品牌备案的商品，不会有任何侵权风险。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 117,
+    "chapter": "第六章 风险与知识产权",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "知识产权主要包含三大类：品牌标识对应的{$1}、技术与外观对应的{$2}、原创内容对应的著作权。",
+    "options": [
+      { "label": "A", "text": "商标权" },
+      { "label": "B", "text": "专利权" },
+      { "label": "C", "text": "经营权" },
+      { "label": "D", "text": "所有权" },
+      { "label": "E", "text": "使用权" },
+      { "label": "F", "text": "收益权" }
+    ],
+    "answer": {
+      "1": "A",
+      "2": "B"
+    }
+  },
+  {
+    "sequence": 118,
+    "chapter": "第六章 风险与知识产权",
+    "type": "fill_blank",
+    "mode": "type",
+    "difficulty": "medium",
+    "question": "欧盟地区针对个人数据隐私保护的核心法规简称为{$1}。",
+    "answer": {
+      "1": "GDPR"
+    }
+  },
+  {
+    "sequence": 119,
+    "chapter": "第六章 风险与知识产权",
+    "type": "calculation",
+    "difficulty": "hard",
+    "question": "某卖家某月广告花费12000元，带来广告销售额48000元。请计算该月广告的ACOS与ROAS分别为多少。",
+    "sub_questions": [
+      { "id": 1, "text": "计算ACOS（百分比形式，保留1位小数）" },
+      { "id": 2, "text": "计算ROAS（保留2位小数）" }
+    ],
+    "answer": {
+      "1": { "value": 25.0, "decimals": 1 },
+      "2": { "value": 4.00, "decimals": 2 }
+    }
+  },
+  {
+    "sequence": 120,
+    "chapter": "第六章 风险与知识产权",
+    "type": "subjective",
+    "difficulty": "medium",
+    "question": "简述跨境电商卖家规避知识产权风险的主要措施。",
+    "answer": {
+      "reference": "跨境电商卖家规避知识产权风险可从以下方面着手：第一，选品阶段做好侵权排查，核查目标市场的商标、专利、版权注册情况，避免上架侵权产品；第二，自主注册品牌与专利，在目标市场完成商标注册、外观专利申请，构建自身知识产权壁垒；第三，内容原创，自主拍摄产品图片、撰写文案、设计详情页，不盗用他人素材，使用正版字体与图库；第四，完成平台品牌备案，借助平台品牌保护工具打击跟卖与侵权；第五，供应链端把控，与供应商明确知识产权责任，要求供应商提供产品的合规与授权证明；第六，建立监控与应急机制，定期排查店铺商品，收到侵权投诉时及时下架申诉，避免损失扩大；第七，了解目标市场法规，针对不同国家的知识产权规则做好对应合规，避免地域性侵权风险。",
+      "min_match": 0.25
+    }
+  }
+]

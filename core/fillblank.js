@@ -85,11 +85,13 @@
     var html = '';
 
     if (mode === 'choice') {
+      var listCollapsed = isFillBlankListCollapsed();
       // 底部浮窗
       html += '<div class="fillblank-floater hidden" id="fillblank-floater">';
       html += '<div class="fillblank-floater-header">';
       html += '<span id="fillblank-floater-title">选择选项</span>';
-      html += '<button class="fillblank-floater-toggle" onclick="toggleFillBlankFloaterList()" title="展开/收起选项列表">☰</button>';
+      html += '<button class="fillblank-floater-toggle" onclick="toggleFillBlankFloaterList()" title="' +
+        (listCollapsed ? '展开选项列表' : '收起选项列表') + '" aria-expanded="' + (!listCollapsed) + '">☰</button>';
       html += '<button class="fillblank-floater-close" onclick="closeFillBlankFloater()">✕</button>';
       html += '</div>';
       html += '<div class="fillblank-floater-body" id="fillblank-floater-body">';
@@ -102,8 +104,8 @@
           'onclick="window.fillBlankSelect(this)">' + lbl + '</button>';
       });
       html += '</div>';
-      // 展开列表（默认隐藏）
-      html += '<div class="fillblank-floater-list hidden" id="fillblank-floater-list">';
+      // 完整选项列表（默认展开，☰ 可收起并记住状态）
+      html += '<div class="fillblank-floater-list' + (listCollapsed ? ' hidden' : '') + '" id="fillblank-floater-list">';
       options.forEach(function(opt, i) {
         var lbl = opt.label || blankLabel(i + 1);
         var text = opt.text || '';
@@ -284,9 +286,25 @@
     });
   }
 
+  function isFillBlankListCollapsed() {
+    try { return localStorage.getItem('fillBlankListCollapsed') === '1'; } catch (e) { return false; }
+  }
+
+  function setFillBlankListCollapsed(collapsed) {
+    try { localStorage.setItem('fillBlankListCollapsed', collapsed ? '1' : '0'); } catch (e) {}
+    var list = document.getElementById('fillblank-floater-list');
+    if (list) list.classList.toggle('hidden', collapsed);
+    var btn = document.querySelector('.fillblank-floater-toggle');
+    if (btn) {
+      btn.title = collapsed ? '展开选项列表' : '收起选项列表';
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+  }
+
   function toggleFillBlankFloaterList() {
     var list = document.getElementById('fillblank-floater-list');
-    if (list) list.classList.toggle('hidden');
+    if (!list) return;
+    setFillBlankListCollapsed(!list.classList.contains('hidden'));
   }
 
   function closeFillBlankFloater() {

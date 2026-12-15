@@ -336,6 +336,16 @@
       text = '【主观题参考答案】\n' + (ans2.reference || JSON.stringify(ans2, null, 2));
     } else if (q.type === 'true_false') {
       text = '【答案】' + q.answer;
+    } else if (q.type === 'fill_blank') {
+      var fAns = q.answer || {};
+      var fOpts = q.options || [];
+      var lines = [];
+      Object.keys(fAns).forEach(function(k) {
+        var raw = String(fAns[k]);
+        var opt = fOpts.find(function(o) { return o.label === raw; });
+        lines.push('第' + k + '空：' + raw + (opt && opt.text ? '=' + opt.text : ''));
+      });
+      text = '【填空答案】\n' + (lines.length ? lines.join('\n') : JSON.stringify(fAns, null, 2));
     } else {
       var fb = document.getElementById('answer-feedback');
       var mappedAnswer = fb && fb.dataset.mappedAnswer ? fb.dataset.mappedAnswer : q.answer;

@@ -219,7 +219,7 @@ window.DT_CATALOG = {
   function difficultyOf(spec, tbl) {
     if (spec.intent === 'clean') {
       var n = (spec.rules || []).length;
-      return n <= 1 ? '基础' : n === 2 ? '进阶' : '挑战';
+      return n <= 1 ? '简单' : n === 2 ? '中等' : '难';
     }
     var score = 1;
     if (spec.join) score += 1;
@@ -227,7 +227,7 @@ window.DT_CATALOG = {
     if (spec.split) score += 1;
     if (spec.intent === 'relation') score += 1;
     if (tbl.cleaning && tbl.cleaning.length >= 2) score += 1;
-    return score <= 2 ? '基础' : score === 3 ? '进阶' : '挑战';
+    return score <= 2 ? '简单' : score === 3 ? '中等' : '难';
   }
 
   // ---------------------------------------------------------------- 基础小练（quick）
@@ -313,7 +313,7 @@ window.DT_CATALOG = {
         title: title,
         outputs: outputs,
         allowed: [chartType], ordered: op !== 'count_pie',
-        files: C.tables[key].files, difficulty: '小练'
+        files: C.tables[key].files, difficulty: '简单'
       }
     };
   }
@@ -640,14 +640,8 @@ window.DT_CATALOG = {
     try { localStorage.setItem('dtSeen', JSON.stringify(list)); } catch (e) {}
   }
 
-  // 难度节奏：小练穿插在基础/进阶之间，循序渐进
-  function targetDifficulty() {
-    var plan = ['小练', '基础', '基础', '小练', '进阶', '进阶', '挑战'];
-    var n = 0;
-    try { n = parseInt(localStorage.getItem('dtLevelN') || '0', 10) || 0; } catch (e) {}
-    try { localStorage.setItem('dtLevelN', String(n + 1)); } catch (e) {}
-    return plan[n % plan.length];
-  }
+  // 难度档位：简单 = 小练 + 基础题；中等 = 进阶；难 = 挑战
+  var LEVELS = ['简单', '中等', '难'];
 
   function nonQuickKeys() {
     return Object.keys(BUILDERS).filter(function(k) { return k !== 'quick'; });
@@ -664,25 +658,27 @@ window.DT_CATALOG = {
     return out;
   }
 
-  // 生成一个不重复且尽量匹配目标难度的题目
-  window.DTBuildSpec = function() {
+  // 生成一个不重复且匹配指定难度的题目（level: 简单 / 中等 / 难）
+  window.DTBuildSpec = function(level) {
     var seen = seenList();
-    var target = targetDifficulty();
+    var target = LEVELS.indexOf(level) >= 0 ? level : '简单';
     var fallback = null;
     var forced = window.DT_FORCE_INTENT && BUILDERS[window.DT_FORCE_INTENT] ? window.DT_FORCE_INTENT : null;
 
-    for (var i = 0; i < 40; i++) {
+    for (var i = 0; i < 200; i++) {
       var builder;
       if (forced) builder = BUILDERS[forced];
-      else if (target === '小练') builder = buildQuick;
+      else if (target === '简单' && chance(0.4)) builder = buildQuick;
       else builder = BUILDERS[pick(nonQuickKeys())];
       var out;
       try { out = builder(); } catch (e) { continue; }
       if (!out || !out.spec || !out.meta) continue;
       var h = specHash(out.spec);
       if (seen.indexOf(h) >= 0) continue;
-      if (!fallback) fallback = { out: out, hash: h };
-      if (out.meta.difficulty === target) {
+      var match = out.meta.difficulty === target ||
+        (target === '简单' && out.spec.intent === 'quick');
+      if (!fallback || (match && fallback.out.meta.difficulty !== target)) fallback = { out: out, hash: h };
+      if (match) {
         markSeen(h);
         out.spec.hash = h;
         return withRequirementNote(out);
@@ -693,8 +689,7 @@ window.DT_CATALOG = {
       fallback.out.spec.hash = fallback.hash;
       return withRequirementNote(fallback.out);
     }
-    var lastName = (window.DT_FORCE_INTENT && BUILDERS[window.DT_FORCE_INTENT])
-      ? window.DT_FORCE_INTENT : pick(Object.keys(BUILDERS));
+    var lastName = forced || (target === '简单' ? 'quick' : pick(nonQuickKeys()));
     var last = BUILDERS[lastName]();
     last.spec.hash = specHash(last.spec);
     markSeen(last.spec.hash);

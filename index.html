@@ -279,6 +279,11 @@
       </div>
     </div>
     <div class="dt-top-right">
+      <div class="dt-level-seg" id="dt-level-seg" role="group" aria-label="难度选择">
+        <button class="dt-level-btn" data-level="简单" onclick="dtSetLevel('简单')">简单</button>
+        <button class="dt-level-btn" data-level="中等" onclick="dtSetLevel('中等')">中等</button>
+        <button class="dt-level-btn" data-level="难" onclick="dtSetLevel('难')">难</button>
+      </div>
       <label class="dt-switch" title="运行后自动渲染图表">
         <span class="toggle-switch">
           <input type="checkbox" id="dt-realtime" checked onchange="dtToggleRealtime(this.checked)">

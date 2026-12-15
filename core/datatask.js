@@ -1173,11 +1173,11 @@
     }).catch(function() { DT.whysPending = false; });
   }
 
-  // 联动等级：1=只讲思路（无代码） 2=填空版代码 3=完整代码；固定题恒为 1
+  // 联动等级：1=只讲思路（无代码） 2=填空版代码 3=完整代码；连错 3 次直接解锁完整答案
   function stepTeachLevel() {
     if (DT.mode !== 'random') return 1;
-    if (DT.solved) return 3;
-    return (DT.failCount || 0) >= 3 ? 2 : 1;
+    if (DT.solved || (DT.failCount || 0) >= 3) return 3;
+    return 1;
   }
 
   function showTip(html, key, x, y) {
@@ -1275,9 +1275,8 @@
     var level = stepTeachLevel();
     var status;
     if (DT.mode === 'random') {
-      if (level === 3) status = '已全部解锁 · 完整代码对照';
-      else if (level === 2) status = '填空版已解锁 · 通过后显示完整代码';
-      else status = '再失败 ' + Math.max(0, 3 - (DT.failCount || 0)) + ' 次显示填空版代码';
+      if (level === 3) status = DT.solved ? '已全部解锁 · 完整代码对照' : '已连错 3 次 · 完整代码对照';
+      else status = '再失败 ' + Math.max(0, 3 - (DT.failCount || 0)) + ' 次显示完整代码';
     } else {
       status = '固定题 · 函数悬停说明通用可用';
     }
@@ -1569,7 +1568,11 @@
       failMessage('生成器未加载（data/datatask/catalog.js）');
       return;
     }
-    var built = window.DTBuildSpec();
+    if (!DT.level) {
+      try { DT.level = localStorage.getItem('dtLevelChoice') || '简单'; } catch (e) { DT.level = '简单'; }
+      if (['简单', '中等', '难'].indexOf(DT.level) < 0) DT.level = '简单';
+    }
+    var built = window.DTBuildSpec(DT.level);
     DT.spec = built.spec;
     DT.meta = built.meta;
     DT.expected = null;
@@ -1589,10 +1592,30 @@
     }).catch(function() {});
   }
 
+  // 标题栏难度切换：只生成所选档位的题目
+  function updateLevelSeg() {
+    var seg = $('dt-level-seg');
+    if (!seg) return;
+    var btns = seg.querySelectorAll('.dt-level-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-level') === DT.level);
+    }
+  }
+
+  window.dtSetLevel = function(level) {
+    if (['简单', '中等', '难'].indexOf(level) < 0) return;
+    DT.level = level;
+    try { localStorage.setItem('dtLevelChoice', level); } catch (e) {}
+    updateLevelSeg();
+    lastRandomAt = 0;
+    newRandomTask();
+  };
+
   function renderRandomShell(built) {
     var meta = built.meta;
     var page = $('page-datatask');
     if (page) page.classList.add('dt-random-mode');
+    updateLevelSeg();
     var intentLabel = (window.DT_CATALOG && window.DT_CATALOG.intents[built.spec.intent])
       ? window.DT_CATALOG.intents[built.spec.intent].label : built.spec.intent;
     DT.intentLabel = intentLabel;
@@ -1982,15 +2005,14 @@
     if (DT.mode !== 'random' || !DT.spec) { panel.classList.add('hidden'); return; }
     panel.classList.remove('hidden');
     var fails = DT.failCount || 0;
-    var unlockBlank = !!DT.solved || fails >= 3;
-    var unlockFull = !!DT.solved;
-    $('dt-sol-blank').disabled = !unlockBlank;
-    $('dt-sol-full').disabled = !unlockFull;
+    var unlockAll = !!DT.solved || fails >= 3;
+    $('dt-sol-blank').disabled = !unlockAll;
+    $('dt-sol-full').disabled = !unlockAll;
     var meta;
     if (!DT.solution) meta = '参考解生成中…';
-    else if (unlockFull) meta = '已全部解锁';
-    else if (unlockBlank) meta = '填空版已解锁 · 通过后解锁完整答案';
-    else meta = '失败 ' + fails + ' 次 · 再失败 ' + (3 - fails) + ' 次解锁填空版';
+    else if (DT.solved) meta = '已全部解锁';
+    else if (unlockAll) meta = '已连错 3 次 · 填空版与完整答案已解锁';
+    else meta = '失败 ' + fails + ' 次 · 再失败 ' + (3 - fails) + ' 次解锁填空版与完整答案';
     $('dt-sol-meta').textContent = meta;
   }
 
@@ -2008,7 +2030,7 @@
       if (fillBtn) fillBtn.classList.remove('hidden');
       renderBlankSol(code, DT.exercise || '');
     } else {
-      if (!DT.solved) return;
+      if (!DT.solved && (DT.failCount || 0) < 3) return;
       text = DT.solution || '（暂无参考解）';
       highlightInto(code, text);
     }
@@ -2427,9 +2449,76 @@
   function chartTheme() {
     var dark = document.body.getAttribute('data-theme') === 'dark';
     return {
+      dark: dark,
       text: dark ? '#e0e0e0' : '#333',
+      axis: dark ? '#6b7488' : '#999',
+      split: dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.08)',
+      tooltipBg: dark ? '#1f2433' : '#fff',
+      tooltipBorder: dark ? '#3a4257' : '#d9dde3',
       palette: ['#27ae60', '#4a90d9', '#f39c12', '#6c5ce7', '#e74c3c', '#2ecc71']
     };
+  }
+
+  // 给 ECharts 各组件补主题文字色：暗色模式下避免默认黑字看不清
+  function applyChartTheme(merged, th) {
+    function styleTextObj(obj) {
+      if (!obj) return;
+      obj.textStyle = obj.textStyle || {};
+      if (!obj.textStyle.color) obj.textStyle.color = th.text;
+    }
+    function styleAxis(ax) {
+      if (!ax) return;
+      if (Array.isArray(ax)) { ax.forEach(styleAxis); return; }
+      ax.axisLabel = ax.axisLabel || {};
+      if (!ax.axisLabel.color) ax.axisLabel.color = th.text;
+      ax.nameTextStyle = ax.nameTextStyle || {};
+      if (!ax.nameTextStyle.color) ax.nameTextStyle.color = th.text;
+      if (ax.axisLine && ax.axisLine.lineStyle && !ax.axisLine.lineStyle.color) {
+        ax.axisLine.lineStyle.color = th.axis;
+      }
+      if (ax.splitLine && ax.splitLine.lineStyle && !ax.splitLine.lineStyle.color) {
+        ax.splitLine.lineStyle.color = th.split;
+      }
+    }
+    styleAxis(merged.xAxis);
+    styleAxis(merged.yAxis);
+    if (merged.legend) {
+      if (Array.isArray(merged.legend)) merged.legend.forEach(styleTextObj);
+      else styleTextObj(merged.legend);
+    }
+    if (merged.title) {
+      if (Array.isArray(merged.title)) merged.title.forEach(styleTextObj);
+      else styleTextObj(merged.title);
+    }
+    if (merged.tooltip) {
+      var tps = Array.isArray(merged.tooltip) ? merged.tooltip : [merged.tooltip];
+      tps.forEach(function(tp) {
+        if (!tp) return;
+        if (!tp.backgroundColor) tp.backgroundColor = th.tooltipBg;
+        if (!tp.borderColor) tp.borderColor = th.tooltipBorder;
+        tp.textStyle = tp.textStyle || {};
+        if (!tp.textStyle.color) tp.textStyle.color = th.text;
+      });
+    }
+    if (merged.dataZoom) {
+      var dzs = Array.isArray(merged.dataZoom) ? merged.dataZoom : [merged.dataZoom];
+      dzs.forEach(function(dz) {
+        if (!dz || typeof dz !== 'object') return;
+        dz.textStyle = dz.textStyle || {};
+        if (!dz.textStyle.color) dz.textStyle.color = th.text;
+      });
+    }
+    var sl = seriesList(merged);
+    sl.forEach(function(s) {
+      if (!s) return;
+      if (s.label || s.type === 'pie') {
+        s.label = s.label || {};
+        if (!s.label.color) s.label.color = th.text;
+      }
+      if (s.labelLine && s.labelLine.lineStyle && !s.labelLine.lineStyle.color) {
+        s.labelLine.lineStyle.color = th.text;
+      }
+    });
   }
 
   function renderChart(option) {
@@ -2453,6 +2542,7 @@
         // 附加题：带 dataZoom 时加高底部空间，滑条不遮 X 轴
         if (merged.dataZoom && merged.dataZoom.length) merged.grid.bottom = 76;
       }
+      applyChartTheme(merged, th);
       DT.chart.setOption(merged);
     }).catch(function(err) {
       box.innerHTML = '<div class="dt-empty">' + esc(err.message) + '</div>';
