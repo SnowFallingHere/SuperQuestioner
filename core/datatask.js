@@ -2163,6 +2163,14 @@
     if (!isFree && !q) return;
     var code = $('dt-code').value;
     if (!code.trim()) {
+      clearChart();
+      var cb0 = $('dt-chart');
+      if (cb0) cb0.innerHTML = '<div class="dt-empty">当前运行未生成图表</div>';
+      if (DT.mode === 'lab') {
+        $('dt-result-head').textContent = '输出';
+        $('dt-out-table').innerHTML = '<div class="dt-empty">还没有代码</div>';
+        window.dtSwitchOut('table');
+      }
       setRunState('✗ 还没有代码', 'fail');
       return;
     }
@@ -2596,6 +2604,14 @@
     if (!payload.ok) {
       var err = payload.error || { message: '执行失败' };
       showError(err);
+      clearChart();
+      var cbErr = $('dt-chart');
+      if (cbErr) cbErr.innerHTML = '<div class="dt-empty">当前运行未生成图表</div>';
+      if (DT.mode === 'lab') {
+        $('dt-result-head').textContent = '输出';
+        $('dt-out-table').innerHTML = '<div class="dt-empty">运行出错，暂无输出</div>';
+        window.dtSwitchOut('table');
+      }
       if (DT.mode !== 'lab') {
         noteTaskFail();
         if (DT.mode === 'random') updateSolPanel();

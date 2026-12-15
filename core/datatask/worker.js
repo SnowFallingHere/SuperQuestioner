@@ -149,6 +149,8 @@ var PRELUDE = [
   '            out.append({"name": k, "type": "Series", "columns": None})',
   '        elif callable(v):',
   '            out.append({"name": k, "type": "function", "columns": None})',
+  '        elif hasattr(v, "dump_options") or hasattr(v, "_charts"):',
+  '            out.append({"name": k, "type": type(v).__name__, "columns": None})',
   '        elif isinstance(v, (list, tuple, dict, set)):',
   '            out.append({"name": k, "type": type(v).__name__, "columns": None})',
   '        elif isinstance(v, (str, int, float, bool)) or v is None:',
