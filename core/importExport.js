@@ -191,13 +191,12 @@
 
     var descEl = document.getElementById('wb-card-desc');
     if (descEl) {
-      if (totalCount > 0) {
-        descEl.textContent = includeLong
+      descEl.textContent = '复习薄弱知识点';
+      descEl.title = totalCount > 0
+        ? (includeLong
           ? '错题本共 ' + (tempCount + longCount) + ' 道题（暂' + tempCount + ' + 长' + longCount + '）'
-          : '暂时错题共 ' + tempCount + ' 道题';
-      } else {
-        descEl.textContent = '选择的错题本为空';
-      }
+          : '暂时错题共 ' + tempCount + ' 道题')
+        : '选择的错题本为空';
     }
     var nameEl = document.getElementById('wb-selected-name');
     if (nameEl) nameEl.textContent = wb.name;
@@ -215,9 +214,10 @@
     var cb = document.getElementById('infinite-include-subjective');
     var includeSubj = cb ? cb.checked : false;
     var desc = document.getElementById('infinite-card-desc');
-    if (desc) desc.textContent = includeSubj
-      ? '含主观题 · 答对3次的题不再出现，错题会反复出现直到掌握'
-      : '答对3次的题不再出现，错题会反复出现直到掌握';
+    if (desc) {
+      desc.textContent = '持续练习直到掌握';
+      desc.title = includeSubj ? '含主观题' : '不含主观题';
+    }
     try { localStorage.setItem('infiniteIncludeSubjective', String(includeSubj)); } catch(e){}
   }
 
@@ -227,13 +227,14 @@
     var descEl = document.getElementById('challenge-card-desc');
     try { localStorage.setItem('challengeIncludeSubjective', String(includeSubjective)); } catch(e){}
     if (descEl) {
+      descEl.textContent = '逐步挑战题目';
       if (includeSubjective) {
         var allCount = window.S.allQuestions.length;
         var subjectiveCount = window.S.allQuestions.filter(function(q){ return q.type === 'subjective'; }).length;
-        descEl.textContent = '共 ' + allCount + ' 道题（含 ' + subjectiveCount + ' 道主观题）';
+        descEl.title = '共 ' + allCount + ' 道题（含 ' + subjectiveCount + ' 道主观题）';
       } else {
         var nonSubjectiveCount = window.S.allQuestions.filter(function(q){ return q.type !== 'subjective'; }).length;
-        descEl.textContent = '共 ' + nonSubjectiveCount + ' 道题（不含主观题）';
+        descEl.title = '共 ' + nonSubjectiveCount + ' 道题（不含主观题）';
       }
     }
   }

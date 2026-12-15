@@ -66,21 +66,63 @@
     if (btnAction) btnAction.classList.add('hidden');
     if (btnRemove) btnRemove.classList.add('hidden');
 
+    var fmtQ = window.formatQuestionQuotes || function(s) { return s; };
+    var fmtO = window.formatOptionQuotes || function(s) { return s; };
     var html = '<div class="review-item" style="padding:10px 4px">';
     html += '<div class="question-meta" style="font-size:12px;color: var(--text-secondary);margin-bottom:8px">';
     var metaParts = [];
     if (q.chapter) metaParts.push(q.chapter);
-    var typeLabel = { single_choice: '单选', multiple_choice: '多选', true_false: '判断' }[q.type];
+    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空', datatask: '数据实战' })[q.type] || '';
     if (typeLabel) metaParts.push(typeLabel);
     html += metaParts.join(' · ');
     html += '</div>';
-    html += '<div class="question-text" style="font-size:15px;line-height:1.6;margin-bottom:14px">' +
-      (window.formatQuestionQuotes ? window.formatQuestionQuotes(escapeHtml(q.question)) : escapeHtml(q.question)) + '</div>';
+    var qTextHtmlA = fmtQ(escapeHtml(q.question));
+    if (q.type === 'fill_blank') {
+      var fbAa = q.answer || {}, fbOa = q.options || [];
+      qTextHtmlA = qTextHtmlA.replace(/\{\$(\d+)\}/g, function(m, idStr) {
+        var id = parseInt(idStr);
+        var lb = String(fbAa[id] !== undefined ? fbAa[id] : '');
+        var opt = fbOa.find(function(o) { return o.label === lb; });
+        return '<span class="fillblank-answer-text fillblank-correct">' + escapeHtml(opt ? opt.text : lb) + '</span>';
+      });
+    }
+    html += '<div class="question-text" style="font-size:15px;line-height:1.6;margin-bottom:14px">' + qTextHtmlA + '</div>';
 
-    if (q.options && q.options.length) {
+    if (q.type === 'fill_blank') {
+      var fbAnsA = q.answer || {}, fbOptsA = q.options || [];
+      var fbCorrectA = {};
+      Object.keys(fbAnsA).forEach(function(k) { fbCorrectA[String(fbAnsA[k])] = true; });
+      if (fbOptsA.length) {
+        html += '<div class="options" style="margin-bottom:12px">';
+        fbOptsA.forEach(function(opt, i) {
+          var isCorrect = !!fbCorrectA[String(opt.label)];
+          html += '<div class="option' + (isCorrect ? ' correct' : '') + '" style="padding:10px 12px;margin:6px 0;border:1px solid #e5e5e5;border-radius:6px;cursor:default">';
+          html += '<span style="font-weight:bold;margin-right:8px">' + (opt.label || String.fromCharCode(65 + i)) + '</span>' + fmtO(escapeHtml(opt.text || ''));
+          if (isCorrect) html += ' <span style="color: var(--success);margin-left:6px;font-weight:bold">✓</span>';
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+      var ansPartsA = Object.keys(fbAnsA).map(function(k) {
+        var raw = String(fbAnsA[k]);
+        var opt = fbOptsA.find(function(o) { return o.label === raw; });
+        return '第' + k + '空 = ' + raw + (opt && opt.text ? '（' + opt.text + '）' : '');
+      });
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">正确答案：' + escapeHtml(ansPartsA.join('；')) + '</div>';
+    } else if (q.type === 'datatask') {
+      var dtSolA = (q.answer && q.answer.solution) || '';
+      if (dtSolA) html += '<pre class="wb-code">' + escapeHtml(dtSolA) + '</pre>';
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">数据实战任务</div>';
+    } else if (q.type === 'calculation') {
+      var faA = window.formatAnswer ? window.formatAnswer(q) : '';
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">正确答案：' + escapeHtml(faA || '未记录') + '</div>';
+    } else if (q.type === 'subjective') {
+      var refA = (q.answer && q.answer.reference) ? q.answer.reference : '';
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">参考答案：' + escapeHtml(refA || '未记录') + '</div>';
+    } else if (q.options && q.options.length) {
       html += '<div class="options" style="margin-bottom:12px">';
       q.options.forEach(function(opt, i) {
-        var isCorrect = opt.label === q.answer;
+        var isCorrect = q.type === 'multiple_choice' ? (q.answer || '').indexOf(opt.label) >= 0 : opt.label === q.answer;
         html += '<div class="option' + (isCorrect ? ' correct' : '') + '" style="padding:10px 12px;margin:6px 0;border:1px solid #e5e5e5;border-radius:6px;cursor:default">';
         html += '<span style="font-weight:bold;margin-right:8px">' + (opt.label || String.fromCharCode(65 + i)) + '</span>' +
           (window.formatOptionQuotes ? window.formatOptionQuotes(escapeHtml(opt.text || '')) : escapeHtml(opt.text || ''));

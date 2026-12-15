@@ -44,6 +44,7 @@
       }).join(' ');
     }
     if (q.type === 'subjective') return brief ? '主观' : '见展开详情';
+    if (q.type === 'datatask') return brief ? '数据实战' : (q.title || q.question || '数据实战');
     return q.answer;
   }
 
@@ -341,7 +342,7 @@
     var counter = document.getElementById('review-counter');
     if (counter) counter.textContent = (window.S.reviewIndex + 1) + ' / ' + window.S.wrongList.length;
 
-    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断' })[q.type] || '';
+    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空', datatask: '数据实战' })[q.type] || '';
     var metaParts = [];
     if (q.chapter) metaParts.push(q.chapter);
     if (typeLabel) metaParts.push(typeLabel);
@@ -358,8 +359,14 @@
       html += '<div class="review-answer correct-ans">正确答案：' + formatAnswer(q) + '</div>';
       html += '<div class="review-answer" style="font-size:13px;color: var(--text-secondary)">你的回答：' + escHtml(selected || '未回答') + '</div>';
     } else if (q.type === 'fill_blank') {
-      html += '<div class="review-answer correct-ans">正确答案：' + formatAnswer(q) + '</div>';
+      html += '<div class="review-answer correct-ans">正确答案：' + escHtml(formatAnswer(q)) + '</div>';
       html += '<div class="review-answer" style="font-size:13px;color: var(--text-secondary)">你的回答：' + escHtml(selected || '未回答') + '</div>';
+    } else if (q.type === 'subjective') {
+      var refAns = (q.answer && q.answer.reference) ? q.answer.reference : '';
+      html += '<div class="review-answer correct-ans">参考答案：' + escHtml(refAns || '未记录') + '</div>';
+      html += '<div class="review-answer" style="font-size:13px;color: var(--text-secondary)">你的回答：' + escHtml(selected || '未回答') + '</div>';
+    } else if (q.type === 'datatask') {
+      html += '<div class="review-answer" style="font-size:13px;color: var(--text-secondary)">数据实战任务，请在错题本详情中查看代码与参考解。</div>';
     } else {
       var isMulti = q.type === 'multiple_choice';
       var hasExtra = false;
@@ -486,29 +493,18 @@
   }
 
   function refreshWrongBookHome() {
+    // 统一由 updateWrongBookCardText 维护首页错题本卡片（固定副标题 + 题数放 title）
+    if (typeof window.updateWrongBookCardText === 'function') {
+      window.updateWrongBookCardText();
+      return;
+    }
     var totalTemp = 0, totalLong = 0;
     Object.values(window.S.wrongBooks || {}).forEach(function(wb) {
       totalTemp += Object.keys(wb.temp || {}).length;
       totalLong += Object.keys(wb.long || {}).length;
     });
-    var totalCount = totalTemp + totalLong;
     var card = document.getElementById('card-wrongbook');
-    if (!card) return;
-    if (totalCount === 0) {
-      card.classList.add('disabled');
-      var p = card.querySelector('p');
-      if (p) p.textContent = '错题本为空';
-    } else {
-      card.classList.remove('disabled');
-      var includeLong = document.getElementById('wb-include-long');
-      var checked = includeLong ? includeLong.checked : true;
-      var p2 = card.querySelector('p');
-      if (p2) {
-        p2.textContent = checked
-          ? '错题本共 ' + totalCount + ' 道题（暂' + totalTemp + ' + 长' + totalLong + '）'
-          : '暂时错题共 ' + totalTemp + ' 道题';
-      }
-    }
+    if (card) card.classList.toggle('disabled', totalTemp + totalLong === 0);
   }
 
   window.escHtml = escHtml;

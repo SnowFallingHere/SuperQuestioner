@@ -74,6 +74,23 @@ body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: va
 .source-chip .count { font-size: 12px; opacity: .7; margin-left: 4px; }
 .source-chip .count-detail { font-size: 11px; opacity: .7; margin-left: 2px; }
 .mode-cards { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+.home-section { margin-top: 20px; }
+.home-section + .home-section { margin-top: 24px; }
+.home-section-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 0 0 10px 2px; letter-spacing: .5px; }
+.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mode-grid .mode-card { padding: 16px 18px; }
+.mode-grid .mode-card h2 { font-size: 16px; margin-bottom: 4px; }
+.mode-grid .mode-card p { font-size: 12.5px; }
+.mode-card-wide { grid-column: 1 / -1; }
+.mode-card-extra { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.mode-card-extra .wb-select-row { margin-top: 0; padding-top: 0; border-top: none; }
+.mode-card-extra .wb-select-btn { padding: 4px 10px; font-size: 12px; }
+.mode-card-extra .wb-selected-name { font-size: 12px; }
+.mode-card-extra .toggle-label { font-size: 11.5px; }
+@media (max-width: 520px) {
+  .mode-grid { grid-template-columns: 1fr; }
+  .mode-card-wide { grid-column: auto; }
+}
 .mode-card { background: var(--card-bg); border-radius: 12px; padding: 24px; cursor: pointer; border: 2px solid var(--border-soft); transition: border-color .2s, box-shadow .2s; }
 .mode-card:hover { border-color: var(--primary); box-shadow: 0 2px 12px rgba(74,144,217,.15); }
 .mode-card h2 { font-size: 18px; margin-bottom: 8px; }
@@ -701,6 +718,8 @@ body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: va
 .wb-detail-meta { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
 .wb-detail-q { font-size: 15px; font-weight: 500; margin-bottom: 14px; line-height: 1.6; color: #2c3e50; }
 .wb-detail-btn-row { display: flex; gap: 6px; margin-top: 16px; }
+.wb-detail-sub { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 12px 0 5px; }
+.wb-code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-family: "Consolas", "Monaco", monospace; font-size: 12.5px; line-height: 1.55; color: var(--text); white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; margin: 0 0 10px; }
 
 /* 图标按钮（浮层操作行） */
 .wb-icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; background: rgba(255,255,255,0.65); color: var(--text-strong); }

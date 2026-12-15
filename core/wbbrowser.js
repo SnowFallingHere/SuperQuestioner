@@ -183,7 +183,7 @@
     detail.dataset.key = key;
     detail.dataset.cat = cat;
 
-    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观' })[q.type] || '';
+    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空', datatask: '数据实战' })[q.type] || '';
     var meta = [];
     if (q.chapter) meta.push(q.chapter);
     if (typeLabel) meta.push(typeLabel);
@@ -199,7 +199,36 @@
       '</div>';
     html += '<div class="wb-detail-meta">' + meta.join(' · ') + '</div>';
 
-    if (q.type === 'fill_blank') {
+    if (q.type === 'datatask') {
+      var dtGoal = q.goal || q.question || q.title || '数据实战任务';
+      var dtFiles = q.files || [];
+      var dtSol = (q.answer && q.answer.solution) || '';
+      var dtEx = (q.answer && q.answer.exercise) || '';
+      html += '<div class="wb-detail-q">' + esc(dtGoal).replace(/\n/g, '<br>') + '</div>';
+      if (dtFiles.length) {
+        html += '<div class="wb-detail-sub">数据文件</div>' +
+          '<div class="wb-code">' + esc(dtFiles.join('\n')) + '</div>';
+      }
+      if (q.allowed && q.allowed.length) {
+        html += '<div class="wb-detail-sub">允许的图表类型</div>' +
+          '<div class="wb-code">' + esc(q.allowed.join(' / ')) + '</div>';
+      }
+      if (q.code) {
+        html += '<div class="wb-detail-sub">上次代码</div>' +
+          '<pre class="wb-code">' + esc(q.code) + '</pre>';
+      }
+      if (dtSol) {
+        html += '<div class="wb-detail-sub">参考解</div>' +
+          '<pre class="wb-code">' + esc(dtSol) + '</pre>';
+      }
+      if (dtEx) {
+        html += '<div class="wb-detail-sub">练习</div>' +
+          '<pre class="wb-code">' + esc(dtEx) + '</pre>';
+      }
+      html += '<div class="wb-detail-btn-row">' +
+        '<button class="btn btn-primary btn-sm" onclick="openDataTaskWrong(\'' + escAttr(key) + '\',\'' + (cat === 'long' ? 'long' : 'temp') + '\')">重做此题</button>' +
+        '</div>';
+    } else if (q.type === 'fill_blank') {
       var fbAnswers = q.answer || {};
       var fbOptions = q.options || [];
       // 把 {$N} 替换为正确答案全文（绿色）
@@ -373,7 +402,7 @@
     var item = window.S.wbList[window.S.wbIndex];
     var q = item.q;
     if (counterEl) counterEl.textContent = (window.S.wbIndex + 1) + ' / ' + window.S.wbList.length;
-    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断' })[q.type] || '';
+    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空', datatask: '数据实战' })[q.type] || '';
     var metaParts = [];
     if (q.chapter) metaParts.push(q.chapter);
     if (typeLabel) metaParts.push(typeLabel);
@@ -383,18 +412,47 @@
     var fmtO = window.formatOptionQuotes || function(s) { return s; };
     var fa = window.formatAnswer || function(q) { return q.answer; };
 
+    var qTextHtml = fmtQ(esc(q.question));
+    if (q.type === 'fill_blank') {
+      var fbA0 = q.answer || {}, fbO0 = q.options || [];
+      qTextHtml = qTextHtml.replace(/\{\$(\d+)\}/g, function(m, idStr) {
+        var id = parseInt(idStr);
+        var lb = String(fbA0[id] !== undefined ? fbA0[id] : '');
+        var opt = fbO0.find(function(o) { return o.label === lb; });
+        return '<span class="fillblank-answer-text fillblank-correct">' + esc(opt ? opt.text : lb) + '</span>';
+      });
+    }
     var html = '<div class="question-meta">' + metaParts.join(' · ') + '</div>';
-    html += '<div class="question-text">' + fmtQ(esc(q.question)) + '</div>';
+    html += '<div class="question-text">' + qTextHtml + '</div>';
 
     if (q.type === 'true_false') {
       html += '<div class="detail-opt">正确</div>';
       html += '<div class="detail-opt">错误</div>';
       html += '<div class="detail-opt correct">正确答案：' + q.answer + '</div>';
     } else if (q.type === 'calculation') {
-      html += '<div class="review-answer correct-ans">正确答案：' + fa(q) + '</div>';
+      html += '<div class="review-answer correct-ans">正确答案：' + esc(fa(q)) + '</div>';
     } else if (q.type === 'subjective') {
       var ref = (q.answer && q.answer.reference) ? q.answer.reference : '';
       html += '<div class="review-answer correct-ans">参考答案：' + esc(ref) + '</div>';
+    } else if (q.type === 'datatask') {
+      var dtSol0 = (q.answer && q.answer.solution) || '';
+      html += '<div class="review-answer correct-ans">数据实战任务' + (q.difficulty ? ' · ' + esc(q.difficulty) : '') + '</div>';
+      if (dtSol0) html += '<pre class="wb-code">' + esc(dtSol0) + '</pre>';
+    } else if (q.type === 'fill_blank') {
+      var fbAns0 = q.answer || {}, fbOpts0 = q.options || [];
+      var fbCorrect0 = {};
+      Object.keys(fbAns0).forEach(function(k) { fbCorrect0[String(fbAns0[k])] = true; });
+      fbOpts0.forEach(function(opt) {
+        var ok = !!fbCorrect0[String(opt.label)];
+        html += '<div class="detail-opt' + (ok ? ' correct' : '') + '">' +
+          (opt.label ? opt.label + '. ' : '') + fmtO(esc(opt.text || '')) + (ok ? ' ✓' : '') + '</div>';
+      });
+      var ansParts0 = Object.keys(fbAns0).map(function(k) {
+        var raw = String(fbAns0[k]);
+        var opt = fbOpts0.find(function(o) { return o.label === raw; });
+        return '第' + k + '空 = ' + raw + (opt && opt.text ? '（' + opt.text + '）' : '');
+      });
+      html += '<div class="detail-opt correct">正确答案：' + esc(ansParts0.join('；')) + '</div>';
     } else {
       (q.options || []).forEach(function(opt) {
         var isCorrect = q.type === 'multiple_choice' ? (q.answer || '').indexOf(opt.label) >= 0 : opt.label === q.answer;
@@ -536,16 +594,57 @@
     html += '<div class="question-meta" style="font-size:12px;color: var(--text-secondary);margin-bottom:8px">';
     var metaParts2 = [];
     if (q.chapter) metaParts2.push(q.chapter);
-    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断' })[q.type];
+    var typeLabel = ({ single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空', datatask: '数据实战' })[q.type] || '';
     if (typeLabel) metaParts2.push(typeLabel);
     html += metaParts2.join(' · ');
     html += '</div>';
-    html += '<div class="question-text" style="font-size:15px;line-height:1.6;margin-bottom:14px">' + fmtQ(esc(q.question)) + '</div>';
+    var qTextHtml2 = fmtQ(esc(q.question));
+    if (q.type === 'fill_blank') {
+      var fbA2 = q.answer || {}, fbO2 = q.options || [];
+      qTextHtml2 = qTextHtml2.replace(/\{\$(\d+)\}/g, function(m, idStr) {
+        var id = parseInt(idStr);
+        var lb = String(fbA2[id] !== undefined ? fbA2[id] : '');
+        var opt = fbO2.find(function(o) { return o.label === lb; });
+        return '<span class="fillblank-answer-text fillblank-correct">' + esc(opt ? opt.text : lb) + '</span>';
+      });
+    }
+    html += '<div class="question-text" style="font-size:15px;line-height:1.6;margin-bottom:14px">' + qTextHtml2 + '</div>';
 
-    if (q.options && q.options.length) {
+    if (q.type === 'fill_blank') {
+      var fbAns2 = q.answer || {}, fbOpts2 = q.options || [];
+      var fbCorrect2 = {};
+      Object.keys(fbAns2).forEach(function(k) { fbCorrect2[String(fbAns2[k])] = true; });
+      if (fbOpts2.length) {
+        html += '<div class="options" style="margin-bottom:12px">';
+        fbOpts2.forEach(function(opt, i) {
+          var isCorrect = !!fbCorrect2[String(opt.label)];
+          html += '<div class="option' + (isCorrect ? ' correct' : '') + '" style="padding:10px 12px;margin:6px 0;border:1px solid #e5e5e5;border-radius:6px;cursor:default">';
+          html += '<span style="font-weight:bold;margin-right:8px">' + (opt.label || String.fromCharCode(65 + i)) + '</span>' + fmtO(esc(opt.text || ''));
+          if (isCorrect) html += ' <span style="color: var(--success);margin-left:6px;font-weight:bold">✓</span>';
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+      var ansParts2 = Object.keys(fbAns2).map(function(k) {
+        var raw = String(fbAns2[k]);
+        var opt = fbOpts2.find(function(o) { return o.label === raw; });
+        return '第' + k + '空 = ' + raw + (opt && opt.text ? '（' + opt.text + '）' : '');
+      });
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">正确答案：' + esc(ansParts2.join('；')) + '</div>';
+    } else if (q.type === 'datatask') {
+      var dtSol2 = (q.answer && q.answer.solution) || '';
+      if (dtSol2) html += '<pre class="wb-code">' + esc(dtSol2) + '</pre>';
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">数据实战任务</div>';
+    } else if (q.type === 'calculation') {
+      var fa2 = window.formatAnswer ? window.formatAnswer(q) : '';
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">正确答案：' + esc(fa2 || '未记录') + '</div>';
+    } else if (q.type === 'subjective') {
+      var ref2 = (q.answer && q.answer.reference) ? q.answer.reference : '';
+      html += '<div style="font-size:13px;color: var(--success);margin-bottom:10px">参考答案：' + esc(ref2 || '未记录') + '</div>';
+    } else if (q.options && q.options.length) {
       html += '<div class="options" style="margin-bottom:12px">';
       q.options.forEach(function(opt, i) {
-        var isCorrect = opt.label === q.answer;
+        var isCorrect = q.type === 'multiple_choice' ? (q.answer || '').indexOf(opt.label) >= 0 : opt.label === q.answer;
         // tips 悬浮提示
         var tipAttr = '';
         if (opt.tips) {

@@ -40,60 +40,68 @@
     </div>
   </div>
   <div id="mode-area" class="hidden">
-    <div class="mode-cards">
-      <div class="mode-card" id="card-wrongbook" onclick="startWrongBook()">
-        <div class="mode-card-row">
+    <section class="home-section">
+      <h3 class="home-section-title">题库练习</h3>
+      <div class="mode-grid">
+        <div class="mode-card" id="card-wrongbook" onclick="startWrongBook()">
           <h2>重做错题</h2>
-          <div class="toggle-row" onclick="event.stopPropagation()">
-            <span class="toggle-label">内含长期记忆</span>
-            <label class="toggle-switch"><input type="checkbox" id="wb-include-long" checked onchange="updateWrongBookCardText()"><span class="toggle-slider"></span></label>
+          <p id="wb-card-desc">复习薄弱知识点</p>
+          <div class="mode-card-extra" onclick="event.stopPropagation()">
+            <div class="wb-select-row">
+              <span class="wb-select-btn" onclick="showSelectWBForRedo()">选择错题本</span>
+              <span class="wb-selected-name" id="wb-selected-name">默认错题本</span>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-label">内含长期记忆</span>
+              <label class="toggle-switch"><input type="checkbox" id="wb-include-long" checked onchange="updateWrongBookCardText()"><span class="toggle-slider"></span></label>
+            </div>
           </div>
         </div>
-        <p id="wb-card-desc">从错题本中抽取题目重做</p>
-        <div class="wb-select-row" onclick="event.stopPropagation()">
-          <span class="wb-select-btn" onclick="showSelectWBForRedo()">选择错题本</span>
-          <span class="wb-selected-name" id="wb-selected-name">默认错题本</span>
-        </div>
-      </div>
-      <div class="mode-card" id="card-challenge" onclick="showChallengeConfig()">
-        <div class="mode-card-row">
+        <div class="mode-card" id="card-challenge" onclick="showChallengeConfig()">
           <h2>闯关模式</h2>
-          <div class="toggle-row" onclick="event.stopPropagation()">
-            <span class="toggle-label">启用主观题</span>
-            <label class="toggle-switch"><input type="checkbox" id="challenge-include-subjective" onchange="updateChallengeCardText()"><span class="toggle-slider"></span></label>
+          <p id="challenge-card-desc">逐步挑战题目</p>
+          <div class="mode-card-extra" onclick="event.stopPropagation()">
+            <div class="toggle-row">
+              <span class="toggle-label">启用主观题</span>
+              <label class="toggle-switch"><input type="checkbox" id="challenge-include-subjective" onchange="updateChallengeCardText()"><span class="toggle-slider"></span></label>
+            </div>
           </div>
         </div>
-        <p id="challenge-card-desc">自定义胜利/失败条件，挑战极限</p>
-      </div>
-      <div class="mode-card" onclick="startInfinite()">
-        <div class="mode-card-row">
-          <h2>无限模式</h2>
-          <button class="btn btn-secondary btn-inline" onclick="event.stopPropagation(); startInfinite(true)">新一轮</button>
+        <div class="mode-card" onclick="startInfinite()">
+          <div class="mode-card-row">
+            <h2>无限模式</h2>
+            <button class="btn btn-secondary btn-inline" onclick="event.stopPropagation(); startInfinite(true)">新一轮</button>
+          </div>
+          <p id="infinite-card-desc">持续练习直到掌握</p>
+          <div class="mode-card-extra" onclick="event.stopPropagation()">
+            <div class="toggle-row">
+              <span class="toggle-label">启用主观题</span>
+              <label class="toggle-switch"><input type="checkbox" id="infinite-include-subjective" onchange="updateInfiniteCardText()"><span class="toggle-slider"></span></label>
+            </div>
+          </div>
         </div>
-        <div class="toggle-row" onclick="event.stopPropagation()">
-          <span class="toggle-label">启用主观题</span>
-          <label class="toggle-switch"><input type="checkbox" id="infinite-include-subjective" onchange="updateInfiniteCardText()"><span class="toggle-slider"></span></label>
+        <div class="mode-card" onclick="showTimedConfig()">
+          <h2>限时模式</h2>
+          <p>限时完成 50 题</p>
         </div>
-        <p id="infinite-card-desc">答对3次的题不再出现，错题会反复出现直到掌握</p>
+        <div class="mode-card mode-card-wide" onclick="showPreviewConfig()">
+          <h2>预览模式</h2>
+          <p>浏览题目与答案</p>
+        </div>
       </div>
-      <div class="mode-card" onclick="showTimedConfig()">
-        <h2>限时模式</h2>
-        <p>选择章节和难度，限定时间内答完50题</p>
-      </div>
-      <div class="mode-card" onclick="showPreviewConfig()">
-        <h2>预览模式</h2>
-        <p>浏览所有题目，可筛选章节、题型，查看答案</p>
-      </div>
-    </div>
+    </section>
   </div>
-  <div id="datatask-area" class="mode-cards">
-    <div class="mode-card datatask-card" onclick="openDataTaskDemo()">
-      <h2>数据实战 <span class="dt-demo-badge">Demo</span></h2>
-      <p>在代码编辑器里用 pandas 完成清洗、聚合与图表（不依赖题库选择）</p>
-    </div>
-    <div class="mode-card datatask-card" onclick="openDataTaskRandom()">
-      <h2>随机实战 <span class="dt-demo-badge">随机</span></h2>
-      <p>随机生成自然语言需求，自己组合数据、指标与图表，运行即判分</p>
+  <div id="datatask-area" class="home-section">
+    <h3 class="home-section-title">实战训练</h3>
+    <div class="mode-grid">
+      <div class="mode-card datatask-card" onclick="openDataTaskDemo()">
+        <h2>数据实战 <span class="dt-demo-badge">Demo</span></h2>
+        <p>使用 pandas 完成数据处理与图表任务。</p>
+      </div>
+      <div class="mode-card datatask-card" onclick="openDataTaskRandom()">
+        <h2>随机实战</h2>
+        <p>根据自然语言需求自主完成数据分析任务。</p>
+      </div>
     </div>
   </div>
 </div>

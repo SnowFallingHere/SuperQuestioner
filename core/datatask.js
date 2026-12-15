@@ -270,6 +270,8 @@
     DT.idx = idx;
     DT.execCount = 0;
     DT.errorLine = null;
+    DT.failCount = 0;
+    DT.solved = false;
     var q = DT.questions[idx];
     if (!q) return;
     resetStepTeach(); // 固定题换题重置：步骤教学需在本题首次失败后重新解锁
@@ -1578,6 +1580,8 @@
     DT.expected = null;
     DT.execCount = 0;
     DT.errorLine = null;
+    DT.failCount = 0;
+    DT.solved = false;
 
     renderRandomShell(built);
 
@@ -2001,10 +2005,8 @@
       if (DT.timer) { clearTimeout(DT.timer); DT.timer = null; }
       setRunning(false);
       hideProgress();
-      if (DT.mode === 'random') {
-        DT.failCount = (DT.failCount || 0) + 1;
-        updateSolPanel();
-      }
+      noteTaskFail();
+      if (DT.mode === 'random') updateSolPanel();
       failMessage('运行环境未就绪：' + (err.message || err));
     });
   }
@@ -2191,6 +2193,196 @@
     if (bp.pop && bp.pop.parentNode) bp.pop.parentNode.removeChild(bp.pop);
   }
 
+  // ---------------------------------------------------------------- 错题本（数据实战）
+  var DT_WRONG_SOURCE = '数据实战';
+
+  function datataskFailKey() {
+    if (DT.mode === 'random') {
+      return DT_WRONG_SOURCE + '::R:' + ((DT.spec && DT.spec.hash) || 'unknown');
+    }
+    var q = DT.questions && DT.questions[DT.idx];
+    var id = (q && q.id) || String(DT.idx || 0);
+    return DT_WRONG_SOURCE + '::F:' + id;
+  }
+
+  function getWrongBookForDatatask() {
+    if (typeof window.getTargetWB === 'function') return window.getTargetWB();
+    if (window.S && window.S.wrongBooks) {
+      if (window.S.currentWrongBookId && window.S.wrongBooks[window.S.currentWrongBookId]) {
+        return window.S.wrongBooks[window.S.currentWrongBookId];
+      }
+      var ids = Object.keys(window.S.wrongBooks);
+      if (ids.length) return window.S.wrongBooks[ids[0]];
+    }
+    return null;
+  }
+
+  function refreshWrongBookUI() {
+    try { if (typeof window.renderWrongBookChips === 'function') window.renderWrongBookChips(); } catch (e) {}
+    try { if (typeof window.updateWrongBookCardText === 'function') window.updateWrongBookCardText(); } catch (e) {}
+  }
+
+  function buildDatataskWrongItem() {
+    var q = DT.mode === 'fixed' ? (DT.questions && DT.questions[DT.idx]) : null;
+    var meta = DT.mode === 'random' ? (DT.meta || {}) : {
+      title: q ? (q.title || q.goal || '') : '',
+      files: q ? (q.files || []) : [],
+      outputs: (q && q.outputs) || [],
+      allowed: [],
+      difficulty: q ? (q.level || '') : ''
+    };
+    var seq = datataskFailKey().split('::').slice(1).join('::');
+    return {
+      type: 'datatask',
+      source: DT_WRONG_SOURCE,
+      sequence: seq,
+      chapter: DT.mode === 'random' ? '随机实战' : '数据实战 Demo',
+      difficulty: meta.difficulty || '',
+      question: meta.title || (q ? (q.title || '') : ''),
+      title: meta.title || (q ? (q.title || '') : ''),
+      goal: q ? (q.goal || meta.title || '') : (meta.title || ''),
+      files: meta.files || [],
+      allowed: meta.allowed || [],
+      lib: DT.spec ? (DT.spec.lib || null) : null,
+      spec: DT.mode === 'random' ? DT.spec : null,
+      meta: DT.mode === 'random' ? meta : null,
+      fixedId: q ? q.id : null,
+      code: $('dt-code') ? $('dt-code').value : '',
+      answer: {
+        solution: (DT.mode === 'random' ? DT.solution : (q && q.solution)) || '',
+        exercise: (DT.mode === 'random' ? (DT.exercise || '') : '')
+      },
+      failCount: DT.failCount || 0
+    };
+  }
+
+  function upsertDatataskWrong() {
+    var wb = getWrongBookForDatatask();
+    if (!wb) return;
+    wb.temp = wb.temp || {};
+    var key = datataskFailKey();
+    var prev = wb.temp[key] || {};
+    var item = buildDatataskWrongItem();
+    item.addedAt = prev.addedAt || Date.now();
+    wb.temp[key] = item;
+    if (typeof window.saveWrongBooks === 'function') window.saveWrongBooks();
+    refreshWrongBookUI();
+  }
+
+  function removeDatataskWrongByKey(wbId, key) {
+    if (!window.S || !window.S.wrongBooks) return;
+    var wb = wbId ? window.S.wrongBooks[wbId] : getWrongBookForDatatask();
+    if (!wb) return;
+    var removed = false;
+    if (wb.temp && wb.temp[key]) { delete wb.temp[key]; removed = true; }
+    if (wb.long && wb.long[key]) { delete wb.long[key]; removed = true; }
+    if (removed) {
+      if (typeof window.saveWrongBooks === 'function') window.saveWrongBooks();
+      refreshWrongBookUI();
+    }
+  }
+
+  function noteTaskFail() {
+    DT.failCount = (DT.failCount || 0) + 1;
+    if (DT.failCount >= 3) {
+      upsertDatataskWrong();
+    } else if (DT.redoWrong && window.S && window.S.wrongBooks) {
+      // 错题本重做时失败：更新该条记录的代码与失败次数
+      var wbR = window.S.wrongBooks[DT.redoWrong.wbId];
+      var storeR = wbR && (wbR[DT.redoWrong.cat] || wbR.temp);
+      var prevR = storeR && storeR[DT.redoWrong.key];
+      if (prevR && prevR.type === 'datatask') {
+        prevR.code = $('dt-code') ? $('dt-code').value : prevR.code;
+        prevR.failCount = (prevR.failCount || 0) + 1;
+        if (typeof window.saveWrongBooks === 'function') window.saveWrongBooks();
+      }
+    }
+  }
+
+  function markTaskSolved() {
+    // 通过后从错题本移出（普通练习与错题本重做都移出）
+    if (DT.redoWrong) {
+      removeDatataskWrongByKey(DT.redoWrong.wbId, DT.redoWrong.key);
+      DT.redoWrong = null;
+    }
+    removeDatataskWrongByKey(null, datataskFailKey());
+  }
+
+  function openDatataskWrongItem(item, key, cat, wbId) {
+    DT.redoWrong = { wbId: wbId, key: key, cat: cat || 'temp' };
+    DT.mode = item.spec ? 'random' : 'fixed';
+    if (typeof window.wbCloseDetail === 'function') window.wbCloseDetail();
+    document.body.classList.add('dt-open');
+    if (typeof window.show === 'function') window.show('page-datatask');
+    if (!DT.editorReady) { initEditor(); DT.editorReady = true; }
+    if (DT.mode === 'random') {
+      DT.spec = item.spec;
+      DT.meta = item.meta;
+      DT.expected = null;
+      DT.execCount = 0;
+      DT.errorLine = null;
+      DT.failCount = 0;
+      DT.solved = false;
+      renderRandomShell({ spec: item.spec, meta: item.meta });
+      var code = item.code || '';
+      $('dt-code').value = code;
+      DT.hlKey = null;
+      syncGutter();
+      setSaveState(true);
+      ensureWorker().then(function() {
+        DT.onGenResult = handleGenResult;
+        DT.genToken = (DT.genToken || 0) + 1;
+        DT.lastGenMsg = {
+          type: 'gen', spec: item.spec,
+          files: (item.meta && item.meta.files) || item.files || [],
+          token: DT.genToken
+        };
+        DT.genTries = 0;
+        DT.worker.postMessage(DT.lastGenMsg);
+      }).catch(function() {});
+    } else {
+      resetStepTeach();
+      var openFixed = function() {
+        var idx = 0;
+        if (item.fixedId) {
+          for (var i = 0; i < DT.questions.length; i++) {
+            if (DT.questions[i].id === item.fixedId) { idx = i; break; }
+          }
+        }
+        renderQuestion(idx);
+        if (item.code) {
+          $('dt-code').value = item.code;
+          DT.hlKey = null;
+          syncGutter();
+          setSaveState(false);
+        }
+        ensureWorker().catch(function() {});
+      };
+      if (!DT.questions.length) {
+        fetch('data/datatask/demo.json', { cache: 'no-store' }).then(function(r) { return r.json(); }).then(function(data) {
+          DT.questions = data.questions || [];
+          openFixed();
+        }).catch(function() {
+          failMessage('题目加载失败：data/datatask/demo.json');
+        });
+      } else {
+        openFixed();
+      }
+    }
+  }
+
+  window.openDataTaskWrong = function(key, cat) {
+    if (!window.S || !window.S.wrongBooks) return;
+    var wbId = window.S.currentWrongBookId ||
+      (typeof window.getDefaultWrongBookId === 'function' ? window.getDefaultWrongBookId() : null);
+    var wb = wbId && window.S.wrongBooks[wbId];
+    if (!wb) return;
+    var store = cat === 'long' ? wb.long : wb.temp;
+    var item = store && store[key];
+    if (!item || item.type !== 'datatask') return;
+    openDatataskWrongItem(item, key, cat || 'temp', wbId);
+  };
+
   // ---------------------------------------------------------------- 结果
 
   function renderResult(payload) {
@@ -2203,10 +2395,8 @@
     if (!payload.ok) {
       var err = payload.error || { message: '执行失败' };
       showError(err);
-      if (DT.mode === 'random') {
-        DT.failCount = (DT.failCount || 0) + 1;
-        updateSolPanel();
-      }
+      noteTaskFail();
+      if (DT.mode === 'random') updateSolPanel();
       unlockStepTeach(); // 首次运行失败（含固定题）→ 解锁步骤教学
       (payload.checks || []).forEach(function(c) { updateCheck(c.id, false, '未执行'); });
       setRunState('✗ 运行出错', 'fail');
@@ -2217,9 +2407,11 @@
     if (DT.mode === 'random') {
       var rp = judgeRandom(payload);
       var totalC = randomChecks(DT.meta).length;
-      if (rp === totalC) DT.solved = true;
-      else {
-        DT.failCount = (DT.failCount || 0) + 1;
+      if (rp === totalC) {
+        DT.solved = true;
+        markTaskSolved();
+      } else {
+        noteTaskFail();
         unlockStepTeach(); // 首次判分失败 → 解锁步骤教学
       }
       updateSolPanel();
@@ -2266,6 +2458,7 @@
 
     // 断言失败时也给出可见入口：展开诊断区并列出未通过项
     if (pass < total) {
+      noteTaskFail();
       unlockStepTeach(); // 固定题首次未全过 → 解锁步骤教学
       var failed = (payload.checks || []).filter(function(item) {
         var el = document.querySelector('.dt-check[data-check="' + item.id + '"]');
@@ -2290,6 +2483,7 @@
     else if (DT.realtime) clearChart();
 
     if (pass === total && total > 0) {
+      markTaskSolved();
       var q = DT.questions[DT.idx];
       try { localStorage.setItem(DT.donePrefix + q.id, '1'); } catch (e) {}
       renderSteps(doneSet());
@@ -2576,6 +2770,7 @@
 
   function openDataTaskDemo(mode) {
     DT.mode = mode === 'random' ? 'random' : 'fixed';
+    DT.redoWrong = null;
     document.body.classList.add('dt-open');
     if (typeof window.show === 'function') window.show('page-datatask');
     if (!DT.editorReady) { initEditor(); DT.editorReady = true; }
@@ -2607,27 +2802,30 @@
   window.dtNewRandom = function() {
     if (DT.running) return;
     if (DT.mode !== 'random') { DT.mode = 'random'; }
+    DT.redoWrong = null;
     newRandomTask();
   };
 
   window.dtBackHome = function() {
+    DT.redoWrong = null;
     document.body.classList.remove('dt-open');
     if (typeof window.showHome === 'function') window.showHome();
   };
 
   window.dtSelectQ = function(i) {
     if (DT.running || i === DT.idx) return;
+    DT.redoWrong = null;
     renderQuestion(i);
   };
 
   window.dtPrevQ = function() {
     if (DT.running) return;
-    if (DT.idx > 0) renderQuestion(DT.idx - 1);
+    if (DT.idx > 0) { DT.redoWrong = null; renderQuestion(DT.idx - 1); }
   };
 
   window.dtNextQ = function() {
     if (DT.running) return;
-    if (DT.idx < DT.questions.length - 1) renderQuestion(DT.idx + 1);
+    if (DT.idx < DT.questions.length - 1) { DT.redoWrong = null; renderQuestion(DT.idx + 1); }
   };
 
   window.dtRun = dtRun;

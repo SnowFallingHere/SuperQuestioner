@@ -25,7 +25,13 @@
     return (window.S.customDifficulty && window.S.customDifficulty[key]) || q.difficulty || '';
   }
   function qObj(q) {
-    return { question: q.question, answer: q.answer, type: q.type, options: q.options, chapter: q.chapter, source: q.source, sequence: q.sequence };
+    return {
+      question: q.question, answer: q.answer, type: q.type, options: q.options,
+      chapter: q.chapter, source: q.source, sequence: q.sequence,
+      // 新题型字段：填空的作答模式、计算题子问/表格等，错题本回看需要完整保留
+      mode: q.mode, blanks: q.blanks, sub_questions: q.sub_questions, table: q.table,
+      difficulty: q.difficulty
+    };
   }
   function isTopWrongQuestion(key) {
     var bq = window.S.quizAnalysis && window.S.quizAnalysis.byQuestion;

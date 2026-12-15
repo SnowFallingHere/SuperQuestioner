@@ -14,12 +14,19 @@
 
     var includeLongEl = document.getElementById('wb-include-long');
     var includeLong = includeLongEl ? includeLongEl.checked : true;
-    var tempQ = Object.values(wb.temp || {});
-    var longQ = includeLong ? Object.values(wb.long || {}) : [];
+    // 数据实战错题不在普通重做队列中，需在错题本详情里点「重做此题」
+    function isNormalQ(q) { return q && q.type !== 'datatask'; }
+    var tempQ = Object.values(wb.temp || {}).filter(isNormalQ);
+    var longQ = includeLong ? Object.values(wb.long || {}).filter(isNormalQ) : [];
     var all = tempQ.concat(longQ);
     if (all.length === 0) {
+      var hasDatatask = Object.values(wb.temp || {}).concat(Object.values(wb.long || {})).some(function(q) {
+        return q && q.type === 'datatask';
+      });
       if (window.showCustomPrompt) {
-        window.showCustomPrompt('提示', '当前错题本为空，无法重做。\n请先在答题时答错题目来填充错题本。', null);
+        window.showCustomPrompt('提示', hasDatatask
+          ? '当前错题本只有数据实战错题，请在错题本详情中点击「重做此题」。'
+          : '当前错题本为空，无法重做。\n请先在答题时答错题目来填充错题本。', null);
       }
       return;
     }

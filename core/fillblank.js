@@ -481,6 +481,13 @@
       if (typeof window.handleStreak === 'function') {
         try { window.handleStreak(); } catch(e) {}
       }
+      if (window.S.mode === 'wrongbook') {
+        var curWbOk = window.S.wrongBooks && window.S.wrongBooks[window.S.currentWrongBookId];
+        if (curWbOk && curWbOk.temp[key]) {
+          delete curWbOk.temp[key];
+          window.saveWrongBooks();
+        }
+      }
     } else {
       if (typeof window.recordHonor === 'function') {
         try { window.recordHonor(window.S.streak); } catch(e) {}
@@ -514,10 +521,12 @@
       window.S.wrongList.push({ question: q, selectedAnswer: selectedAnswer });
       if (window.S.mode === 'wrongbook') {
         var curWb = window.S.wrongBooks && window.S.wrongBooks[window.S.currentWrongBookId];
-        if (curWb && !curWb.temp[key]) {
+        if (curWb && !curWb.temp[key] && !curWb.long[key]) {
           curWb.temp[key] = window.qObj(q);
           window.saveWrongBooks();
         }
+      } else if (!window.wrongBookLong[key] && !window.wrongBookTemp[key]) {
+        window.wrongBookTemp[key] = window.qObj(q);
       }
     }
 

@@ -548,10 +548,23 @@
       if (window.S.correctCount > 0 && window.S.correctCount % 10 === 0) {
         if (window.getComboSoundEnabled()) setTimeout(window.playAwesome, 200);
       }
+      if (window.S.mode === 'wrongbook') {
+        var curWbSub = window.S.wrongBooks && window.S.wrongBooks[window.S.currentWrongBookId];
+        if (curWbSub && curWbSub.temp[key]) {
+          delete curWbSub.temp[key];
+          window.saveWrongBooks();
+        }
+      }
     } else {
       window.S.wrongCount++;
       window.S.wrongList.push({ question: q, selectedAnswer: userAnswer });
-      if (!window.wrongBookLong[key] && !window.wrongBookTemp[key]) {
+      if (window.S.mode === 'wrongbook') {
+        var curWbSub2 = window.S.wrongBooks && window.S.wrongBooks[window.S.currentWrongBookId];
+        if (curWbSub2 && !curWbSub2.temp[key] && !curWbSub2.long[key]) {
+          curWbSub2.temp[key] = window.qObj(q);
+          window.saveWrongBooks();
+        }
+      } else if (!window.wrongBookLong[key] && !window.wrongBookTemp[key]) {
         window.wrongBookTemp[key] = window.qObj(q);
         try { localStorage.setItem('wrongBookTemp', JSON.stringify(window.wrongBookTemp)); } catch(e) {}
       }

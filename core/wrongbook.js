@@ -199,30 +199,18 @@
   }
 
   function refreshWrongBookHome() {
+    // 统一由 updateWrongBookCardText 维护首页错题本卡片（固定副标题 + 题数放 title）
+    if (typeof window.updateWrongBookCardText === 'function') {
+      window.updateWrongBookCardText();
+      return;
+    }
     var totalTemp = 0, totalLong = 0;
     Object.values(window.S.wrongBooks).forEach(function(wb){
       totalTemp += Object.keys(wb.temp).length;
       totalLong += Object.keys(wb.long).length;
     });
-    var totalCount = totalTemp + totalLong;
-
     var card = document.getElementById('card-wrongbook');
-    if (!card) return;
-    if (totalCount === 0) {
-      card.classList.add('disabled');
-      var p = card.querySelector('p');
-      if (p) p.textContent = '错题本为空';
-    } else {
-      card.classList.remove('disabled');
-      var includeLong = document.getElementById('wb-include-long');
-      var include = includeLong ? includeLong.checked : true;
-      var p2 = card.querySelector('p');
-      if (p2) {
-        p2.textContent = include
-          ? '错题本共 ' + totalCount + ' 道题（暂' + totalTemp + ' + 长' + totalLong + '）'
-          : '暂时错题共 ' + totalTemp + ' 道题';
-      }
-    }
+    if (card) card.classList.toggle('disabled', totalTemp + totalLong === 0);
   }
 
   function clearCurrentWrongBook() {

@@ -375,7 +375,7 @@
     history.forEach(function(h) { typeMap[h.type] = (typeMap[h.type] || 0) + 1; });
     var types = Object.keys(typeMap);
     if (types.length === 0) return '';
-    var TYPE_LABELS = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观' };
+    var TYPE_LABELS = { single_choice: '单选', multiple_choice: '多选', true_false: '判断', calculation: '计算', subjective: '主观', fill_blank: '填空', datatask: '数据实战' };
     var bars = types.map(function(t, i) {
       var label = TYPE_LABELS[t] || t;
       var item = { cnt: typeMap[t], total: typeMap[t] };
