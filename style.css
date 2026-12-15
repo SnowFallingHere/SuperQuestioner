@@ -3378,6 +3378,7 @@ body.dt-open .container { max-width: 1360px; }
 .dt-check.failed { border-color: var(--danger); }
 .dt-check.failed .dt-check-icon { color: var(--danger); }
 .dt-detail { flex-basis: 100%; padding-left: 24px; font-size: 11.5px; line-height: 1.5; color: var(--danger); }
+.dt-detail.pass-note { color: var(--text-tertiary); }
 [data-theme="dark"] .dt-check.passed { background: rgba(92, 219, 138, .10); }
 [data-theme="dark"] .dt-check.passed .dt-check-icon { color: var(--success-bright); }
 [data-theme="dark"] .dt-run-state.ok { color: var(--success-bright); }

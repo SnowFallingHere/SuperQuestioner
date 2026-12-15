@@ -1835,11 +1835,23 @@
     } else {
       var cols = (payload.preview && payload.preview.columns) || [];
       var colOk = cols.length === exp.columns.length && cols.every(function(c, i) { return c === exp.columns[i]; });
-      verdicts.c1 = colOk
-        ? { ok: true, detail: '' }
-        : { ok: false, detail: payload.preview
+      var colDetail = '';
+      if (colOk) {
+        verdicts.c1 = { ok: true, detail: '' };
+      } else if (payload.preview && payload.rows && exp.rows && cols.length === exp.columns.length) {
+        // 列名不同但结构与数值验算一致 → 放行（清洗题不适用）
+        var semRows = rowsMatch(payload.rows, exp.rows, !!meta.ordered);
+        if (semRows.ok) {
+          colDetail = '列名与参考不同（实际 [' + cols.join(', ') + ']，参考 [' + exp.columns.join(', ') + ']），但结构与数值验算一致，已通过';
+          verdicts.c1 = { ok: true, detail: colDetail };
+        } else {
+          verdicts.c1 = { ok: false, detail: '列不一致：期望 [' + exp.columns.join(', ') + ']，实际 [' + cols.join(', ') + ']' };
+        }
+      } else {
+        verdicts.c1 = { ok: false, detail: payload.preview
           ? '列不一致：期望 [' + exp.columns.join(', ') + ']，实际 [' + cols.join(', ') + ']'
           : '没有找到变量 result（需要把最终表格保存为名为 result 的 DataFrame）' };
+      }
 
       verdicts.c2 = rowsMatch(payload.rows, exp.rows, !!meta.ordered);
 
@@ -2301,8 +2313,9 @@
     el.classList.toggle('failed', !passed);
     el.querySelector('.dt-check-icon').textContent = passed ? '✓' : '✗';
     var d = el.querySelector('.dt-detail');
-    if (!passed && detail) {
+    if (detail) {
       if (!d) { d = document.createElement('div'); d.className = 'dt-detail'; el.appendChild(d); }
+      d.className = 'dt-detail' + (passed ? ' pass-note' : '');
       d.textContent = detail;
     } else if (d) d.remove();
   }
