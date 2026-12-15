@@ -498,6 +498,20 @@
     return (v && v.columns) ? v.columns : [];
   }
 
+  // 当前预览表（左侧数据面板）的列名：运行环境还没记录变量时，用作 df[' 的兜底补全
+  function previewColumns() {
+    var cur = DT.previews && DT.previews[DT.previewIndex];
+    if (cur && cur.head && cur.head.length) return cur.head.map(String);
+    var all = [];
+    (DT.previews || []).forEach(function(p) {
+      (p.head || []).forEach(function(c) {
+        var s = String(c);
+        if (all.indexOf(s) < 0) all.push(s);
+      });
+    });
+    return all;
+  }
+
   function moduleList(name) {
     var mods = (DT.completions && DT.completions.modules) || {};
     var list = mods[name];
@@ -532,12 +546,17 @@
       var qStartInLine = line.lastIndexOf(quote);
       var beforeQuote = line.slice(0, qStartInLine);
       var typed = line.slice(qStartInLine + 1);
-      var bracket = beforeQuote.match(/([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*(?:\.\s*(?:loc|iloc))?\s*\[\s*$/);
-      if (bracket && columnsOf(bracket[1]).length) {
-        return {
-          kind: 'column', varName: bracket[1], prefix: typed, quote: quote,
-          start: lsi + qStartInLine + 1, end: pos
-        };
+      // 支持 df[' / df[[' / df.loc[:, ' / df.loc[mask, ' 等索引场景
+      var bracket = beforeQuote.match(/([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*(?:\.\s*(?:loc|iloc)\s*)?\[[^\]]*$/);
+      if (bracket) {
+        var bCols = columnsOf(bracket[1]);
+        if (!bCols.length) bCols = previewColumns();
+        if (bCols.length) {
+          return {
+            kind: 'column', varName: bracket[1], prefix: typed, quote: quote,
+            start: lsi + qStartInLine + 1, end: pos
+          };
+        }
       }
       return { kind: 'path', prefix: typed, quote: quote, start: lsi + qStartInLine + 1, end: pos };
     }
@@ -570,7 +589,9 @@
       return items;
     }
     if (ctx.kind === 'column') {
-      columnsOf(ctx.varName).forEach(function(c) {
+      var colList = columnsOf(ctx.varName);
+      if (!colList.length) colList = previewColumns();
+      colList.forEach(function(c) {
         if (startsWithCI(c, ctx.prefix)) items.push({ label: c, insert: c, type: 'col' });
       });
       return items;

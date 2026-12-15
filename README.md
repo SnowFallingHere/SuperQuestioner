@@ -15,11 +15,10 @@
 若要使用摄像头手势识别，需要 Node.js 环境。在项目目录执行：
 
 ```bash
-npm start            # 等价于 node scripts/server.js
-PORT=8080 npm start  # 自定义端口
+node scripts/server.js
 ```
 
-然后打开浏览器访问 `http://localhost:8080`。
+然后打开浏览器访问 `http://localhost:xxxx`。
 
 服务器特性：自动生成自签名证书（口令随机，存于系统临时目录）、静态资源 gzip 压缩 + ETag 缓存、拒绝 `.git` 等 dotfile 访问。仅想检查语法时可执行 `npm run check`。
 
