@@ -869,7 +869,7 @@
     "question": "配置 dataZoom 组件使用的 opts 类是？",
     "answer": "B",
     "options": [
-      { "label": "A", "text": "DataZoomOpts" },
+      { "label": "A", "text": "DZOpts" },
       { "label": "B", "text": "DataZoomOpts" },
       { "label": "C", "text": "ZoomOpts" },
       { "label": "D", "text": "AxisZoomOpts" }
