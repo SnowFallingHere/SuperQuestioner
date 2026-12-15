@@ -378,14 +378,18 @@
       <section class="dt-output">
         <div class="dt-output-head">
           <div class="dt-output-title">运行结果</div>
+          <div class="dt-out-tabs" role="tablist" aria-label="输出视图">
+            <button class="dt-out-tab active" id="dt-out-tab-table" onclick="dtSwitchOut('table')">表格</button>
+            <button class="dt-out-tab" id="dt-out-tab-chart" onclick="dtSwitchOut('chart')">图表</button>
+          </div>
           <span id="dt-out-meta" class="dt-meta">Out [ ]</span>
         </div>
         <div class="dt-output-body">
-          <div class="dt-pane">
+          <div class="dt-pane active" id="dt-pane-table">
             <div class="dt-pane-head" id="dt-result-head">result</div>
             <div id="dt-out-table" class="dt-pane-body"></div>
           </div>
-          <div class="dt-pane">
+          <div class="dt-pane" id="dt-pane-chart">
             <div class="dt-pane-head">图表</div>
             <div id="dt-chart" class="dt-pane-body dt-chart"></div>
           </div>

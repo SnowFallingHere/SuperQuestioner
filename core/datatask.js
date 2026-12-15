@@ -173,10 +173,20 @@
   }
 
   function setLabInfoVisibility(lab) {
-    ['dt-outputs-label', 'dt-outputs', 'dt-files-label', 'dt-files'].forEach(function(id) {
+    ['dt-outputs-label', 'dt-outputs'].forEach(function(id) {
       var el = $(id);
       if (el) el.classList.toggle('hidden', !!lab);
     });
+    var fl = $('dt-files-label');
+    if (fl) fl.textContent = lab ? '数据文件（点击切换预览）' : '数据文件';
+  }
+
+  function fileChipsHtml(files) {
+    return (files || []).map(function(f) {
+      return '<span class="dt-file-chip dt-file-link" role="button" tabindex="0" data-file="' +
+        esc(f) + '" title="' + esc(f) + '" onclick="dtPreviewFile(this.getAttribute(\'data-file\'))">' +
+        esc(shortName(f)) + '</span>';
+    }).join('');
   }
 
   // ---------------------------------------------------------------- 运行时
@@ -333,9 +343,7 @@
     $('dt-outputs').innerHTML = (q.outputs || []).map(function(o) {
       return '<div class="dt-output-item"><code>' + esc(o.var) + '</code><span>' + esc(o.desc) + '</span></div>';
     }).join('');
-    $('dt-files').innerHTML = (q.files || []).map(function(f) {
-      return '<span class="dt-file-chip" title="' + esc(f) + '">' + esc(shortName(f)) + '</span>';
-    }).join('');
+    $('dt-files').innerHTML = fileChipsHtml(q.files || []);
 
     // 编辑器（示例中同样列出实验室的全部数据表，便于自由查阅）
     var labFiles0 = allLabFiles();
@@ -385,6 +393,7 @@
     $('dt-jump-btn').classList.add('hidden');
     $('dt-diag').open = false;
     clearChart();
+    window.dtSwitchOut('table');
     setKernel(DT.ready ? 'ready' : 'loading', DT.ready ? '就绪' : '加载中…');
 
     renderFooter(done);
@@ -453,6 +462,11 @@
       renderDataTabs();
       showPreviewAt(0, '');
       refreshHighlight(); // 列名/文件名就绪后重新着色
+      if (DT.pendingPreviewFile) {
+        var pf = DT.pendingPreviewFile;
+        DT.pendingPreviewFile = null;
+        window.dtPreviewFile(pf);
+      }
     });
   }
 
@@ -480,7 +494,18 @@
     DT.preview = { head: p.head, rows: p.rows };
     meta.textContent = p.rows.length + ' 行 × ' + p.head.length + ' 列 · ' + p.name;
     renderPreviewTable(filter || '');
+    Array.prototype.forEach.call(document.querySelectorAll('.dt-file-link'), function(el) {
+      el.classList.toggle('active', el.getAttribute('data-file') === p.file);
+    });
   }
+
+  window.dtPreviewFile = function(file) {
+    if (!file) return;
+    if (!DT.previews || !DT.previews.length) { DT.pendingPreviewFile = file; return; }
+    for (var i = 0; i < DT.previews.length; i++) {
+      if (DT.previews[i].file === file) { window.dtDataTab(i); return; }
+    }
+  };
 
   window.dtDataTab = function(index) {
     if (!DT.previews || !DT.previews[index]) return;
@@ -1809,9 +1834,7 @@
       return '<div class="dt-output-item"><code>' + esc(name) + '</code>' +
         '<span>' + esc(desc) + '</span></div>';
     }).join('');
-    $('dt-files').innerHTML = (meta.files || []).map(function(f) {
-      return '<span class="dt-file-chip" title="' + esc(f) + '">' + esc(shortName(f)) + '</span>';
-    }).join('');
+    $('dt-files').innerHTML = fileChipsHtml(meta.files || []);
 
     DT.currentFiles = meta.files || [];
     $('dt-code').value = '';
@@ -1844,6 +1867,7 @@
     $('dt-jump-btn').classList.add('hidden');
     $('dt-diag').open = false;
     clearChart();
+    window.dtSwitchOut('table');
     if (meta.kind === 'clean') {
       $('dt-chart').innerHTML = '<div class="dt-empty">本题不需要图表，交付清洗后的 result 即可</div>';
     }
@@ -2594,8 +2618,9 @@
         unlockStepTeach(); // 首次判分失败 → 解锁步骤教学
       }
       updateSolPanel();
-      renderResultTables(payload);
+      var rHasT = renderResultTables(payload);
       var rCharts = chartsOfPayload(payload);
+      autoOutTab(rHasT, rCharts.length > 0 && DT.realtime);
       if (rCharts.length && DT.realtime) renderCharts(rCharts);
       else if (DT.realtime && !(DT.meta && DT.meta.kind === 'clean')) clearChart();
       var rElapsed = payload.elapsed != null ? (payload.elapsed / 1000).toFixed(1) + 's' : '';
@@ -2621,8 +2646,9 @@
       $('dt-error').textContent = '';
       $('dt-jump-btn').classList.add('hidden');
       if ($('dt-diag').open) $('dt-diag').open = false;
-      renderResultTables(payload);
+      var lHasT = renderResultTables(payload);
       var lCharts = chartsOfPayload(payload);
+      autoOutTab(lHasT, lCharts.length > 0 && DT.realtime);
       if (lCharts.length && DT.realtime) renderCharts(lCharts);
       else if (DT.realtime) clearChart();
       return;
@@ -2661,8 +2687,9 @@
       if ($('dt-diag').open) $('dt-diag').open = false;
     }
 
-    renderResultTables(payload);
+    var fHasT = renderResultTables(payload);
     var fCharts = chartsOfPayload(payload);
+    autoOutTab(fHasT, fCharts.length > 0 && DT.realtime);
     if (fCharts.length && DT.realtime) renderCharts(fCharts);
     else if (DT.realtime) clearChart();
 
@@ -2704,9 +2731,50 @@
     try { return JSON.stringify([t.columns || [], t.rows || []]); } catch (e) { return ''; }
   }
 
+  window.dtSwitchOut = function(view) {
+    if (view !== 'chart') view = 'table';
+    DT.outTab = view;
+    var pt = $('dt-pane-table'), pc = $('dt-pane-chart');
+    if (pt) pt.classList.toggle('active', view === 'table');
+    if (pc) pc.classList.toggle('active', view === 'chart');
+    var bt = $('dt-out-tab-table'), bc = $('dt-out-tab-chart');
+    if (bt) bt.classList.toggle('active', view === 'table');
+    if (bc) bc.classList.toggle('active', view === 'chart');
+    if (view === 'chart') {
+      setTimeout(function() {
+        (DT.charts || []).forEach(function(c) { try { c.resize(); } catch (e) {} });
+      }, 0);
+    }
+  };
+
+  function autoOutTab(hasTables, hasCharts) {
+    if (hasCharts && !hasTables) window.dtSwitchOut('chart');
+    else if (hasTables && !hasCharts) window.dtSwitchOut('table');
+    else if (!hasTables && !hasCharts) window.dtSwitchOut('table');
+    else if (!DT.outTab) window.dtSwitchOut('table');
+  }
+
+  function profileOfTable(t) {
+    if (t.profile && Array.isArray(t.profile.columns)) return t.profile;
+    var cols = (t.columns || []).map(String);
+    var rows = t.rows || [];
+    var miss = cols.map(function() { return 0; });
+    rows.forEach(function(r) {
+      for (var i = 0; i < cols.length; i++) {
+        var v = r[i];
+        if (v == null || v === '' || (typeof v === 'number' && v !== v)) miss[i]++;
+      }
+    });
+    var total = t.total != null ? t.total : rows.length;
+    return {
+      rows: total, cols: cols.length, empty: total === 0,
+      columns: cols.map(function(c, i) { return { name: c, dtype: '—', missing: miss[i] }; })
+    };
+  }
+
   function renderResultTables(payload) {
     var holder = $('dt-out-table');
-    if (!holder) return;
+    if (!holder) return false;
     var stdout = payload.stdout || '';
     var list = [];
     if (payload.display && payload.display.columns) list.push({ title: '输出', data: payload.display });
@@ -2736,7 +2804,7 @@
         $('dt-result-head').textContent = 'result';
         holder.innerHTML = '<div class="dt-empty">没有找到变量 result（需要输出名为 result 的 DataFrame）</div>';
       }
-      return;
+      return false;
     }
     $('dt-result-head').textContent = list.length === 1
       ? (list[0].title + ' · ' + (list[0].data.total != null ? list[0].data.total + ' 行' : ''))
@@ -2747,7 +2815,25 @@
         ? '<div class="dt-table-caption">' + esc(it.title) +
           (p.total != null ? ' · ' + p.total + ' 行' : '') + '</div>'
         : '';
-      return '<div class="dt-table-block">' + titleHtml +
+      var prof = profileOfTable(p);
+      var missTotal = 0;
+      (prof.columns || []).forEach(function(c) { missTotal += (c.missing || 0); });
+      var summaryHtml = '<div class="dt-summary">' +
+        '<div class="dt-summary-row">' +
+        '<span class="dt-summary-pill">' + esc(prof.rows) + ' 行 × ' + esc(prof.cols) + ' 列</span>' +
+        (prof.empty ? '<span class="dt-summary-pill warn">空结果</span>' : '<span class="dt-summary-pill ok">非空</span>') +
+        (missTotal > 0
+          ? '<span class="dt-summary-pill warn">缺失值 ' + missTotal + '</span>'
+          : '<span class="dt-summary-pill ok">无缺失值</span>') +
+        '</div>' +
+        '<details class="dt-col-profile"><summary>列名与类型（' + esc(prof.cols) + ' 列）</summary>' +
+        '<table class="dt-col-table"><thead><tr><th>列名</th><th>类型</th><th>缺失</th></tr></thead><tbody>' +
+        (prof.columns || []).map(function(c) {
+          return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.dtype || '—') + '</td><td>' +
+            esc(c.missing != null ? c.missing : '—') + '</td></tr>';
+        }).join('') +
+        '</tbody></table></details></div>';
+      return '<div class="dt-table-block">' + titleHtml + summaryHtml +
         '<table class="dt-table"><thead><tr>' +
         p.columns.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join('') +
         '</tr></thead><tbody>' +
@@ -2758,6 +2844,7 @@
           }).join('') + '</tr>';
         }).join('') + '</tbody></table></div>';
     }).join('');
+    return true;
   }
 
   function showError(error) {
@@ -2949,6 +3036,84 @@
     });
   }
 
+  function pxNum(v) {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string') {
+      if (v.indexOf('%') >= 0) return null;
+      var n = parseFloat(v);
+      return isNaN(n) ? null : n;
+    }
+    return null;
+  }
+
+  function axisList(v) {
+    if (Array.isArray(v)) return v;
+    return v ? [v] : [];
+  }
+
+  function isAutoPos(v) {
+    return v == null || v === 'auto';
+  }
+
+  // 统一整理图表布局：标题/图例与坐标轴名称分层，避免顶部与右侧文字挤压
+  function applyChartLayout(merged) {
+    var titles = axisList(merged.title).filter(function(t) { return t && (t.text || t.subtext); });
+    var legends = axisList(merged.legend).filter(function(l) { return l && typeof l === 'object'; });
+    var xAxes = axisList(merged.xAxis);
+    var yAxes = axisList(merged.yAxis);
+    var hasTitle = titles.length > 0;
+    var hasLegend = legends.length > 0;
+
+    titles.forEach(function(t) {
+      if (isAutoPos(t.top) && isAutoPos(t.bottom)) t.top = 8;
+      if (isAutoPos(t.left) && isAutoPos(t.right)) t.left = 12;
+    });
+    legends.forEach(function(lg) {
+      if (isAutoPos(lg.top) && isAutoPos(lg.bottom)) lg.top = 8;
+      if (isAutoPos(lg.left) && isAutoPos(lg.right)) lg.right = 12;
+    });
+
+    var grid = merged.grid;
+    if (Array.isArray(grid)) grid = merged.grid = grid[0] || {};
+    if (!grid) grid = merged.grid = {};
+
+    var hasSub = titles.some(function(t) { return !!t.subtext; });
+    var minTop = (hasTitle || hasLegend) ? (hasSub ? 82 : 64) : 44;
+    var topNum = pxNum(grid.top);
+    if ((topNum == null && grid.top == null) || (topNum != null && topNum < minTop)) grid.top = minTop;
+
+    var minLeft = 48, minRight = 32;
+    yAxes.forEach(function(a) {
+      if (!a) return;
+      if (a.name) {
+        if (a.position === 'right') minRight = Math.max(minRight, 68);
+        else minLeft = Math.max(minLeft, 60);
+      } else if (a.position === 'right') {
+        minRight = Math.max(minRight, 48);
+      }
+    });
+    var leftNum = pxNum(grid.left);
+    if ((leftNum == null && grid.left == null) || (leftNum != null && leftNum < minLeft)) grid.left = minLeft;
+    var rightNum = pxNum(grid.right);
+    if ((rightNum == null && grid.right == null) || (rightNum != null && rightNum < minRight)) grid.right = minRight;
+
+    var minBottom = 44;
+    if (xAxes.some(function(a) { return a && a.name; })) minBottom = 56;
+    xAxes.forEach(function(xa) {
+      if (!xa || typeof xa !== 'object') return;
+      var cats = xa.data || [];
+      if (xa.type === 'category' && cats.length > 12) {
+        xa.axisLabel = xa.axisLabel || {};
+        if (xa.axisLabel.rotate == null) xa.axisLabel.rotate = 35;
+        if (xa.axisLabel.hideOverlap == null) xa.axisLabel.hideOverlap = true;
+        if (xa.axisLabel.interval == null) xa.axisLabel.interval = 'auto';
+        minBottom = Math.max(minBottom, 64);
+      }
+    });
+    var bottomNum = pxNum(grid.bottom);
+    if ((bottomNum == null && grid.bottom == null) || (bottomNum != null && bottomNum < minBottom)) grid.bottom = minBottom;
+  }
+
   function disposeCharts() {
     (DT.charts || []).forEach(function(c) { try { c.dispose(); } catch (e) {} });
     DT.charts = [];
@@ -2992,10 +3157,13 @@
         var mainType = (seriesList(merged)[0] || {}).type;
         if (mainType !== 'pie') {
           merged.tooltip = merged.tooltip || { trigger: 'axis' };
-          merged.grid = merged.grid || { left: 52, right: 24, top: 28, bottom: 44 };
           if (!merged.yAxis) merged.yAxis = { type: 'value' };
+          applyChartLayout(merged);
           // 附加题：带 dataZoom 时加高底部空间，滑条不遮 X 轴
-          if (merged.dataZoom && merged.dataZoom.length) merged.grid.bottom = 76;
+          if (merged.dataZoom && merged.dataZoom.length && merged.grid && !Array.isArray(merged.grid)) {
+            var gb = pxNum(merged.grid.bottom);
+            if (gb == null ? merged.grid.bottom == null : gb < 76) merged.grid.bottom = 76;
+          }
         }
         applyChartTheme(merged, th);
         chart.setOption(merged);
@@ -3050,16 +3218,19 @@
     $('dt-sub').textContent = '自由编写 pandas 代码 · 数据表与变量实时可查';
 
     DT.currentFiles = allLabFiles();
-    var filesHtml = DT.currentFiles.map(function(f) {
-      return '<code>' + esc(shortName(f)) + '</code>';
-    }).join(' ');
     $('dt-goal').innerHTML =
-      '<p>在这里自由编写 pandas / numpy / pyecharts 代码，运行环境与数据表已准备好。</p>' +
-      '<p>左侧可切换预览全部数据表，变量面板会随编辑器中的变量实时刷新，并支持 Tab 补全列名与文件路径。</p>' +
-      '<p>顶部「示例（可选）」提供 3 道示例题，点击即可加载题目与说明；也可以直接在右侧编辑器自由练习。</p>' +
-      '<p class="dt-lab-files">可用表格：' + filesHtml + '</p>';
+      '<p>自由编写 pandas / numpy / pyecharts 代码，右侧运行后即可查看表格与图表。</p>' +
+      '<p>从顶部「示例（可选）」进入示例题，或直接开始写代码。</p>' +
+      '<details class="dt-lab-more">' +
+      '<summary>详细说明</summary>' +
+      '<div class="dt-lab-more-body">' +
+      '<p><b>环境</b>：Python（Pyodide）运行在浏览器内，内置 pandas / numpy，pyecharts 按需加载；<code>Ctrl+Enter</code> 运行，<code>Tab</code> / <code>Ctrl+Space</code> 补全。</p>' +
+      '<p><b>数据</b>：全部数据表位于 <code>data/chartsource/</code>，下方文件列表点击即可切换预览；代码里可直接 <code>pd.read_csv(...)</code> 读取。</p>' +
+      '<p><b>示例</b>：顶部 3 道示例题点击后加载题目说明与参考解；判分在后台运行，界面不显示验收清单。</p>' +
+      '<p><b>输出</b>：支持 <code>result</code> 表格、<code>display(df1, df2)</code> 多表、<code>Page</code> 多图，以及 <code>overlap</code> / <code>Grid</code> 组合图。</p>' +
+      '</div></details>';
     if ($('dt-outputs')) $('dt-outputs').innerHTML = '';
-    if ($('dt-files')) $('dt-files').innerHTML = '';
+    if ($('dt-files')) $('dt-files').innerHTML = fileChipsHtml(DT.currentFiles);
 
     $('dt-hint').classList.add('hidden');
     $('dt-hint').textContent = '';
@@ -3093,6 +3264,7 @@
     $('dt-jump-btn').classList.add('hidden');
     $('dt-diag').open = false;
     clearChart();
+    window.dtSwitchOut('table');
     setKernel(DT.ready ? 'ready' : 'loading', DT.ready ? '就绪' : '加载中…');
     $('dt-footer-status').textContent = '实验室 · 示例可选';
     renderSteps(null);
