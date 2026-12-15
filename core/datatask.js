@@ -13,6 +13,7 @@
     realtime: true,
     running: false,
     chart: null,
+    charts: [],
     echartsPromise: null,
     lastPayload: null,
     timer: null,
@@ -136,6 +137,47 @@
   }
 
   function doneCount() { return Object.keys(doneSet()).length; }
+
+  // 实验室可用数据表：catalog 里的全部表 + 维表
+  function allLabFiles() {
+    var out = [];
+    var cat = window.DT_CATALOG;
+    if (cat && cat.tables) {
+      Object.keys(cat.tables).forEach(function(k) {
+        (cat.tables[k].files || []).forEach(function(f) {
+          if (out.indexOf(f) < 0) out.push(f);
+        });
+      });
+    }
+    ['data/chartsource/bookstore/dim_stores.csv', 'data/chartsource/attendance/dim_employees.csv'].forEach(function(f) {
+      if (out.indexOf(f) < 0) out.push(f);
+    });
+    return out;
+  }
+
+  var demoPromise = null;
+  function ensureDemoLoaded() {
+    if (DT.questions && DT.questions.length) return Promise.resolve(DT.questions);
+    if (demoPromise) return demoPromise;
+    demoPromise = fetch('data/datatask/demo.json', { cache: 'no-store' })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        DT.questions = data.questions || [];
+        return DT.questions;
+      })
+      .catch(function(err) {
+        demoPromise = null;
+        throw err;
+      });
+    return demoPromise;
+  }
+
+  function setLabInfoVisibility(lab) {
+    ['dt-outputs-label', 'dt-outputs', 'dt-files-label', 'dt-files'].forEach(function(id) {
+      var el = $(id);
+      if (el) el.classList.toggle('hidden', !!lab);
+    });
+  }
 
   // ---------------------------------------------------------------- 运行时
 
@@ -278,10 +320,13 @@
 
     var done = doneSet();
     var page = $('page-datatask');
-    if (page) page.classList.remove('dt-random-mode');
-    $('dt-title').textContent = q.title;
-    $('dt-sub').textContent = '第 ' + (idx + 1) + ' / ' + DT.questions.length + ' 题 · ' +
+    if (page) { page.classList.remove('dt-random-mode'); page.classList.remove('dt-lab-mode'); }
+    setLabInfoVisibility(false);
+    $('dt-title').textContent = '实验室 · ' + q.title;
+    $('dt-sub').textContent = '示例 ' + (idx + 1) + ' / ' + DT.questions.length + ' · ' +
       q.level + ' · 已完成 ' + Object.keys(done).length + ' 题';
+    var goalHead = $('dt-goal-head');
+    if (goalHead) goalHead.textContent = '示例说明';
 
     renderSteps(done);
     $('dt-goal').innerHTML = '<p>' + esc(q.goal).replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>') + '</p>';
@@ -292,8 +337,9 @@
       return '<span class="dt-file-chip" title="' + esc(f) + '">' + esc(shortName(f)) + '</span>';
     }).join('');
 
-    // 编辑器
-    DT.currentFiles = q.files || [];
+    // 编辑器（示例中同样列出实验室的全部数据表，便于自由查阅）
+    var labFiles0 = allLabFiles();
+    DT.currentFiles = labFiles0.length ? labFiles0 : (q.files || []);
     var code = '';
     try { code = localStorage.getItem(DT.draftPrefix + q.id) || ''; } catch (e) {}
     $('dt-code').value = code;
@@ -319,13 +365,15 @@
     $('dt-col-search').value = '';
     loadPreview(DT.currentFiles);
 
-    // 验收清单
-    $('dt-check-meta').textContent = '0 / ' + (q.checks || []).length;
-    $('dt-checks').innerHTML = (q.checks || []).map(function(c) {
-      return '<div class="dt-check" data-check="' + esc(c.id) + '">' +
-        '<span class="dt-check-icon">○</span>' +
-        '<span class="dt-check-desc">' + esc(c.desc) + '</span></div>';
-    }).join('');
+    // 验收清单（界面已移除，保留 DOM 判空兼容）
+    if ($('dt-check-meta')) $('dt-check-meta').textContent = '0 / ' + (q.checks || []).length;
+    if ($('dt-checks')) {
+      $('dt-checks').innerHTML = (q.checks || []).map(function(c) {
+        return '<div class="dt-check" data-check="' + esc(c.id) + '">' +
+          '<span class="dt-check-icon">○</span>' +
+          '<span class="dt-check-desc">' + esc(c.desc) + '</span></div>';
+      }).join('');
+    }
 
     // 输出区
     $('dt-result-head').textContent = 'result';
@@ -343,17 +391,29 @@
   }
 
   function renderSteps(done) {
-    $('dt-steps').innerHTML = DT.questions.map(function(q, i) {
-      var cls = 'dt-step' + (i === DT.idx ? ' active' : '') + (done[q.id] ? ' done' : '');
+    var qs = DT.questions || [];
+    if (DT.mode === 'lab') {
+      var labHtml = '<span class="dt-steps-label">示例（可选）</span>';
+      labHtml += qs.map(function(q, i) {
+        return '<span class="dt-step" role="button" tabindex="0" onclick="openLabExample(' + i + ')">' +
+          '<i>' + (i + 1) + '</i><b>' + esc(q.short || q.title) + '</b></span>';
+      }).join('');
+      $('dt-steps').innerHTML = labHtml;
+      return;
+    }
+    $('dt-steps').innerHTML = '<span class="dt-step dt-steps-home" role="button" tabindex="0" onclick="openDataTaskLab()">' +
+      '<i>←</i><b>实验室</b></span>' +
+      '<span class="dt-steps-label">示例</span>' + qs.map(function(q, i) {
+      var cls = 'dt-step' + (i === DT.idx ? ' active' : '') + (done && done[q.id] ? ' done' : '');
       return '<span class="' + cls + '" role="button" tabindex="0" onclick="dtSelectQ(' + i + ')">' +
         '<i>' + (i + 1) + '</i><b>' + esc(q.short || q.title) + '</b>' +
-        (done[q.id] ? '<em>✓</em>' : '') + '</span>';
+        (done && done[q.id] ? '<em>✓</em>' : '') + '</span>';
     }).join('');
   }
 
   function renderFooter(done) {
     var n = DT.questions.length;
-    $('dt-footer-status').textContent = '第 ' + (DT.idx + 1) + ' / ' + n + ' 题 · 已通过 ' +
+    $('dt-footer-status').textContent = '示例 ' + (DT.idx + 1) + ' / ' + n + ' · 已通过 ' +
       Object.keys(done || doneSet()).length + ' 题';
   }
 
@@ -757,50 +817,129 @@
     DT.worker.postMessage({ type: 'inspect' });
   };
 
+  // 从编辑器代码静态扫描顶层变量名（无需运行即可实时出现在变量面板）
+  function scanEditorVars(code) {
+    var names = [];
+    function add(n) {
+      if (!n || names.indexOf(n) >= 0 || /^_/.test(n)) return;
+      names.push(n);
+    }
+    String(code || '').split('\n').forEach(function(raw) {
+      if (/^\s/.test(raw)) return;
+      var line = raw.replace(/#.*$/, '').trim();
+      if (!line) return;
+      var m;
+      if ((m = line.match(/^([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*(?:\s*,\s*[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)*)\s*=(?!=)/))) {
+        m[1].split(',').forEach(function(x) { add(x.trim()); });
+      }
+      if ((m = line.match(/^for\s+([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s+in\b/))) add(m[1]);
+      if ((m = line.match(/\bas\s+([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*:/))) add(m[1]);
+      if (false && (m = line.match(/^import\s+(.+)$/))) {
+        m[1].split(',').forEach(function(part) {
+          var seg = part.trim().split(/\s+as\s+/);
+          var nm = seg.length > 1 ? seg[1].trim() : seg[0].trim().split('.')[0];
+          if (/^[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*$/.test(nm)) add(nm);
+        });
+      }
+      if ((m = line.match(/^from\s+\S+\s+import\s+(.+)$/))) {
+        m[1].split(',').forEach(function(x) {
+          var nm = x.trim().split(/\s+as\s+/).pop().trim();
+          if (/^[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*$/.test(nm)) add(nm);
+        });
+      }
+      if ((m = line.match(/^def\s+([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*\(/))) add(m[1]);
+    });
+    return names;
+  }
+
   function renderVars() {
     var box = $('dt-vars');
     var meta = $('dt-vars-meta');
     if (!box) return;
-    var vars = (DT.completions && DT.completions.vars) || [];
-    if (!vars.length) {
+    var vars = ((DT.completions && DT.completions.vars) || []).slice();
+    var seen = {};
+    vars.forEach(function(v) { seen[v.name] = 1; });
+    var pending = [];
+    scanEditorVars($('dt-code') ? $('dt-code').value : '').forEach(function(n) {
+      if (seen[n]) return;
+      seen[n] = 1;
+      pending.push({ name: n, type: '', columns: null, pending: true });
+    });
+    var all = vars.concat(pending);
+    if (!all.length) {
       if (meta) meta.textContent = '';
       box.innerHTML = '<div class="dt-empty">运行一次后显示变量与类型</div>';
       return;
     }
-    if (meta) meta.textContent = vars.length + ' 个';
-    box.innerHTML = vars.map(function(v) {
-      return '<span class="dt-var-chip"><b>' + esc(v.name) + '</b><em>' + esc(v.type) + '</em>' +
+    if (meta) meta.textContent = all.length + ' 个' + (pending.length ? '（' + pending.length + ' 未运行）' : '');
+    box.innerHTML = all.map(function(v) {
+      return '<span class="dt-var-chip' + (v.pending ? ' pending' : '') + '"><b>' + esc(v.name) + '</b>' +
+        '<em>' + esc(v.pending ? '待运行' : v.type) + '</em>' +
         (v.columns && v.columns.length ? '<i>' + v.columns.length + ' 列</i>' : '') + '</span>';
     }).join('');
   }
 
   function applyCompletions(data, fromInspect) {
     if (!data) return;
-    // 手动刷新时，运行环境可能已被重置（例如刷新页面后）；此时保留上次缓存并提示
-    if (fromInspect && (!data.vars || !data.vars.length) &&
-        ((DT.completions && DT.completions.vars || []).length)) {
-      var meta = $('dt-vars-meta');
-      if (meta) meta.textContent = '运行时暂无变量（显示上次缓存）';
-      return;
-    }
     DT.completions = data;
     renderVars();
     refreshHighlight();
-    var q = DT.questions[DT.idx];
-    if (q) {
-      try { localStorage.setItem(DT.nsPrefix + q.id, JSON.stringify(data)); } catch (e) {}
-    }
   }
 
   function restoreCompletions(qid) {
-    var raw = null;
-    try { raw = localStorage.getItem(DT.nsPrefix + qid); } catch (e) {}
-    if (raw) {
-      try { DT.completions = JSON.parse(raw); } catch (e) { DT.completions = null; }
-    } else {
-      DT.completions = { vars: [], modules: { pd: [], np: [] }, ts: 0 };
+    // 每次进入题目/实验室都会重置运行环境，旧的运行变量不应残留显示
+    DT.completions = { vars: [], modules: { pd: [], np: [] }, ts: 0 };
+    if (qid) {
+      try { localStorage.removeItem(DT.nsPrefix + qid); } catch (e) {}
     }
-    if (!DT.completions) DT.completions = { vars: [], modules: { pd: [], np: [] }, ts: 0 };
+  }
+
+  function currentNsKey() {
+    if (DT.mode === 'random') return '__random__';
+    if (DT.mode === 'lab') return '__lab__';
+    var q = DT.questions && DT.questions[DT.idx];
+    return q ? q.id : null;
+  }
+
+  function codeHasIdent(code, name) {
+    var from = 0, idx;
+    while ((idx = code.indexOf(name, from)) >= 0) {
+      var before = idx === 0 ? '' : code.charAt(idx - 1);
+      var after = code.charAt(idx + name.length);
+      if (!/[A-Za-z0-9_]/.test(before) && !/[A-Za-z0-9_]/.test(after)) return true;
+      from = idx + name.length;
+    }
+    return false;
+  }
+
+  // 自动清理：编辑器代码中已不存在的变量，从变量面板与运行环境中同步移除
+  function reconcileRuntimeVars() {
+    var vars = (DT.completions && DT.completions.vars) || [];
+    if (!vars.length) return;
+    var code = $('dt-code') ? $('dt-code').value : '';
+    var defs = {};
+    scanEditorVars(code).forEach(function(n) { defs[n] = 1; });
+    var drop = [];
+    var kept = [];
+    vars.forEach(function(v) {
+      if (defs[v.name] || codeHasIdent(code, v.name)) kept.push(v);
+      else drop.push(v.name);
+    });
+    if (!drop.length) return;
+    DT.completions = {
+      vars: kept,
+      modules: (DT.completions && DT.completions.modules) || { pd: [], np: [] },
+      ts: DT.completions ? DT.completions.ts : 0
+    };
+    var nsKey = currentNsKey();
+    if (nsKey) {
+      try { localStorage.removeItem(DT.nsPrefix + nsKey); } catch (e) {}
+    }
+    if (DT.worker && DT.ready) {
+      DT.worker.postMessage({ type: 'drop-ns', names: drop });
+    }
+    renderVars();
+    refreshHighlight();
   }
 
   // ---------------------------------------------------------------- 编辑器
@@ -1439,9 +1578,9 @@
   }
 
   function persistDraft() {
-    var q = DT.questions[DT.idx];
-    if (!q) return;
-    try { localStorage.setItem(DT.draftPrefix + q.id, $('dt-code').value); } catch (e) {}
+    var key = DT.mode === 'lab' ? '__lab__' : (DT.questions[DT.idx] ? DT.questions[DT.idx].id : null);
+    if (!key) return;
+    try { localStorage.setItem(DT.draftPrefix + key, $('dt-code').value); } catch (e) {}
     setSaveState(true);
   }
 
@@ -1456,6 +1595,9 @@
     });
     ta.addEventListener('input', function() {
       syncGutter();
+      renderVars();
+      if (DT.varReconcileTimer) clearTimeout(DT.varReconcileTimer);
+      DT.varReconcileTimer = setTimeout(reconcileRuntimeVars, 250);
       setSaveState(false);
       if (DT.saveTimer) clearTimeout(DT.saveTimer);
       DT.saveTimer = setTimeout(persistDraft, 600);
@@ -1639,12 +1781,15 @@
   function renderRandomShell(built) {
     var meta = built.meta;
     var page = $('page-datatask');
-    if (page) page.classList.add('dt-random-mode');
+    if (page) { page.classList.add('dt-random-mode'); page.classList.remove('dt-lab-mode'); }
+    setLabInfoVisibility(false);
     updateLevelSeg();
     var intentLabel = (window.DT_CATALOG && window.DT_CATALOG.intents[built.spec.intent])
       ? window.DT_CATALOG.intents[built.spec.intent].label : built.spec.intent;
     DT.intentLabel = intentLabel;
 
+    var goalHeadR = $('dt-goal-head');
+    if (goalHeadR) goalHeadR.textContent = '任务说明';
     $('dt-title').textContent = '随机实战 · ' + intentLabel;
     $('dt-sub').textContent = '随机生成 · ' + meta.difficulty + ' · 正在计算参考结果…';
     $('dt-steps').innerHTML =
@@ -1682,11 +1827,13 @@
     $('dt-col-search').value = '';
     loadPreview(DT.currentFiles);
 
-    $('dt-check-meta').textContent = '0 / ' + randomChecks(meta).length;
-    $('dt-checks').innerHTML = randomChecks(meta).map(function(c) {
-      return '<div class="dt-check" data-check="' + c.id + '">' +
-        '<span class="dt-check-icon">○</span><span class="dt-check-desc">' + esc(c.desc) + '</span></div>';
-    }).join('');
+    if ($('dt-check-meta')) $('dt-check-meta').textContent = '0 / ' + randomChecks(meta).length;
+    if ($('dt-checks')) {
+      $('dt-checks').innerHTML = randomChecks(meta).map(function(c) {
+        return '<div class="dt-check" data-check="' + c.id + '">' +
+          '<span class="dt-check-icon">○</span><span class="dt-check-desc">' + esc(c.desc) + '</span></div>';
+      }).join('');
+    }
 
     $('dt-result-head').textContent = 'result';
     $('dt-out-table').innerHTML = '<div class="dt-empty">运行后显示 result 的前若干行</div>';
@@ -1955,12 +2102,15 @@
 
     var pass = 0;
     var checks = randomChecks(meta);
+    var failedJ = [];
     checks.forEach(function(c) {
       var v = verdicts[c.id] || { ok: false, detail: '' };
       if (v.ok) pass++;
+      else failedJ.push('· ' + c.desc + (v.detail ? '：' + v.detail : ''));
       updateCheck(c.id, v.ok, v.detail);
     });
-    $('dt-check-meta').textContent = pass + ' / ' + checks.length;
+    DT.lastJudgeFailed = failedJ;
+    if ($('dt-check-meta')) $('dt-check-meta').textContent = pass + ' / ' + checks.length;
 
     if (pass === checks.length) {
       DT.randomSolved++;
@@ -1984,14 +2134,17 @@
 
   function dtRun() {
     if (DT.running) return;
-    var q = DT.questions[DT.idx];
-    if (DT.mode !== 'random' && !q) return;
+    var isFree = DT.mode === 'random' || DT.mode === 'lab';
+    var q = isFree ? null : DT.questions[DT.idx];
+    if (!isFree && !q) return;
     var code = $('dt-code').value;
     if (!code.trim()) {
       setRunState('✗ 还没有代码', 'fail');
       return;
     }
     if (DT.saveTimer) { clearTimeout(DT.saveTimer); persistDraft(); }
+    if (DT.varReconcileTimer) { clearTimeout(DT.varReconcileTimer); DT.varReconcileTimer = null; }
+    reconcileRuntimeVars();
 
     $('dt-error').classList.add('hidden');
     $('dt-error').textContent = '';
@@ -2015,10 +2168,13 @@
         setRunState('✗ 运行超时（>12s）', 'fail');
         failMessage('运行超时（超过 12 秒），运行环境已重启。请检查是否有死循环或超大数据量。');
       }, 12000);
+      var runFiles = isFree
+        ? (DT.currentFiles || [])
+        : ((DT.currentFiles && DT.currentFiles.length) ? DT.currentFiles : (q ? (q.files || []) : []));
       DT.worker.postMessage({
         type: 'run',
         code: code,
-        files: DT.mode === 'random' ? (DT.currentFiles || []) : (q.files || []),
+        files: runFiles,
         checks: (q && q.checks) || [],
         spec: DT.mode === 'random' ? (DT.spec || null) : null
       });
@@ -2026,7 +2182,7 @@
       if (DT.timer) { clearTimeout(DT.timer); DT.timer = null; }
       setRunning(false);
       hideProgress();
-      noteTaskFail();
+      if (DT.mode !== 'lab') noteTaskFail();
       if (DT.mode === 'random') updateSolPanel();
       failMessage('运行环境未就绪：' + (err.message || err));
     });
@@ -2416,12 +2572,14 @@
     if (!payload.ok) {
       var err = payload.error || { message: '执行失败' };
       showError(err);
-      noteTaskFail();
-      if (DT.mode === 'random') updateSolPanel();
-      unlockStepTeach(); // 首次运行失败（含固定题）→ 解锁步骤教学
-      (payload.checks || []).forEach(function(c) { updateCheck(c.id, false, '未执行'); });
+      if (DT.mode !== 'lab') {
+        noteTaskFail();
+        if (DT.mode === 'random') updateSolPanel();
+        unlockStepTeach(); // 首次运行失败（含固定题）→ 解锁步骤教学
+        (payload.checks || []).forEach(function(c) { updateCheck(c.id, false, '未执行'); });
+        markCheckMeta(0);
+      }
       setRunState('✗ 运行出错', 'fail');
-      markCheckMeta(0);
       return;
     }
 
@@ -2436,21 +2594,15 @@
         unlockStepTeach(); // 首次判分失败 → 解锁步骤教学
       }
       updateSolPanel();
-      renderResultTable(payload.display || payload.preview, payload.stdout, payload.display ? '输出' : null);
-      if (payload.chart && DT.realtime) renderChart(payload.chart);
+      renderResultTables(payload);
+      var rCharts = chartsOfPayload(payload);
+      if (rCharts.length && DT.realtime) renderCharts(rCharts);
       else if (DT.realtime && !(DT.meta && DT.meta.kind === 'clean')) clearChart();
       var rElapsed = payload.elapsed != null ? (payload.elapsed / 1000).toFixed(1) + 's' : '';
       setRunState(rp + '/' + totalC + ' 通过' + (rElapsed ? ' · ' + rElapsed : ''), rp === totalC ? 'ok' : 'fail');
       setKernel(rp === totalC ? 'ok' : 'ready', rp === totalC ? '全部通过' : '就绪');
       if (rp < totalC) {
-        var failedR = [];
-        randomChecks(DT.meta).forEach(function(c) {
-          var el = document.querySelector('.dt-check[data-check="' + c.id + '"]');
-          if (el && el.classList.contains('failed')) {
-            var d = el.querySelector('.dt-detail');
-            failedR.push('· ' + c.desc + (d && d.textContent ? '：' + d.textContent : ''));
-          }
-        });
+        var failedR = DT.lastJudgeFailed || [];
         $('dt-error').classList.remove('hidden');
         $('dt-error').textContent = '检查未通过（' + (totalC - rp) + ' 项）：\n' + failedR.join('\n');
         $('dt-diag').open = true;
@@ -2461,13 +2613,30 @@
       return;
     }
 
+    if (DT.mode === 'lab') {
+      var lElapsed = payload.elapsed != null ? (payload.elapsed / 1000).toFixed(1) + 's' : '';
+      setRunState('已运行' + (lElapsed ? ' · ' + lElapsed : ''), 'ok');
+      setKernel('ok', '就绪');
+      $('dt-error').classList.add('hidden');
+      $('dt-error').textContent = '';
+      $('dt-jump-btn').classList.add('hidden');
+      if ($('dt-diag').open) $('dt-diag').open = false;
+      renderResultTables(payload);
+      var lCharts = chartsOfPayload(payload);
+      if (lCharts.length && DT.realtime) renderCharts(lCharts);
+      else if (DT.realtime) clearChart();
+      return;
+    }
+
     var pass = 0;
     var total = (payload.checks || []).length;
+    var failed = [];
     (payload.checks || []).forEach(function(item) {
       var check = (DT.questions[DT.idx].checks || []).filter(function(c) { return c.id === item.id; })[0];
       if (!check) return;
       var verdict = compare(check, item.value);
       if (verdict.passed) pass++;
+      else failed.push('· ' + (check.desc || item.desc || item.id) + (verdict.detail ? '：' + verdict.detail : ''));
       updateCheck(item.id, verdict.passed, verdict.detail);
     });
     markCheckMeta(pass);
@@ -2481,13 +2650,6 @@
     if (pass < total) {
       noteTaskFail();
       unlockStepTeach(); // 固定题首次未全过 → 解锁步骤教学
-      var failed = (payload.checks || []).filter(function(item) {
-        var el = document.querySelector('.dt-check[data-check="' + item.id + '"]');
-        return el && el.classList.contains('failed');
-      }).map(function(item) {
-        var d = document.querySelector('.dt-check[data-check="' + item.id + '"] .dt-detail');
-        return '· ' + item.desc + (d && d.textContent ? '：' + d.textContent : '');
-      });
       var box = $('dt-error');
       box.classList.remove('hidden');
       box.textContent = '检查未通过（' + (total - pass) + ' 项）：\n' + failed.join('\n');
@@ -2499,8 +2661,9 @@
       if ($('dt-diag').open) $('dt-diag').open = false;
     }
 
-    renderResultTable(payload.display || payload.preview, payload.stdout, payload.display ? '输出' : null);
-    if (payload.chart && DT.realtime) renderChart(payload.chart);
+    renderResultTables(payload);
+    var fCharts = chartsOfPayload(payload);
+    if (fCharts.length && DT.realtime) renderCharts(fCharts);
     else if (DT.realtime) clearChart();
 
     if (pass === total && total > 0) {
@@ -2509,16 +2672,18 @@
       try { localStorage.setItem(DT.donePrefix + q.id, '1'); } catch (e) {}
       renderSteps(doneSet());
       renderFooter(doneSet());
-      $('dt-sub').textContent = '第 ' + (DT.idx + 1) + ' / ' + DT.questions.length + ' 题 · ' +
+      $('dt-sub').textContent = '示例 ' + (DT.idx + 1) + ' / ' + DT.questions.length + ' · ' +
         q.level + ' · 已完成 ' + doneCount() + ' 题';
     }
   }
 
   function markCheckMeta(pass) {
+    var meta = $('dt-check-meta');
+    if (!meta) return;
     var q = DT.questions[DT.idx];
     if (!q) return; // 随机实战模式：检查计数由 judgeRandom 维护
     var total = (q.checks || []).length;
-    $('dt-check-meta').textContent = pass + ' / ' + total;
+    meta.textContent = pass + ' / ' + total;
   }
 
   function updateCheck(id, passed, detail) {
@@ -2535,29 +2700,64 @@
     } else if (d) d.remove();
   }
 
-  function renderResultTable(preview, stdout, label) {
+  function tableFingerprint(t) {
+    try { return JSON.stringify([t.columns || [], t.rows || []]); } catch (e) { return ''; }
+  }
+
+  function renderResultTables(payload) {
     var holder = $('dt-out-table');
-    if (!preview) {
-      // 没有 result 时，把 print 的内容直接显示出来（Jupyter 单元格行为）
+    if (!holder) return;
+    var stdout = payload.stdout || '';
+    var list = [];
+    if (payload.display && payload.display.columns) list.push({ title: '输出', data: payload.display });
+    (payload.tables || []).forEach(function(t, i) {
+      if (t && t.columns) list.push({ title: t.title || ('表 ' + (i + 1)), data: t });
+    });
+    if (payload.preview && payload.preview.columns) list.push({ title: 'result', data: payload.preview });
+    // 相同内容的表只展示一次
+    var seen = {};
+    var uniq = [];
+    list.forEach(function(it) {
+      var fp = tableFingerprint(it.data);
+      if (fp && seen[fp]) return;
+      if (fp) seen[fp] = 1;
+      uniq.push(it);
+    });
+    list = uniq;
+    if (!list.length) {
+      // 没有表格时，把 print 的内容直接显示出来（Jupyter 单元格行为）
       if (stdout && stdout.trim()) {
-        $('dt-result-head').textContent = '标准输出（未找到 result）';
+        $('dt-result-head').textContent = DT.mode === 'lab' ? '标准输出' : '标准输出（未找到 result）';
         holder.innerHTML = '<pre class="dt-stdout-inline">' + esc(stdout) + '</pre>';
+      } else if (DT.mode === 'lab') {
+        $('dt-result-head').textContent = '输出';
+        holder.innerHTML = '<div class="dt-empty">运行成功 · 没有可展示的表格（让最后一行是 DataFrame，或赋值给 result）</div>';
       } else {
         $('dt-result-head').textContent = 'result';
         holder.innerHTML = '<div class="dt-empty">没有找到变量 result（需要输出名为 result 的 DataFrame）</div>';
       }
       return;
     }
-    $('dt-result-head').textContent = (label || 'result') + ' · ' + (preview.total != null ? preview.total + ' 行' : '');
-    holder.innerHTML = '<table class="dt-table"><thead><tr>' +
-      preview.columns.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join('') +
-      '</tr></thead><tbody>' +
-      preview.rows.map(function(r) {
-        return '<tr>' + r.map(function(c) {
-          var v = typeof c === 'number' ? (Math.round(c * 10000) / 10000) : c;
-          return '<td>' + esc(v) + '</td>';
-        }).join('') + '</tr>';
-      }).join('') + '</tbody></table>';
+    $('dt-result-head').textContent = list.length === 1
+      ? (list[0].title + ' · ' + (list[0].data.total != null ? list[0].data.total + ' 行' : ''))
+      : ('结果 · ' + list.length + ' 张表');
+    holder.innerHTML = list.map(function(it) {
+      var p = it.data;
+      var titleHtml = list.length > 1
+        ? '<div class="dt-table-caption">' + esc(it.title) +
+          (p.total != null ? ' · ' + p.total + ' 行' : '') + '</div>'
+        : '';
+      return '<div class="dt-table-block">' + titleHtml +
+        '<table class="dt-table"><thead><tr>' +
+        p.columns.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' +
+        (p.rows || []).map(function(r) {
+          return '<tr>' + r.map(function(c) {
+            var v = typeof c === 'number' ? (Math.round(c * 10000) / 10000) : c;
+            return '<td>' + esc(v == null ? '' : v) + '</td>';
+          }).join('') + '</tr>';
+        }).join('') + '</tbody></table></div>';
+    }).join('');
   }
 
   function showError(error) {
@@ -2749,45 +2949,183 @@
     });
   }
 
-  function renderChart(option) {
+  function disposeCharts() {
+    (DT.charts || []).forEach(function(c) { try { c.dispose(); } catch (e) {} });
+    DT.charts = [];
+    DT.chart = null;
+  }
+
+  function chartsOfPayload(payload) {
+    if (!payload) return [];
+    if (Array.isArray(payload.charts) && payload.charts.length) {
+      return payload.charts.filter(function(o) { return o && typeof o === 'object'; });
+    }
+    return (payload.chart && typeof payload.chart === 'object') ? [payload.chart] : [];
+  }
+
+  function renderCharts(list) {
     var box = $('dt-chart');
     if (!box) return;
+    list = (list || []).filter(function(o) { return o && typeof o === 'object'; });
+    if (!list.length) {
+      disposeCharts();
+      box.innerHTML = '<div class="dt-empty">没有可显示的图表数据</div>';
+      return;
+    }
     loadEcharts().then(function(ec) {
       var th = chartTheme();
-      if (DT.chart) { DT.chart.dispose(); DT.chart = null; }
+      disposeCharts();
       box.innerHTML = '';
-      DT.chart = ec.init(box, null, { renderer: 'canvas' });
-      var merged = JSON.parse(JSON.stringify(option || {}));
-      merged.backgroundColor = 'transparent';
-      merged.color = merged.color || th.palette;
-      merged.textStyle = merged.textStyle || { color: th.text };
-      // 饼图没有直角坐标系，补 grid/yAxis 会触发 ECharts 内部报错
-      var mainType = (seriesList(merged)[0] || {}).type;
-      if (mainType !== 'pie') {
-        merged.tooltip = merged.tooltip || { trigger: 'axis' };
-        merged.grid = merged.grid || { left: 52, right: 24, top: 28, bottom: 44 };
-        if (!merged.yAxis) merged.yAxis = { type: 'value' };
-        // 附加题：带 dataZoom 时加高底部空间，滑条不遮 X 轴
-        if (merged.dataZoom && merged.dataZoom.length) merged.grid.bottom = 76;
-      }
-      applyChartTheme(merged, th);
-      DT.chart.setOption(merged);
+      box.classList.toggle('dt-chart-multi', list.length > 1);
+      list.forEach(function(option) {
+        var item = document.createElement('div');
+        item.className = 'dt-chart-box';
+        box.appendChild(item);
+        var chart = ec.init(item, null, { renderer: 'canvas' });
+        DT.charts.push(chart);
+        if (!DT.chart) DT.chart = chart;
+        var merged = JSON.parse(JSON.stringify(option || {}));
+        merged.backgroundColor = 'transparent';
+        merged.color = merged.color || th.palette;
+        merged.textStyle = merged.textStyle || { color: th.text };
+        // 饼图没有直角坐标系，补 grid/yAxis 会触发 ECharts 内部报错
+        var mainType = (seriesList(merged)[0] || {}).type;
+        if (mainType !== 'pie') {
+          merged.tooltip = merged.tooltip || { trigger: 'axis' };
+          merged.grid = merged.grid || { left: 52, right: 24, top: 28, bottom: 44 };
+          if (!merged.yAxis) merged.yAxis = { type: 'value' };
+          // 附加题：带 dataZoom 时加高底部空间，滑条不遮 X 轴
+          if (merged.dataZoom && merged.dataZoom.length) merged.grid.bottom = 76;
+        }
+        applyChartTheme(merged, th);
+        chart.setOption(merged);
+      });
     }).catch(function(err) {
       box.innerHTML = '<div class="dt-empty">' + esc(err.message) + '</div>';
     });
   }
 
+  function renderChart(option) {
+    if (!option || typeof option !== 'object') {
+      var box = $('dt-chart');
+      if (box) box.innerHTML = '<div class="dt-empty">没有可显示的图表数据</div>';
+      return;
+    }
+    renderCharts([option]);
+  }
+
   function clearChart() {
-    if (DT.chart) { DT.chart.dispose(); DT.chart = null; }
+    disposeCharts();
     var box = $('dt-chart');
-    if (box) box.innerHTML = '<div class="dt-empty">开启"实时图表"并运行后显示</div>';
+    if (box) {
+      box.classList.remove('dt-chart-multi');
+      box.innerHTML = '<div class="dt-empty">开启"实时图表"并运行后显示</div>';
+    }
   }
 
   function refreshChartTheme() {
-    if (DT.chart && DT.lastPayload && DT.lastPayload.chart) renderChart(DT.lastPayload.chart);
+    var cs = DT.lastPayload ? chartsOfPayload(DT.lastPayload) : [];
+    if (DT.charts.length && cs.length) renderCharts(cs);
   }
 
   // ---------------------------------------------------------------- 入口
+
+  // 实验室首页：说明 + 可选示例 + 全部表格预览
+  function renderLabHome() {
+    DT.mode = 'lab';
+    DT.redoWrong = null;
+    DT.execCount = 0;
+    DT.errorLine = null;
+    DT.failCount = 0;
+    DT.solved = false;
+    resetStepTeach();
+
+    var page = $('page-datatask');
+    if (page) { page.classList.remove('dt-random-mode'); page.classList.add('dt-lab-mode'); }
+    setLabInfoVisibility(true);
+
+    var goalHead = $('dt-goal-head');
+    if (goalHead) goalHead.textContent = '实验室说明';
+    $('dt-title').textContent = '实验室';
+    $('dt-sub').textContent = '自由编写 pandas 代码 · 数据表与变量实时可查';
+
+    DT.currentFiles = allLabFiles();
+    var filesHtml = DT.currentFiles.map(function(f) {
+      return '<code>' + esc(shortName(f)) + '</code>';
+    }).join(' ');
+    $('dt-goal').innerHTML =
+      '<p>在这里自由编写 pandas / numpy / pyecharts 代码，运行环境与数据表已准备好。</p>' +
+      '<p>左侧可切换预览全部数据表，变量面板会随编辑器中的变量实时刷新，并支持 Tab 补全列名与文件路径。</p>' +
+      '<p>顶部「示例（可选）」提供 3 道示例题，点击即可加载题目与说明；也可以直接在右侧编辑器自由练习。</p>' +
+      '<p class="dt-lab-files">可用表格：' + filesHtml + '</p>';
+    if ($('dt-outputs')) $('dt-outputs').innerHTML = '';
+    if ($('dt-files')) $('dt-files').innerHTML = '';
+
+    $('dt-hint').classList.add('hidden');
+    $('dt-hint').textContent = '';
+    $('dt-solution').classList.add('hidden');
+    $('dt-solution').textContent = '';
+    $('dt-fill-btn').classList.add('hidden');
+    var solPanel = $('dt-sol-panel');
+    if (solPanel) solPanel.classList.add('hidden');
+
+    var code = '';
+    try { code = localStorage.getItem(DT.draftPrefix + '__lab__') || ''; } catch (e) {}
+    $('dt-code').value = code;
+    syncGutter();
+    setSaveState(true);
+    setRunState('');
+    hideComplete();
+    restoreCompletions('__lab__');
+    renderVars();
+    refreshHighlight();
+    if (DT.worker && DT.ready) DT.worker.postMessage({ type: 'reset-ns' });
+
+    $('dt-col-search').value = '';
+    loadPreview(DT.currentFiles);
+
+    $('dt-result-head').textContent = '输出';
+    $('dt-out-table').innerHTML = '<div class="dt-empty">运行代码后在此显示输出或表格</div>';
+    $('dt-out-meta').textContent = 'Out [ ]';
+    $('dt-stdout').textContent = '';
+    $('dt-error').classList.add('hidden');
+    $('dt-error').textContent = '';
+    $('dt-jump-btn').classList.add('hidden');
+    $('dt-diag').open = false;
+    clearChart();
+    setKernel(DT.ready ? 'ready' : 'loading', DT.ready ? '就绪' : '加载中…');
+    $('dt-footer-status').textContent = '实验室 · 示例可选';
+    renderSteps(null);
+
+    ensureWorker().catch(function() {});
+    ensureDemoLoaded().then(function() {
+      if (DT.mode === 'lab') renderSteps(null);
+    }).catch(function() {});
+  }
+
+  // 从示例栏点进某道示例题
+  window.openLabExample = function(index) {
+    if (DT.running) return;
+    document.body.classList.add('dt-open');
+    if (typeof window.show === 'function') window.show('page-datatask');
+    if (!DT.editorReady) { initEditor(); DT.editorReady = true; }
+    ensureDemoLoaded().then(function() {
+      if (!DT.questions[index]) return;
+      DT.mode = 'fixed';
+      DT.redoWrong = null;
+      renderQuestion(index);
+      ensureWorker().catch(function() {});
+    }).catch(function() {
+      failMessage('题目加载失败：data/datatask/demo.json');
+    });
+  };
+
+  function openDataTaskLab() {
+    document.body.classList.add('dt-open');
+    if (typeof window.show === 'function') window.show('page-datatask');
+    if (!DT.editorReady) { initEditor(); DT.editorReady = true; }
+    renderLabHome();
+  }
 
   function openDataTaskDemo(mode) {
     DT.mode = mode === 'random' ? 'random' : 'fixed';
@@ -2817,6 +3155,9 @@
   }
 
   window.openDataTaskDemo = openDataTaskDemo;
+
+  // 实验室入口：展示实验室说明，示例作为可选进入项
+  window.openDataTaskLab = openDataTaskLab;
 
   window.openDataTaskRandom = function() { openDataTaskDemo('random'); };
 
@@ -2854,12 +3195,12 @@
   window.dtToggleRealtime = function(on) {
     DT.realtime = !!on;
     if (!on) {
-      if (DT.chart) { DT.chart.dispose(); DT.chart = null; }
+      disposeCharts();
       $('dt-chart').innerHTML = '<div class="dt-empty">实时图表已关闭</div>';
-    } else if (DT.lastPayload && DT.lastPayload.chart) {
-      renderChart(DT.lastPayload.chart);
     } else {
-      clearChart();
+      var cs = DT.lastPayload ? chartsOfPayload(DT.lastPayload) : [];
+      if (cs.length) renderCharts(cs);
+      else clearChart();
     }
   };
 
@@ -2894,7 +3235,7 @@
   }
 
   window.addEventListener('resize', function() {
-    if (DT.chart) DT.chart.resize();
+    (DT.charts || []).forEach(function(c) { try { c.resize(); } catch (e) {} });
     if (DT.resizeTimer) clearTimeout(DT.resizeTimer);
     DT.resizeTimer = setTimeout(function() {
       var ta = $('dt-code');

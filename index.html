@@ -94,9 +94,9 @@
   <div id="datatask-area" class="home-section">
     <h3 class="home-section-title">实战训练</h3>
     <div class="mode-grid">
-      <div class="mode-card datatask-card" onclick="openDataTaskDemo()">
-        <h2>数据实战 <span class="dt-demo-badge">Demo</span></h2>
-        <p>使用 pandas 完成数据处理与图表任务。</p>
+      <div class="mode-card datatask-card" onclick="openDataTaskLab()">
+        <h2>实验室</h2>
+        <p>自由编写 pandas 代码，从示例开始。</p>
       </div>
       <div class="mode-card datatask-card" onclick="openDataTaskRandom()">
         <h2>随机实战</h2>
@@ -276,13 +276,13 @@
   </div>
 </div>
 
-<!-- 数据实战（Demo） -->
+<!-- 实验室（数据实战） -->
 <div id="page-datatask" class="hidden">
   <header class="dt-top">
     <div class="dt-top-left">
       <span class="quiz-back-btn" onclick="dtBackHome()">← 返回</span>
       <div class="dt-heading">
-        <h1 id="dt-title" class="dt-title">数据实战</h1>
+        <h1 id="dt-title" class="dt-title">实验室</h1>
         <div id="dt-sub" class="dt-sub"></div>
       </div>
     </div>
@@ -313,11 +313,11 @@
   <div class="dt-work">
     <aside class="dt-side">
       <section class="dt-panel">
-        <div class="dt-panel-head">任务说明</div>
+        <div class="dt-panel-head" id="dt-goal-head">任务说明</div>
         <div id="dt-goal" class="dt-goal"></div>
-        <div class="dt-block-label">交付物</div>
+        <div class="dt-block-label" id="dt-outputs-label">交付物</div>
         <div id="dt-outputs" class="dt-outputs"></div>
-        <div class="dt-block-label">数据文件</div>
+        <div class="dt-block-label" id="dt-files-label">数据文件</div>
         <div id="dt-files" class="dt-files"></div>
       </section>
       <section class="dt-panel">
@@ -332,10 +332,6 @@
           <button class="dt-mini-btn" onclick="dtRefreshNs()" title="从运行时重新读取命名空间">刷新</button>
         </div>
         <div id="dt-vars" class="dt-vars"><div class="dt-empty">运行一次后显示变量与类型</div></div>
-      </section>
-      <section class="dt-panel">
-        <div class="dt-panel-head">验收清单 <span id="dt-check-meta" class="dt-meta"></span></div>
-        <div id="dt-checks" class="dt-checks"></div>
       </section>
       <section class="dt-panel hidden" id="dt-sol-panel">
         <div class="dt-panel-head">参考解 <span id="dt-sol-meta" class="dt-meta"></span></div>
