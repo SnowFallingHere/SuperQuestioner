@@ -1555,5 +1555,667 @@
       "reference": "跨境电商卖家规避知识产权风险可从以下方面着手：第一，选品阶段做好侵权排查，核查目标市场的商标、专利、版权注册情况，避免上架侵权产品；第二，自主注册品牌与专利，在目标市场完成商标注册、外观专利申请，构建自身知识产权壁垒；第三，内容原创，自主拍摄产品图片、撰写文案、设计详情页，不盗用他人素材，使用正版字体与图库；第四，完成平台品牌备案，借助平台品牌保护工具打击跟卖与侵权；第五，供应链端把控，与供应商明确知识产权责任，要求供应商提供产品的合规与授权证明；第六，建立监控与应急机制，定期排查店铺商品，收到侵权投诉时及时下架申诉，避免损失扩大；第七，了解目标市场法规，针对不同国家的知识产权规则做好对应合规，避免地域性侵权风险。",
       "min_match": 0.25
     }
+  },
+  {
+    "sequence": 121,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "物流单号 LN408564399CN 表示这个订单（ ）。",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "是从日本发出的" },
+      { "label": "B", "text": "使用的物流是中国邮政挂号小包" },
+      { "label": "C", "text": "使用的物流是 e 邮宝" },
+      { "label": "D", "text": "使用的物流是 EMS" }
+    ],
+    "explanation": "e 邮宝单号常以 LN 开头、CN 结尾；EMS 是 E 开头，邮政挂号小包是 R 开头。"
+  },
+  {
+    "sequence": 122,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "通过 e 特快寄送的单件货物一般不能超过（ ）kg。",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "30" },
+      { "label": "B", "text": "20" },
+      { "label": "C", "text": "2" },
+      { "label": "D", "text": "1" }
+    ],
+    "explanation": "e 特快限重 30kg。"
+  },
+  {
+    "sequence": 123,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "第三方海外仓服务商收费一般不包括（ ）。",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "仓储管理服务费" },
+      { "label": "B", "text": "头程费用" },
+      { "label": "C", "text": "佣金" },
+      { "label": "D", "text": "当地派送费用" }
+    ],
+    "explanation": "佣金一般是平台收取；海外仓收仓储、头程、尾程派送、操作费等。"
+  },
+  {
+    "sequence": 124,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "使用 e 邮宝发货，发往俄罗斯的单件包裹限重为（ ）kg。",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "2.5" },
+      { "label": "B", "text": "3" },
+      { "label": "C", "text": "2" },
+      { "label": "D", "text": "5" }
+    ],
+    "explanation": "e 邮宝俄罗斯通道限重 3kg。"
+  },
+  {
+    "sequence": 125,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "中国邮政小包的包裹重量一般≤（ ）kg。",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "1" },
+      { "label": "B", "text": "2" },
+      { "label": "C", "text": "2.5" },
+      { "label": "D", "text": "3" }
+    ],
+    "explanation": "中邮小包常规上限 2kg。"
+  },
+  {
+    "sequence": 126,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "发往（ ）的跨境货物可以发 e 邮宝。",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "巴西" },
+      { "label": "B", "text": "新西兰" },
+      { "label": "C", "text": "美国" },
+      { "label": "D", "text": "冰岛" }
+    ],
+    "explanation": "e 邮宝开通美、新、巴等线路，冰岛不在 e 邮宝开通范围。"
+  },
+  {
+    "sequence": 127,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "关于中国邮政平常小包的说法，正确的有（ ）。",
+    "answer": "AC",
+    "options": [
+      { "label": "A", "text": "容易丢包" },
+      { "label": "B", "text": "有挂号费" },
+      { "label": "C", "text": "没有妥投信息" },
+      { "label": "D", "text": "在中国境内有物流信息" }
+    ],
+    "explanation": "平常小包 = 平邮，无挂号费、无妥投签收记录，丢包风险较高；境内也没有跟踪信息。B 错（挂号小包才有挂号费），D 错。"
+  },
+  {
+    "sequence": 128,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "适合发海外仓的产品有（ ）。",
+    "answer": "ACD",
+    "options": [
+      { "label": "A", "text": "汽配类产品" },
+      { "label": "B", "text": "SKU 种类比较多、季节性的产品" },
+      { "label": "C", "text": "电子产品" },
+      { "label": "D", "text": "家居园艺类产品" }
+    ],
+    "explanation": "海外仓适合稳定热销、体积重量大的品；SKU 极多、波动大的季节性货压仓风险高，一般不适合备货海外仓。"
+  },
+  {
+    "sequence": 129,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "下列属于海外仓优势的有（ ）。",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "畅销品批量备货后，单件物流成本可低于直发" },
+      { "label": "B", "text": "便于就近处理退换货以及换标、贴标" },
+      { "label": "C", "text": "适合 SKU 多、销量波动大的长尾产品" },
+      { "label": "D", "text": "缩短末端派送时效，提升买家体验" }
+    ],
+    "explanation": "C 是缺点 / 不适用场景，长尾波动大容易滞销积压库存。"
+  },
+  {
+    "sequence": 130,
+    "chapter": "第三章 跨境物流与仓储",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "发往俄罗斯的重量不超过 2kg 的包裹可以发（ ）。",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "DHL" },
+      { "label": "B", "text": "中国邮政小包" },
+      { "label": "C", "text": "e 邮宝" },
+      { "label": "D", "text": "中俄专线" }
+    ],
+    "explanation": "2kg 以内，商业快递、中邮小包、e 邮宝、专线均可选择。"
+  },
+  {
+    "sequence": 131,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "下列不属于外贸综合平台概念的有（ ）",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "依据一般贸易进出口专业服务能力" },
+      { "label": "B", "text": "把分散的进出口服务资源粗放化" },
+      { "label": "C", "text": "把复杂的进出口流程标准化" },
+      { "label": "D", "text": "以服务为核心" }
+    ],
+    "explanation": "一达通是整合资源、精细化标准化，不是粗放化。"
+  },
+  {
+    "sequence": 132,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "一达通促进外贸发展方面的价值不包括（ ）",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "提高贸易需求" },
+      { "label": "B", "text": "扩大贸易范围" },
+      { "label": "C", "text": "提高贸易增量" },
+      { "label": "D", "text": "降低贸易门槛" }
+    ],
+    "explanation": "综服平台是释放已有需求、降低门槛、扩增量，不能直接创造 / 提高贸易需求。"
+  },
+  {
+    "sequence": 133,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "8.一达通的出口综合服务比代理出口服务多了哪一项（ ）。",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "结汇" },
+      { "label": "B", "text": "物流" },
+      { "label": "C", "text": "退税" },
+      { "label": "D", "text": "报关" }
+    ],
+    "explanation": "代理出口只做报关物流结汇；出口综合服务包含垫付退税。"
+  },
+  {
+    "sequence": 134,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "关于一达通垫付退税三条件说法正确的是（ ）",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "订舱完成、增值税专票合规、样品寄出，是退税融资的风控前提" },
+      { "label": "B", "text": "报关完成、增值税专票合规、外汇收汇到位，是退税融资的风控前提" },
+      { "label": "C", "text": "报关完成、合同备案、外汇收汇到位，是退税融资的风控前提" },
+      { "label": "D", "text": "订舱完成、报关完成、物流签收，是退税融资的风控前提" }
+    ]
+  },
+  {
+    "sequence": 135,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "以下哪项不是中小企业在使用一达通平台能获得的优势？",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "更方便的流通服务" },
+      { "label": "B", "text": "更高效" },
+      { "label": "C", "text": "低成本" },
+      { "label": "D", "text": "一对一服务" }
+    ],
+    "explanation": "一达通标准化批量服务，不是一对一专属服务。"
+  },
+  {
+    "sequence": 136,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "一达通出口综合服务不包括（ ）",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "退税" },
+      { "label": "B", "text": "通关" },
+      { "label": "C", "text": "结汇" },
+      { "label": "D", "text": "运输" }
+    ],
+    "explanation": "物流运输是可选增值，不属于出口综合服务标配。"
+  },
+  {
+    "sequence": 137,
+    "chapter": "第二章 主流平台与站点",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "赊销保业务开展时，可以跳过买家资信调查直接给予买家信用额度并安排赊销发货。（ ）",
+    "answer": "错误",
+    "explanation": "赊销保核心就是先做买家资信评估，控制坏账风险。"
+  },
+  {
+    "sequence": 138,
+    "chapter": "第二章 主流平台与站点",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "部分空运货物的运输不需要出具非危保函。（ ）",
+    "answer": "错误",
+    "explanation": "空运普货、化工类等多数情况都需要保函，题目说法错误。"
+  },
+  {
+    "sequence": 139,
+    "chapter": "第二章 主流平台与站点",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "阿里巴巴物流服务不收取任何平台服务费和平台手续。（ ）",
+    "answer": "错误",
+    "explanation": "会收取相应服务费 / 手续费。"
+  },
+  {
+    "sequence": 140,
+    "chapter": "第二章 主流平台与站点",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "一达通的物流业务包括海运、空运、快递和陆运。（ ）",
+    "answer": "正确"
+  },
+  {
+    "sequence": 141,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "速卖通成立于（ ）年，是中国最大的出口跨境电商 B2C 平台。",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "2010" },
+      { "label": "B", "text": "2009" },
+      { "label": "C", "text": "2013" },
+      { "label": "D", "text": "2011" }
+    ]
+  },
+  {
+    "sequence": 142,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "（ ）可以在阿里巴巴国际站上开店。",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "企业" },
+      { "label": "B", "text": "个体工商户" },
+      { "label": "C", "text": "其他" },
+      { "label": "D", "text": "个人" }
+    ],
+    "explanation": "阿里国际站入驻主体要求企业。"
+  },
+  {
+    "sequence": 143,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "需要缴纳商品刊登费的平台是（ ）。",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "Wish" },
+      { "label": "B", "text": "速卖通" },
+      { "label": "C", "text": "易贝" },
+      { "label": "D", "text": "亚马逊" }
+    ],
+    "explanation": "eBay（易贝）有 listing 刊登费。"
+  },
+  {
+    "sequence": 144,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "（ ）平台重店铺、轻产品、偏重品牌。",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "亚马逊" },
+      { "label": "B", "text": "速卖通" },
+      { "label": "C", "text": "Wish" },
+      { "label": "D", "text": "易贝" }
+    ],
+    "explanation": "亚马逊重品牌、店铺权重；Wish / 速卖通更偏产品流量。"
+  },
+  {
+    "sequence": 145,
+    "chapter": "第二章 主流平台与站点",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "（ ）平台对卖家有销售额度限制。",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "亚马逊" },
+      { "label": "B", "text": "速卖通" },
+      { "label": "C", "text": "易贝" },
+      { "label": "D", "text": "Wish" }
+    ],
+    "explanation": "eBay 新卖家有额度限制，随账号表现提升额度。"
+  },
+  {
+    "sequence": 146,
+    "chapter": "第二章 主流平台与站点",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下关于敦煌网的说法，正确的有（ ）。",
+    "answer": "ACD",
+    "options": [
+      { "label": "A", "text": "敦煌网的客户定位是小型零售商，如线下开小店或易贝网店的店主" },
+      { "label": "B", "text": "敦煌网的盈利模式是收取会员费和营销推广费用" },
+      { "label": "C", "text": "敦煌网的产品定位主要是日用消费品" },
+      { "label": "D", "text": "敦煌网是一个在线交易小额批发平台" }
+    ],
+    "explanation": "敦煌网不靠会员费为主，B 错。"
+  },
+  {
+    "sequence": 147,
+    "chapter": "第二章 主流平台与站点",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "易贝的销售方式有（ ）。",
+    "answer": "BCD",
+    "options": [
+      { "label": "A", "text": "其他" },
+      { "label": "B", "text": "拍卖方式" },
+      { "label": "C", "text": "“拍卖 + 一口价” 综合方式" },
+      { "label": "D", "text": "一口价方式" }
+    ]
+  },
+  {
+    "sequence": 148,
+    "chapter": "第二章 主流平台与站点",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下说法正确的有（ ）。",
+    "answer": "AC",
+    "options": [
+      { "label": "A", "text": "在四大主流跨境电商平台中，亚马逊平均客单价比较高" },
+      { "label": "B", "text": "四大主流跨境电商平台的目标市场是一样的" },
+      { "label": "C", "text": "亚马逊允许跟卖，跟卖机制的初衷是维持单一产品单一页面，能给予买家更好的购物体验" },
+      { "label": "D", "text": "亚马逊不分类目，交易佣金率都是 15%" }
+    ],
+    "explanation": "B 市场不一样；D 不同类目佣金不一样。"
+  },
+  {
+    "sequence": 149,
+    "chapter": "第二章 主流平台与站点",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下（ ）平台是分站点的。",
+    "answer": "AD",
+    "options": [
+      { "label": "A", "text": "易贝" },
+      { "label": "B", "text": "Wish" },
+      { "label": "C", "text": "速卖通" },
+      { "label": "D", "text": "亚马逊" }
+    ],
+    "explanation": "亚马逊、eBay 分独立站点；Wish、速卖通是统一前台。"
+  },
+  {
+    "sequence": 150,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "在跨境电商的模式演进中处于核心地位的是（ ）",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "跨境电商产品制造商" },
+      { "label": "B", "text": "跨境电商物流商" },
+      { "label": "C", "text": "跨境电商平台" },
+      { "label": "D", "text": "跨境电商卖家" }
+    ],
+    "explanation": "平台是匹配买卖双方、规则制定、流量分发的核心。"
+  },
+  {
+    "sequence": 151,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "经国务院批复，在（ ）首先设立了跨境电商综试区。",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "天津" },
+      { "label": "B", "text": "杭州" },
+      { "label": "C", "text": "大连" },
+      { "label": "D", "text": "上海" }
+    ],
+    "explanation": "杭州是全国首个跨境电商综试区。"
+  },
+  {
+    "sequence": 152,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "跨境电商与国内电商的区别不包括（ ）",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "业务环节的差异" },
+      { "label": "B", "text": "适用规则的差异" },
+      { "label": "C", "text": "交易主体的差异" },
+      { "label": "D", "text": "商品品质的差异" }
+    ],
+    "explanation": "品质不是必然差异；环节、法规、交易主体（跨国）是核心区别。"
+  },
+  {
+    "sequence": 153,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "中国（杭州）跨境电商综试区探索出的“六体系”不包括（ ）",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "风险防控体系" },
+      { "label": "B", "text": "信息共享体系" },
+      { "label": "C", "text": "智能物流体系" },
+      { "label": "D", "text": "园区服务体系" }
+    ],
+    "explanation": "六体系：信息共享、金融服务、智能物流、电商信用、风险防控、统计监测；不含园区服务体系。"
+  },
+  {
+    "sequence": 154,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "平台开放型出口跨境电商 B2C 模式的代表性企业是（ ）",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "阿里巴巴国际站" },
+      { "label": "B", "text": "速卖通" },
+      { "label": "C", "text": "考拉海购" },
+      { "label": "D", "text": "天猫国际" }
+    ],
+    "explanation": "速卖通是出口 B2C；国际站 B2B；考拉、天猫国际是进口。"
+  },
+  {
+    "sequence": 155,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "现代国际贸易理论不包括（ ）",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "需求相似理论" },
+      { "label": "B", "text": "技术差距理论" },
+      { "label": "C", "text": "产品生命周期理论" },
+      { "label": "D", "text": "要素案财理论（要素禀赋理论）" }
+    ],
+    "explanation": "要素禀赋属于新古典贸易理论，不属于现代贸易理论。"
+  },
+  {
+    "sequence": 156,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "从事跨境电商出口业务的主体，主要来源不包括（ ）",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "转型从事跨境 B2C（或 B2B2C）业务的传统外贸企业" },
+      { "label": "B", "text": "直接开展跨境电商业务的产品生产企业" },
+      { "label": "C", "text": "海外代购者" },
+      { "label": "D", "text": "转型做跨境电商的国内电商卖家" }
+    ],
+    "explanation": "海外代购属于进口侧，不是出口业务主体来源。"
+  },
+  {
+    "sequence": 157,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "以下不属于推动跨境电商行业发展涉及的政府部门是（ ）",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "中国进出口银行" },
+      { "label": "B", "text": "中国人民银行" },
+      { "label": "C", "text": "海关总署" },
+      { "label": "D", "text": "商务部" }
+    ],
+    "explanation": "进出口银行是政策性银行，不属于政府监管部门；人行、海关、商务部是主管部门。"
+  },
+  {
+    "sequence": 158,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "在双边市场理论中，双边市场的主要参与主体不包括（ ）",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "政府监管部门" },
+      { "label": "B", "text": "平台企业" },
+      { "label": "C", "text": "卖方" },
+      { "label": "D", "text": "买方" }
+    ],
+    "explanation": "双边市场三方：平台、卖方、买方；监管是外部主体。"
+  },
+  {
+    "sequence": 159,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "经济学家里昂锡夫得出了与（ ）相反的研究结论。",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "绝对优势理论" },
+      { "label": "B", "text": "要素禀赋理论" },
+      { "label": "C", "text": "比较优势理论" },
+      { "label": "D", "text": "需求相似理论" }
+    ],
+    "explanation": "里昂惕夫悖论，检验要素禀赋理论，得出相反结果。"
+  },
+  {
+    "sequence": 160,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于古典国际贸易理论的有（ ）",
+    "answer": "BC",
+    "options": [
+      { "label": "A", "text": "要素禀赋理论" },
+      { "label": "B", "text": "比较优势理论" },
+      { "label": "C", "text": "绝对优势理论" },
+      { "label": "D", "text": "产品生命周期理论" }
+    ],
+    "explanation": "古典 = 绝对优势、比较优势；要素禀赋是新古典；产品生命周期是现代。"
+  },
+  {
+    "sequence": 161,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "与国内电商相比，跨境电商出口业务环节更加复杂，大多会涉及（ ）环节。",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "检验检疫" },
+      { "label": "B", "text": "外汇结算" },
+      { "label": "C", "text": "出口退税" },
+      { "label": "D", "text": "海关通关" }
+    ],
+    "explanation": "四项都是跨境出口特有环节。"
+  },
+  {
+    "sequence": 162,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "交易成本理论认为，导致市场交易成本高昂的原因包括（ ）",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "信息不对称" },
+      { "label": "B", "text": "有限理性" },
+      { "label": "C", "text": "不确定性与复杂性" },
+      { "label": "D", "text": "机会主义" }
+    ],
+    "explanation": "科斯交易成本理论的四个来源。"
+  },
+  {
+    "sequence": 163,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "产品生命周期理论认为产品具有生命周期，它可分为哪三个阶段？（ ）",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "标准化阶段" },
+      { "label": "B", "text": "新产品阶段" },
+      { "label": "C", "text": "应用阶段" },
+      { "label": "D", "text": "成熟阶段" }
+    ],
+    "explanation": "新产品→成熟→标准化三阶段。"
+  },
+  {
+    "sequence": 164,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "按照交互主体类型划分，跨境电商可分为（ ）",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "跨境电商 B2C" },
+      { "label": "B", "text": "跨境电商 C2B" },
+      { "label": "C", "text": "跨境电商 B2B" },
+      { "label": "D", "text": "跨境电商 C2C" }
+    ],
+    "explanation": "按交易主体划分包含这四类。"
+  },
+  {
+    "sequence": 165,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "跨境电商与传统国际贸易的区别包括（ ）",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "跨境电商交易的多边化" },
+      { "label": "B", "text": "跨境电商交易的去中间化" },
+      { "label": "C", "text": "跨境电商交易的高频化" },
+      { "label": "D", "text": "跨境电商交易的数据化" }
+    ],
+    "explanation": "四个都是教材标准表述。"
+  },
+  {
+    "sequence": 166,
+    "chapter": "第一章 跨境电商基础认知",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "跨境电商市场上的参与主体主要包括（ ）",
+    "answer": "ABD",
+    "options": [
+      { "label": "A", "text": "跨境电商物流服务商" },
+      { "label": "B", "text": "跨境电商卖家" },
+      { "label": "C", "text": "跨境电商园区" },
+      { "label": "D", "text": "跨境电商平台企业" }
+    ],
+    "explanation": "园区是载体，不属于市场交易参与主体；卖家、平台、物流服务商是主体。"
   }
 ]
