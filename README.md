@@ -99,7 +99,8 @@ node scripts/server.js
 ├── data/
 │   ├── *.json                   — 题库数据
 │   ├── chartsource/             — 数据实战业务表 + 维表 + schema.md
-│   └── datatask/                — catalog.js（出题）/ executors.py（执行器）/ demo.json（固定题）
+│   └── datatask/                — catalog.js（出题）/ executors.py（执行器）/ mocks.py（模拟库）/ demo.json（固定题）
+│   └── CleanVis.wiki.json       — 数据清洗与可视化题库的预览小百科（可选配置）
 └── README.md
 ```
 
@@ -131,6 +132,11 @@ node scripts/server.js
 - 代码在独立 Web Worker 中执行并禁网；单次运行超过 12 秒会终止并重建运行时
 - pyecharts 2.1.0 与 jinja2 / prettytable 等纯 Python 依赖打包成 `assets/pyodide/pkgs/pyecharts_bundle.zip`（约 380KB），随机题按 `spec.lib` 加载；固定示例或自由代码中出现 `pyecharts` 时也会按需加载
 - 每次切换题目 / 示例 / 进入实验室都会重置 Python 命名空间，旧的运行变量不会残留
+- **IndexedDB 持久化缓存**：首次加载时会把 `assets/pyodide/` 下的 pyodide.js、pyodide.asm.js/wasm、python_stdlib.zip、numpy/pandas 等 whl 与 pyecharts 压缩包写入浏览器 IndexedDB（库名 `sq-pyo-cache-0.26.2-v1`），之后刷新/重开页面直接从本地缓存读取，避免重复下载（清缓存或升级资源版本时修改 `PYO_CACHE_DB` 版本号即可失效重建）
+- 模拟库支持（不下载新包，用英文 `!` 标记导入）：
+  - `!import sklearn` / `!from sklearn.preprocessing import ...`：模拟 `preprocessing` 的 `StandardScaler`、`MinMaxScaler`、`MaxAbsScaler`、`RobustScaler`、`Binarizer`、`PolynomialFeatures`、`OneHotEncoder`、`OrdinalEncoder`、`LabelEncoder`、`SimpleImputer`（`fit` / `transform` / `fit_transform` 等常用接口）
+  - `!import matplotlib.pyplot as plt`：模拟二维 `plot` / `bar` / `barh` / `scatter` / `pie` / `hist`、标题、坐标轴名称、图例、网格、`subplots` 等，转成 ECharts 配置渲染
+  - 未加 `!` 的普通 `import sklearn` / `import matplotlib` 会报错并提示使用模拟导入；未覆盖的 API 会明确报错
 
 ### 编辑器
 
@@ -613,6 +619,7 @@ const QUIZ_SOURCES = [
 - **数据实战错题**：连错 3 次入库，详情页独立「重做此题」，通过后自动移除（不进入普通重做队列）
 - 点击错题本可浏览、分类切换（暂时/长期）、移除；支持选择题、判断题、计算题、主观题、填空题与数据实战题展示
 - 答错的题在错题本详情页可直接写备注，保存后该题自动从"暂时错题"升为"长期记忆"
+- **题库小百科**：`QUIZ_SOURCES` 中题库条目可选配置 `wiki: 'data/xxx.wiki.json'`；配置后在预览页显示「小百科」按钮，仅该题库被预览时出现，内容按 `sections → items` 展示。当前 CleanVis 题库提供图形标记与 pandas / sklearn 删除替换速查
 
 ### 分析标签页
 

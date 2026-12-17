@@ -3852,3 +3852,44 @@ body.dt-open .container { max-width: 1360px; }
   .dt-pane-body { height: 210px; }
   .dt-editor-wrap, .dt-code { min-height: 260px; }
 }
+
+/* 题库小百科 */
+.preview-wiki-btn {
+  display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--border-soft); background: var(--surface-2);
+  color: var(--text-secondary); cursor: pointer; user-select: none;
+  transition: border-color .15s, color .15s;
+}
+.preview-wiki-btn:hover { border-color: var(--primary); color: var(--primary); }
+.wiki-modal {
+  position: fixed; inset: 0; z-index: 2000; display: flex;
+  align-items: center; justify-content: center; padding: 16px;
+  background: rgba(0, 0, 0, .42);
+}
+.wiki-modal.hidden { display: none; }
+.wiki-modal-card {
+  width: min(720px, 100%); max-height: 82vh; display: flex; flex-direction: column;
+  background: var(--card-bg); color: var(--text); border-radius: 12px;
+  border: 1px solid var(--border-soft); box-shadow: 0 10px 34px rgba(0, 0, 0, .22);
+  overflow: hidden;
+}
+.wiki-modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-2);
+}
+.wiki-modal-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.wiki-close { cursor: pointer; font-size: 20px; line-height: 1; color: var(--text-secondary); }
+.wiki-close:hover { color: var(--text); }
+.wiki-modal-body { padding: 12px 16px 16px; overflow: auto; }
+.wiki-section + .wiki-section { margin-top: 14px; }
+.wiki-section-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: .3px; }
+.wiki-item { padding: 8px 10px; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface-2); }
+.wiki-item + .wiki-item { margin-top: 6px; }
+.wiki-item-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+.wiki-item-content { font-size: 12.5px; line-height: 1.7; color: var(--text-strong); white-space: pre-wrap; word-break: break-word; }
+.wiki-code {
+  margin: 6px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--surface-3);
+  font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.55;
+  white-space: pre-wrap; overflow: auto; color: var(--text);
+}

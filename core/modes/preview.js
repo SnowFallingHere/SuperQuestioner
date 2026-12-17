@@ -169,7 +169,63 @@
     window.S.previewFullList = pool.slice();
     applyTopWrongFilter();
     renderPreviewView();
+    updatePreviewWikiButton();
   }
+
+  function wikiSourcesForPool(pool) {
+    var wikis = window.S.sourceWikis || {};
+    var names = {};
+    (pool || []).forEach(function(q) {
+      if (q && q.source && wikis[q.source]) names[q.source] = 1;
+    });
+    return Object.keys(names);
+  }
+
+  function updatePreviewWikiButton() {
+    var btn = document.getElementById('preview-wiki-btn');
+    if (!btn) return;
+    var pool = (window.S.previewFullList && window.S.previewFullList.length)
+      ? window.S.previewFullList : (window.S.previewList || []);
+    var srcs = wikiSourcesForPool(pool);
+    btn.classList.toggle('hidden', srcs.length === 0);
+  }
+  window.updatePreviewWikiButton = updatePreviewWikiButton;
+
+  window.togglePreviewWiki = function() {
+    var modal = document.getElementById('preview-wiki-modal');
+    if (!modal) return;
+    if (!modal.classList.contains('hidden')) { window.closePreviewWiki(); return; }
+    var srcs = wikiSourcesForPool(window.S.previewFullList || window.S.previewList || []);
+    if (!srcs.length) return;
+    var wikis = window.S.sourceWikis || {};
+    var html = '';
+    var title = '';
+    srcs.forEach(function(src) {
+      var w = wikis[src];
+      if (!w) return;
+      if (!title) title = w.title || (src + ' · 小百科');
+      (w.sections || []).forEach(function(sec) {
+        html += '<div class="wiki-section"><div class="wiki-section-title">' + escHtml(sec.name || '') + '</div>';
+        (sec.items || []).forEach(function(it) {
+          html += '<div class="wiki-item"><div class="wiki-item-title">' + escHtml(it.title || '') + '</div>';
+          if (it.content) html += '<div class="wiki-item-content">' + escHtml(it.content) + '</div>';
+          if (it.code) html += '<pre class="wiki-code">' + escHtml(it.code) + '</pre>';
+          html += '</div>';
+        });
+        html += '</div>';
+      });
+    });
+    var titleEl = document.getElementById('preview-wiki-title');
+    if (titleEl) titleEl.textContent = title || '小百科';
+    var bodyEl = document.getElementById('preview-wiki-body');
+    if (bodyEl) bodyEl.innerHTML = html;
+    modal.classList.remove('hidden');
+  };
+
+  window.closePreviewWiki = function() {
+    var m = document.getElementById('preview-wiki-modal');
+    if (m) m.classList.add('hidden');
+  };
 
   function toggleTopWrongFilter(enabled) {
     window.S.previewTopWrongEnabled = enabled;
@@ -240,6 +296,7 @@
     }
     document.getElementById('preview-info').textContent = window.S.previewTopWrongEnabled ? '错题TOP' : '预览模式';
     updatePreviewCounter();
+    updatePreviewWikiButton();
   }
 
   function updatePreviewCounter() {

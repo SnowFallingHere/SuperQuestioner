@@ -1,0 +1,36 @@
+{
+  "title": "数据清洗与可视化 · 小百科",
+  "sections": [
+    {
+      "name": "图形标记对照",
+      "items": [
+        {
+          "title": "同一张图在各库中的写法",
+          "content": "折线图：Matplotlib → plt.plot()；ECharts → series.type = \"line\"；pyecharts → Line()\n柱状图：Matplotlib → plt.bar()；ECharts → series.type = \"bar\"；pyecharts → Bar()\n散点图：Matplotlib → plt.scatter()；ECharts → series.type = \"scatter\"；pyecharts → Scatter()\n饼图：Matplotlib → plt.pie()；ECharts → series.type = \"pie\"；pyecharts → Pie()\n直方图：Matplotlib → plt.hist()；ECharts → 没有 hist 类型，用 series.type = \"bar\" 模拟\n横向柱状图：Matplotlib → plt.barh()；ECharts → 交换 xAxis / yAxis，series.type = \"bar\"；pyecharts → Bar() 配合翻转坐标轴"
+        }
+      ]
+    },
+    {
+      "name": "删除与替换对照",
+      "items": [
+        {
+          "title": "pandas 常用删除 / 替换",
+          "content": "删除行/列：df.drop(...)（默认 axis=0，删列要 axis=1 或 columns=[...]）\n删除缺失：df.dropna(...)（默认 how=\"any\"，按行删除）\n填充缺失：df.fillna(...)\n替换值：df.replace(...) / Series.replace(...)\n逐元素映射：Series.map(...) / apply(...)\n条件保留：df.where(...)；条件替换：df.mask(...)"
+        },
+        {
+          "title": "sklearn.preprocessing（模拟）常用变换",
+          "content": "删除：sklearn 预处理没有直接删除，缺失值用 SimpleImputer 填充\n缺失替换：SimpleImputer(strategy=\"mean|median|most_frequent|constant\")\n二值变换：Binarizer(threshold=0) → 大于阈值转 1，否则 0\n标准化：StandardScaler → 均值 0、方差 1\n归一化：MinMaxScaler → 缩放到 [0, 1]\n其它缩放：MaxAbsScaler、RobustScaler\n类别编码：LabelEncoder、OneHotEncoder、OrdinalEncoder\n多项式特征：PolynomialFeatures\n调用：fit_transform(X) 或 fit(X).transform(X)"
+        }
+      ]
+    },
+    {
+      "name": "导入标记",
+      "items": [
+        {
+          "title": "模拟库需要 ! 标记",
+          "content": "模拟 sklearn：\n!import sklearn\n!from sklearn.preprocessing import StandardScaler, MinMaxScaler\n\n模拟 matplotlib 二维绘图：\n!import matplotlib.pyplot as plt\n\n未加 ! 的普通 import sklearn / matplotlib 会报错，提示使用模拟标记。"
+        }
+      ]
+    }
+  ]
+}

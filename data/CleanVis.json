@@ -1077,5 +1077,571 @@
     "difficulty": "medium",
     "question": "Pyecharts 是基于 ECharts 封装的 Python 图表库。",
     "answer": "正确"
+  },
+  {
+    "sequence": 86,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "在 pandas 中，删除 DataFrame 的某一列，以下写法正确的是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "df.drop('列名')" },
+      { "label": "B", "text": "df.drop('列名', axis=1)" },
+      { "label": "C", "text": "df.remove('列名')" },
+      { "label": "D", "text": "df.delete('列名')" }
+    ]
+  },
+  {
+    "sequence": 87,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "df.dropna() 默认的删除方式是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "删除所有含缺失值的列" },
+      { "label": "B", "text": "删除所有含缺失值的行" },
+      { "label": "C", "text": "只删除全部为缺失值的行" },
+      { "label": "D", "text": "原地修改，不返回新对象" }
+    ]
+  },
+  {
+    "sequence": 88,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "pandas 中用指定值填充缺失值应使用哪个方法？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "df.fillna(0)" },
+      { "label": "B", "text": "df.replace(0)" },
+      { "label": "C", "text": "df.dropna(0)" },
+      { "label": "D", "text": "df.map(0)" }
+    ]
+  },
+  {
+    "sequence": 89,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "想把 DataFrame 中的 '未知' 替换为 NaN，应使用？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "df.replace('未知', np.nan)" },
+      { "label": "B", "text": "df.fillna('未知')" },
+      { "label": "C", "text": "df.drop('未知')" },
+      { "label": "D", "text": "df.astype('未知')" }
+    ]
+  },
+  {
+    "sequence": 90,
+    "chapter": "pandas基础",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "对 Series 每个元素做映射变换，常用方法是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "map" },
+      { "label": "B", "text": "join" },
+      { "label": "C", "text": "pivot" },
+      { "label": "D", "text": "merge" }
+    ]
+  },
+  {
+    "sequence": 91,
+    "chapter": "pandas基础",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "df.dropna(how='all') 表示只有整行全部为缺失值时才删除该行。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 92,
+    "chapter": "pandas基础",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于 pandas 缺失值 / 替换处理相关方法的有？",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "dropna" },
+      { "label": "B", "text": "fillna" },
+      { "label": "C", "text": "replace" },
+      { "label": "D", "text": "pivot_table" }
+    ]
+  },
+  {
+    "sequence": 93,
+    "chapter": "pandas基础",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "pandas 中删除缺失值的方法是 df.{$1}()。",
+    "options": [
+      { "label": "A", "text": "dropna" },
+      { "label": "B", "text": "fillna" },
+      { "label": "C", "text": "replace" },
+      { "label": "D", "text": "drop" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 94,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "启用模拟 sklearn 预处理库时，导入写法为 {$1} sklearn。",
+    "options": [
+      { "label": "A", "text": "import(本网站用!import)" },
+      { "label": "B", "text": "inport" },
+      { "label": "C", "text": "mock" },
+      { "label": "D", "text": "sim" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 95,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "StandardScaler 标准化后，每一列数据近似具有什么特征？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "均值 0、标准差 1" },
+      { "label": "B", "text": "均值 1、标准差 0" },
+      { "label": "C", "text": "均值和标准差都是 0" },
+      { "label": "D", "text": "均值和标准差都是 1" }
+    ]
+  },
+  {
+    "sequence": 96,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "MinMaxScaler 默认把每列数据缩放到什么区间？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "[-1, 1]" },
+      { "label": "B", "text": "[0, 1]" },
+      { "label": "C", "text": "均值 0、方差 1" },
+      { "label": "D", "text": "[0, 100]" }
+    ]
+  },
+  {
+    "sequence": 97,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "MaxAbsScaler 的缩放依据是？",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "每列均值" },
+      { "label": "B", "text": "每列标准差" },
+      { "label": "C", "text": "每列最大绝对值" },
+      { "label": "D", "text": "每列中位数" }
+    ]
+  },
+  {
+    "sequence": 98,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "RobustScaler 对异常值更稳健，主要使用什么统计量？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "均值和方差" },
+      { "label": "B", "text": "中位数和四分位距" },
+      { "label": "C", "text": "最大值和最小值" },
+      { "label": "D", "text": "众数和极差" }
+    ]
+  },
+  {
+    "sequence": 99,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "Binarizer(threshold=0) 对数据的变换规则是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "大于 0 变 1，否则变 0" },
+      { "label": "B", "text": "大于等于 0 变 1，否则变 0" },
+      { "label": "C", "text": "小于 0 变 1，否则变 0" },
+      { "label": "D", "text": "全部变为 0" }
+    ]
+  },
+  {
+    "sequence": 100,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "OneHotEncoder 的主要作用是？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "删除缺失值" },
+      { "label": "B", "text": "把类别变量编码为独热向量" },
+      { "label": "C", "text": "把数值列标准化" },
+      { "label": "D", "text": "对数据降维" }
+    ]
+  },
+  {
+    "sequence": 101,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "LabelEncoder 会把类别标签转换为什么形式？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "浮点数比例" },
+      { "label": "B", "text": "整数编码" },
+      { "label": "C", "text": "独热矩阵" },
+      { "label": "D", "text": "时间戳" }
+    ]
+  },
+  {
+    "sequence": 102,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "OrdinalEncoder 与 OneHotEncoder 的主要区别是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "OrdinalEncoder 输出单个整数编码，OneHotEncoder 输出独热向量" },
+      { "label": "B", "text": "OrdinalEncoder 只能处理数值" },
+      { "label": "C", "text": "OneHotEncoder 不能处理类别变量" },
+      { "label": "D", "text": "两者输出完全相同" }
+    ]
+  },
+  {
+    "sequence": 103,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "SimpleImputer(strategy='median') 会用什麼填充缺失值？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "均值" },
+      { "label": "B", "text": "中位数" },
+      { "label": "C", "text": "众数" },
+      { "label": "D", "text": "常数 0" }
+    ]
+  },
+  {
+    "sequence": 104,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "关于 fit_transform(X)，下列说法正确的是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "相当于先 fit(X) 再 transform(X)" },
+      { "label": "B", "text": "只能用于测试集" },
+      { "label": "C", "text": "会直接删除输入数据 X" },
+      { "label": "D", "text": "与 transform 没有关系" }
+    ]
+  },
+  {
+    "sequence": 105,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "question": "PolynomialFeatures(degree=2, include_bias=True) 对两个特征会产生多少个输出特征？",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "2" },
+      { "label": "B", "text": "4" },
+      { "label": "C", "text": "6" },
+      { "label": "D", "text": "8" }
+    ]
+  },
+  {
+    "sequence": 106,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "StandardScaler 的 fit 会从数据中学习均值和标准差，transform 使用这些参数进行变换。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 107,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "MinMaxScaler 的 inverse_transform 可以把归一化后的数据还原回原始尺度。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 108,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "为避免数据泄露，预处理通常只在训练集上 fit，再对测试集 transform。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 109,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "Binarizer 会直接把小于等于阈值的值变为 1。",
+    "answer": "错误"
+  },
+  {
+    "sequence": 110,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "question": "以下属于 sklearn.preprocessing 模拟支持类的有？",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "StandardScaler" },
+      { "label": "B", "text": "MinMaxScaler" },
+      { "label": "C", "text": "Binarizer" },
+      { "label": "D", "text": "LinearRegression" }
+    ]
+  },
+  {
+    "sequence": 111,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下关于标准化 / 归一化的说法正确的有？",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "StandardScaler 对每列减均值再除以标准差" },
+      { "label": "B", "text": "MinMaxScaler 默认缩放到 [0, 1]" },
+      { "label": "C", "text": "MaxAbsScaler 不中心化，按最大绝对值缩放" },
+      { "label": "D", "text": "Binarizer 输出均值为 0 的连续值" }
+    ]
+  },
+  {
+    "sequence": 112,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "关于类别编码，以下说法正确的有？",
+    "answer": "ABC",
+    "options": [
+      { "label": "A", "text": "LabelEncoder 输出整数编码" },
+      { "label": "B", "text": "OneHotEncoder 输出独热向量" },
+      { "label": "C", "text": "OrdinalEncoder 输出有序整数编码" },
+      { "label": "D", "text": "OneHotEncoder 只能处理数值特征" }
+    ]
+  },
+  {
+    "sequence": 113,
+    "chapter": "sklearn预处理（模拟）",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "medium",
+    "question": "对缺失值做均值填充的模拟类是 SimpleImputer(strategy='{$1}')。",
+    "options": [
+      { "label": "A", "text": "mean" },
+      { "label": "B", "text": "median" },
+      { "label": "C", "text": "constant" },
+      { "label": "D", "text": "drop" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 114,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "fill_blank",
+    "mode": "choice",
+    "difficulty": "easy",
+    "question": "启用模拟 matplotlib 二维绘图时，导入写法为 {$1} matplotlib.pyplot as plt。",
+    "options": [
+      { "label": "A", "text": "!import" },
+      { "label": "B", "text": "import!" },
+      { "label": "C", "text": "from!" },
+      { "label": "D", "text": "mock" }
+    ],
+    "answer": {
+      "1": "A"
+    }
+  },
+  {
+    "sequence": 115,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "plt.plot(x, y) 对应 ECharts 中 series.type 的哪种取值？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "line" },
+      { "label": "B", "text": "bar" },
+      { "label": "C", "text": "scatter" },
+      { "label": "D", "text": "pie" }
+    ]
+  },
+  {
+    "sequence": 116,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "plt.scatter(x, y) 对应的 ECharts 图表类型是？",
+    "answer": "C",
+    "options": [
+      { "label": "A", "text": "line" },
+      { "label": "B", "text": "bar" },
+      { "label": "C", "text": "scatter" },
+      { "label": "D", "text": "pie" }
+    ]
+  },
+  {
+    "sequence": 117,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "plt.pie(values, labels=labels) 对应的 ECharts 图表类型是？",
+    "answer": "D",
+    "options": [
+      { "label": "A", "text": "line" },
+      { "label": "B", "text": "bar" },
+      { "label": "C", "text": "scatter" },
+      { "label": "D", "text": "pie" }
+    ]
+  },
+  {
+    "sequence": 118,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "plt.hist(data, bins=10) 在模拟实现中通常转换成什么图表？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "line" },
+      { "label": "B", "text": "bar" },
+      { "label": "C", "text": "pie" },
+      { "label": "D", "text": "scatter" }
+    ]
+  },
+  {
+    "sequence": 119,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "plt.xlabel() / plt.ylabel() 分别用于设置？",
+    "answer": "B",
+    "options": [
+      { "label": "A", "text": "图表标题" },
+      { "label": "B", "text": "坐标轴名称" },
+      { "label": "C", "text": "图例" },
+      { "label": "D", "text": "网格线" }
+    ]
+  },
+  {
+    "sequence": 120,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "plt.title('标题') 的作用是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "设置图表标题" },
+      { "label": "B", "text": "设置 X 轴名称" },
+      { "label": "C", "text": "添加图例" },
+      { "label": "D", "text": "保存图片" }
+    ]
+  },
+  {
+    "sequence": 121,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "question": "plt.legend() 的作用是？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "显示图例" },
+      { "label": "B", "text": "设置网格" },
+      { "label": "C", "text": "清空画布" },
+      { "label": "D", "text": "设置坐标范围" }
+    ]
+  },
+  {
+    "sequence": 122,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "在模拟 matplotlib 中，plt.barh() 通常映射为 ECharts 的？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "横向条形图" },
+      { "label": "B", "text": "饼图" },
+      { "label": "C", "text": "散点图" },
+      { "label": "D", "text": "折线图" }
+    ]
+  },
+  {
+    "sequence": 123,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "question": "使用 fig, ax = plt.subplots() 后，设置子图标题应调用？",
+    "answer": "A",
+    "options": [
+      { "label": "A", "text": "ax.set_title('标题')" },
+      { "label": "B", "text": "ax.show()" },
+      { "label": "C", "text": "ax.savefig()" },
+      { "label": "D", "text": "ax.plot()" }
+    ]
+  },
+  {
+    "sequence": 124,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "模拟 matplotlib 仅支持二维常见图表，3D 绘图会提示不支持。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 125,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "true_false",
+    "difficulty": "medium",
+    "question": "模拟 matplotlib 中 plt.show() 不会真正弹窗，运行后会由页面渲染生成的图表。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 126,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "true_false",
+    "difficulty": "easy",
+    "question": "Matplotlib 的 plt.plot() 与 pyecharts 的 Line() 都可以表示折线图。",
+    "answer": "正确"
+  },
+  {
+    "sequence": 127,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "以下属于模拟 matplotlib 支持的二维绘图函数的有？",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "plt.plot" },
+      { "label": "B", "text": "plt.bar" },
+      { "label": "C", "text": "plt.scatter" },
+      { "label": "D", "text": "plt.pie" }
+    ]
+  },
+  {
+    "sequence": 128,
+    "chapter": "Matplotlib二维绘图（模拟）",
+    "type": "multiple_choice",
+    "difficulty": "medium",
+    "question": "关于各库图形标记对应关系，正确的有？",
+    "answer": "ABCD",
+    "options": [
+      { "label": "A", "text": "plt.plot → line" },
+      { "label": "B", "text": "plt.bar → bar" },
+      { "label": "C", "text": "plt.scatter → scatter" },
+      { "label": "D", "text": "plt.pie → pie" }
+    ]
   }
 ]

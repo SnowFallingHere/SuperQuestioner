@@ -14,6 +14,123 @@ var initPromise = null;
 var pyechartsPromise = null;
 var loadedFiles = {};
 
+// ---------------------------------------------------------------- IndexedDB 资源缓存
+// 首次加载后把 Pyodide / numpy / pandas / pyecharts 等大文件存入 IndexedDB，后续直接从本地读取
+var PYO_CACHE_DB = 'sq-pyo-cache-' + PYODIDE_VERSION + '-v1';
+var PYO_CACHE_STORE = 'files';
+var nativeFetch = typeof fetch === 'function' ? fetch.bind(self) : null;
+var nativeImportScripts = typeof importScripts === 'function' ? importScripts.bind(self) : null;
+var _pyoCacheDBPromise = null;
+
+function openPyoCache() {
+  if (!self.indexedDB) return Promise.reject(new Error('indexedDB unavailable'));
+  if (_pyoCacheDBPromise) return _pyoCacheDBPromise;
+  _pyoCacheDBPromise = new Promise(function(resolve, reject) {
+    var req;
+    try { req = self.indexedDB.open(PYO_CACHE_DB, 1); } catch (e) { reject(e); return; }
+    req.onupgradeneeded = function() {
+      var db = req.result;
+      if (!db.objectStoreNames.contains(PYO_CACHE_STORE)) db.createObjectStore(PYO_CACHE_STORE);
+    };
+    req.onsuccess = function() { resolve(req.result); };
+    req.onerror = function() { reject(req.error || new Error('cache open failed')); };
+    req.onblocked = function() { reject(new Error('cache blocked')); };
+  });
+  return _pyoCacheDBPromise;
+}
+
+function idbGetPyo(url) {
+  return openPyoCache().then(function(db) {
+    return new Promise(function(resolve) {
+      try {
+        var req = db.transaction(PYO_CACHE_STORE, 'readonly').objectStore(PYO_CACHE_STORE).get(url);
+        req.onsuccess = function() { resolve(req.result || null); };
+        req.onerror = function() { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }).catch(function() { return null; });
+}
+
+function idbPutPyo(url, buf, type) {
+  return openPyoCache().then(function(db) {
+    return new Promise(function(resolve) {
+      try {
+        var tx = db.transaction(PYO_CACHE_STORE, 'readwrite');
+        tx.objectStore(PYO_CACHE_STORE).put({
+          buf: buf, type: type || 'application/octet-stream', ts: Date.now()
+        }, url);
+        tx.oncomplete = function() { resolve(true); };
+        tx.onerror = function() { resolve(false); };
+        tx.onabort = function() { resolve(false); };
+      } catch (e) { resolve(false); }
+    });
+  }).catch(function() { return false; });
+}
+
+function isPyoCacheUrl(url) {
+  try {
+    var u = new URL(url, self.location.href);
+    if (u.pathname.indexOf('/assets/pyodide/') >= 0) return true;
+    if (u.hostname.indexOf('jsdelivr.net') >= 0 && u.pathname.indexOf('/pyodide/') >= 0) return true;
+    return false;
+  } catch (e) { return false; }
+}
+
+if (nativeFetch) {
+  self.fetch = function(input, init) {
+    var reqUrl = '';
+    try {
+      reqUrl = typeof input === 'string'
+        ? new URL(input, self.location.href).href
+        : ((input && (input.url || input.href)) || String(input || ''));
+      var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if (method !== 'GET' || !isPyoCacheUrl(reqUrl)) return nativeFetch(input, init);
+    } catch (e) {
+      return nativeFetch(input, init);
+    }
+    return idbGetPyo(reqUrl).then(function(hit) {
+      if (hit && hit.buf) {
+        return new Response(hit.buf, {
+          status: 200, statusText: 'OK',
+          headers: {
+            'Content-Type': hit.type || 'application/octet-stream',
+            'Content-Length': String(hit.buf.byteLength || hit.buf.length || 0)
+          }
+        });
+      }
+      return nativeFetch(input, init).then(function(resp) {
+        try {
+          if (resp && resp.ok) {
+            var ctype = (resp.headers && resp.headers.get('Content-Type')) || 'application/octet-stream';
+            resp.clone().arrayBuffer().then(function(buf) {
+              return idbPutPyo(reqUrl, buf, ctype);
+            }).catch(function() {});
+          }
+        } catch (e) {}
+        return resp;
+      });
+    }).catch(function() { return nativeFetch(input, init); });
+  };
+}
+
+// 通过缓存读取并执行脚本（pyodide.js / pyodide.asm.js）
+function loadPyoScriptCached(url) {
+  if (!nativeImportScripts) return Promise.resolve();
+  return self.fetch(url).then(function(r) {
+    if (!r || !r.ok) throw new Error('HTTP ' + (r && r.status));
+    return r.arrayBuffer();
+  }).then(function(buf) {
+    var blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/javascript' }));
+    try {
+      nativeImportScripts(blobUrl);
+    } finally {
+      setTimeout(function() { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 0);
+    }
+  }).catch(function() {
+    nativeImportScripts(url);
+  });
+}
+
 function post(msg) {
   self.postMessage(msg);
 }
@@ -40,8 +157,11 @@ function init() {
   initPromise = localPackAvailable().then(function(local) {
     var indexURL = local ? LOCAL_INDEX : CDN_INDEX;
     stage(local ? '加载本地 Python 解释器…' : '本地包缺失，改用 CDN…', 5);
-    importScripts(indexURL + 'pyodide.js');
-    return loadPyodide({ indexURL: indexURL }).then(function(py) {
+    return loadPyoScriptCached(indexURL + 'pyodide.js').then(function() {
+      return loadPyoScriptCached(indexURL + 'pyodide.asm.js');
+    }).then(function() {
+      return loadPyodide({ indexURL: indexURL });
+    }).then(function(py) {
       pyodide = py;
       stage('加载 numpy…', 30);
       return py.runPythonAsync('import sys').then(function() {
@@ -65,6 +185,14 @@ function init() {
         pyodide.FS.mkdirTree('/data/datatask');
         pyodide.FS.writeFile('/data/datatask/executors.py', new TextEncoder().encode(code));
         pyodide.runPython(EXEC_LOADER);
+        var mocksUrl = new URL('../../data/datatask/mocks.py', self.location).href;
+        return fetch(mocksUrl, { cache: 'no-store' }).then(function(r) {
+          if (!r.ok) throw new Error('模拟库加载失败（HTTP ' + r.status + '）');
+          return r.text();
+        }).then(function(mcode) {
+          pyodide.FS.writeFile('/data/datatask/mocks.py', new TextEncoder().encode(mcode));
+          pyodide.runPython(mcode);
+        });
       });
     }).then(function() {
       stage('就绪', 100);
@@ -198,6 +326,10 @@ var DRIVER = [
   '_old = sys.stdout',
   'sys.stdout = _buf',
   '_last_val = None',
+  'try:',
+  '    _src = _dt_mock_prepare(_src)',
+  'except Exception:',
+  '    pass',
   'import builtins as _builtins',
   '_disp_buf = []',
   'def _dt_display(*objs):',
@@ -218,7 +350,10 @@ var DRIVER = [
   '        exec(compile(_src, "solution.py", "exec"), _ns)',
   'except Exception as _e:',
   "    _out['ok'] = False",
-  "    _out['error'] = {'type': type(_e).__name__, 'message': str(_e), 'trace': traceback.format_exc(limit=4)}",
+  '    _emsg = str(_e)',
+  '    if "No module named" in _emsg and ("sklearn" in _emsg or "matplotlib" in _emsg):',
+  '        _emsg = _emsg + "；模拟库需使用 ! 标记导入，例如 !import sklearn 或 !import matplotlib.pyplot as plt"',
+  "    _out['error'] = {'type': type(_e).__name__, 'message': _emsg, 'trace': traceback.format_exc(limit=4)}",
   'finally:',
   '    sys.stdout = _old',
   "_out['stdout'] = _buf.getvalue()[:6000]",
@@ -463,6 +598,12 @@ var DRIVER = [
   '            _pick = _cand[0][1]',
   '        if _pick is not None:',
   '            _mcharts.append(_pick)',
+  '    try:',
+  '        for _mco in _dt_mock_get_charts():',
+  '            if isinstance(_mco, dict):',
+  '                _mcharts.append(_jsonable(_mco))',
+  '    except Exception:',
+  '        pass',
   '    _out["charts"] = _mcharts',
   '    _out["tables"] = _mtables',
   '    if not isinstance(_out.get("chart"), dict):',

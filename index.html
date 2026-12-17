@@ -265,6 +265,7 @@
         <span class="topwrong-label">错题TOP</span>
         <label class="toggle-switch"><input type="checkbox" id="topwrong-toggle" onchange="toggleTopWrongFilter(this.checked)"><span class="toggle-slider"></span></label>
       </div>
+      <span class="preview-wiki-btn hidden" id="preview-wiki-btn" onclick="togglePreviewWiki()" title="查看该题库小百科">小百科</span>
       <span class="preview-view-toggle" id="preview-view-toggle" onclick="togglePreviewView()" title="切换视图">☰</span>
     </div>
   </div>
@@ -273,6 +274,17 @@
   <div class="btn-row preview-nav" id="preview-card-nav">
     <button class="btn btn-secondary" id="btn-preview-prev" onclick="previewPrev()">上一题</button>
     <button class="btn btn-primary" id="btn-preview-next" onclick="previewNext()">下一题</button>
+  </div>
+</div>
+
+<!-- 题库小百科（通用弹层） -->
+<div id="preview-wiki-modal" class="wiki-modal hidden" onclick="if(event.target===this) closePreviewWiki()">
+  <div class="wiki-modal-card">
+    <div class="wiki-modal-head">
+      <h3 id="preview-wiki-title">小百科</h3>
+      <span class="wiki-close" onclick="closePreviewWiki()">×</span>
+    </div>
+    <div id="preview-wiki-body" class="wiki-modal-body"></div>
   </div>
 </div>
 

@@ -203,6 +203,16 @@
           if (typeof window.normalize === 'function') window.normalize(q, name);
         });
         window.S.sourceData[name] = questions;
+        if (item.source.wiki) {
+          fetch(item.source.wiki).then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          }).then(function(wiki) {
+            window.S.sourceWikis = window.S.sourceWikis || {};
+            window.S.sourceWikis[name] = wiki;
+            if (typeof window.updatePreviewWikiButton === 'function') window.updatePreviewWikiButton();
+          }).catch(function() {});
+        }
       });
 
       if (failed.length > 0) console.warn('以下题库未加载成功:', failed.join('；'));
