@@ -708,8 +708,10 @@
     }
     // word / member-empty：变量、模块、关键字
     var vars = (DT.completions && DT.completions.vars) || [];
+    var seenVar = {};
     for (i = 0; i < vars.length; i++) {
       if (startsWithCI(vars[i].name, ctx.prefix)) {
+        seenVar[vars[i].name] = 1;
         items.push({
           label: vars[i].name,
           insert: vars[i].name,
@@ -717,6 +719,15 @@
         });
       }
     }
+    // 编辑器里已经定义但尚未运行的变量也进入补全候选
+    var editorCode = $('dt-code') ? $('dt-code').value : '';
+    scanEditorVars(editorCode).forEach(function(n) {
+      if (seenVar[n]) return;
+      if (startsWithCI(n, ctx.prefix)) {
+        seenVar[n] = 1;
+        items.push({ label: n, insert: n, type: 'var' });
+      }
+    });
     ['pd', 'np'].forEach(function(m) {
       if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'mod' });
     });
@@ -1234,10 +1245,66 @@
     return L.join('\n');
   }
 
+  function selectedEditorWord() {
+    var ta = $('dt-code');
+    if (!ta) return '';
+    var s = ta.selectionStart, e = ta.selectionEnd;
+    if (e <= s) return '';
+    var word = ta.value.slice(s, e);
+    if (!word || word.length > 60 || /[\s\r\n]/.test(word)) return '';
+    if (!/^[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*$/.test(word)) return '';
+    return word;
+  }
+
+  function isEditorWordChar(c) {
+    return !!c && /[A-Za-z0-9_\u4e00-\u9fa5]/.test(c);
+  }
+
+  function applyOccurrenceHighlight(pre, word) {
+    if (!pre || !word) return;
+    var walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(node) {
+      var text = node.nodeValue || '';
+      var idx = text.indexOf(word);
+      if (idx < 0) return;
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var wrapped = false;
+      while (idx >= 0) {
+        var before = idx > 0 ? text.charAt(idx - 1) : '';
+        var after = idx + word.length < text.length ? text.charAt(idx + word.length) : '';
+        if (!isEditorWordChar(before) && !isEditorWordChar(after)) {
+          if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+          var span = document.createElement('span');
+          span.className = 'dt-occ';
+          span.textContent = word;
+          frag.appendChild(span);
+          wrapped = true;
+          last = idx + word.length;
+          idx = text.indexOf(word, last);
+        } else {
+          idx = text.indexOf(word, idx + 1);
+        }
+      }
+      if (!wrapped) return;
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
   function refreshHighlight() {
     var ta = $('dt-code');
     var pre = $('dt-hl');
     if (!ta || !pre) return;
+    // 让高亮层的可用宽度与 textarea 内容区一致（扣除竖向滚动条占位），避免折行位置错开
+    try {
+      var wrap = ta.parentNode;
+      var sbW = Math.max(0, (wrap ? wrap.clientWidth : 0) - 44 - ta.clientWidth);
+      pre.style.right = sbW + 'px';
+    } catch (e) {}
     var showGhost = !ta.value && document.activeElement !== ta;
     if (showGhost) {
       var ghost = ghostTemplateText();
@@ -1254,8 +1321,11 @@
     }
     if (ta.parentNode) ta.parentNode.classList.remove('dt-ghost-on');
     var ns = namespaceNames();
+    var selWord = selectedEditorWord();
+    DT.occWord = selWord;
     var key = ta.value + '\u0000' + Object.keys(ns.cols).sort().join('\u0001') +
-      '\u0002' + Object.keys(ns.files).sort().join('\u0001') + '\u0003' + ta.clientWidth;
+      '\u0002' + Object.keys(ns.files).sort().join('\u0001') + '\u0003' + ta.clientWidth +
+      '\u0004' + selWord;
     if (key !== DT.hlKey) {
       DT.hlKey = key;
       var hlRects = [];
@@ -1270,6 +1340,7 @@
       }
       if (ta.parentNode) ta.parentNode.classList.add('hl-on');
       renderTeachLayer(pre, ta.value);
+      applyOccurrenceHighlight(pre, selWord);
     }
     syncHlScroll(ta, pre);
   }
@@ -1618,6 +1689,16 @@
     ta.addEventListener('blur', function() {
       setTimeout(refreshHighlight, 0);
     });
+    function refreshSelectionOccurrences() {
+      if (document.activeElement !== ta) return;
+      var w = selectedEditorWord();
+      if (w !== DT.occWord) refreshHighlight();
+    }
+    ta.addEventListener('select', refreshSelectionOccurrences);
+    ta.addEventListener('mouseup', refreshSelectionOccurrences);
+    ta.addEventListener('keyup', refreshSelectionOccurrences);
+    ta.addEventListener('touchend', refreshSelectionOccurrences);
+    document.addEventListener('selectionchange', refreshSelectionOccurrences);
     ta.addEventListener('input', function() {
       syncGutter();
       renderVars();

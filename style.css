@@ -3516,14 +3516,18 @@ body.dt-open .container { max-width: 1360px; }
 .dt-editor-wrap.hl-on .dt-code::placeholder {
   color: var(--text-disabled); -webkit-text-fill-color: var(--text-disabled);
 }
-.dt-tk-kw { color: var(--tk-kw); font-weight: 600; }
+/* 高亮层必须与 textarea 字形宽度完全一致：不要加粗/斜体，否则光标会随字符累积偏移 */
+.dt-tk-kw { color: var(--tk-kw); }
 .dt-tk-str { color: var(--tk-str); }
 .dt-tk-num { color: var(--tk-num); }
-.dt-tk-com { color: var(--tk-com); font-style: italic; }
+.dt-tk-com { color: var(--tk-com); }
 .dt-tk-bi { color: var(--tk-bi); }
 .dt-tk-fn { color: var(--tk-fn); }
 /* 命名空间（可补全的列名 / 数据文件路径）：加粗强调 */
-.dt-tk-ns { color: var(--tk-ns); font-weight: 700; }
+.dt-tk-ns { color: var(--tk-ns); }
+/* 选中关键词后，同词其他出现位置高亮（只改背景，不改字宽） */
+.dt-occ { background: rgba(241, 196, 15, .32); border-radius: 2px; }
+[data-theme="dark"] .dt-occ { background: rgba(241, 196, 15, .26); }
 
 /* 补全弹窗 */
 .dt-complete {
