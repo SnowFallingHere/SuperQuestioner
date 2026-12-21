@@ -290,6 +290,42 @@
 
 <!-- 实验室（数据实战） -->
 <div id="page-datatask" class="hidden">
+  <!-- 系统教材：独立全屏带练界面 -->
+  <div id="dt-course-shell" class="dt-course-shell hidden">
+    <header class="course-header">
+      <div class="course-header-left">
+        <button class="dt-mini-btn" id="course-back-btn" onclick="window.DataCourse && DataCourse.back()">← 返回实验室</button>
+        <div class="course-header-title">
+          <b id="course-header-title">数据清洗交互教材</b>
+          <span id="course-header-sub"></span>
+        </div>
+      </div>
+      <div class="course-header-right">
+        <div id="course-progress-dots" class="course-progress-dots"></div>
+        <span id="course-header-progress" class="course-header-progress"></span>
+        <button class="dt-mini-btn" onclick="window.DataCourse && DataCourse.exportProgressJson()">导出进度</button>
+        <button class="dt-mini-btn" onclick="window.DataCourse && DataCourse.exit()">退出教材</button>
+      </div>
+    </header>
+    <div id="course-home" class="course-home"></div>
+    <div id="course-lesson-view" class="course-lesson-view hidden">
+      <div id="course-coach" class="course-coach"></div>
+      <div id="course-work" class="course-work">
+        <div class="course-work-tabs">
+          <span class="course-work-hint">右侧工作台 · 按左侧步骤操作</span>
+          <button class="dt-mini-btn" id="course-drawer-btn-preview" onclick="window.DataCourse && DataCourse.toggleDrawer('preview')">数据预览</button>
+          <button class="dt-mini-btn" id="course-drawer-btn-vars" onclick="window.DataCourse && DataCourse.toggleDrawer('vars')">变量</button>
+        </div>
+      </div>
+      <div id="course-drawer" class="course-drawer hidden">
+        <div class="course-drawer-head">
+          <b id="course-drawer-title">数据预览</b>
+          <button class="dt-mini-btn" onclick="window.DataCourse && DataCourse.closeDrawer()">收起</button>
+        </div>
+        <div id="course-drawer-body" class="course-drawer-body"></div>
+      </div>
+    </div>
+  </div>
   <header class="dt-top">
     <div class="dt-top-left">
       <span class="quiz-back-btn" onclick="dtBackHome()">← 返回</span>
@@ -299,6 +335,7 @@
       </div>
     </div>
     <div class="dt-top-right">
+      <button class="dt-ghost-btn hidden" id="dt-course-toggle" onclick="window.DataCourse && DataCourse.toggle()">系统教材</button>
       <div class="dt-level-seg" id="dt-level-seg" role="group" aria-label="难度选择">
         <button class="dt-level-btn" data-level="简单" onclick="dtSetLevel('简单')">简单</button>
         <button class="dt-level-btn" data-level="中等" onclick="dtSetLevel('中等')">中等</button>
@@ -324,7 +361,14 @@
 
   <div class="dt-work">
     <aside class="dt-side">
-      <section class="dt-panel">
+      <section class="dt-panel hidden" id="dt-course-panel">
+        <div class="dt-panel-head">
+          <span>系统教材</span>
+          <button class="dt-mini-btn" onclick="window.DataCourse && DataCourse.exit()">返回自由实验</button>
+        </div>
+        <div id="dt-course-body" class="dt-course-body"></div>
+      </section>
+      <section class="dt-panel" id="dt-info-panel">
         <div class="dt-panel-head" id="dt-goal-head">任务说明</div>
         <div id="dt-goal" class="dt-goal"></div>
         <div class="dt-block-label" id="dt-outputs-label">交付物</div>
@@ -332,13 +376,13 @@
         <div class="dt-block-label" id="dt-files-label">数据文件</div>
         <div id="dt-files" class="dt-files"></div>
       </section>
-      <section class="dt-panel">
+      <section class="dt-panel" id="dt-preview-panel">
         <div class="dt-panel-head">数据预览 <span id="dt-data-meta" class="dt-meta"></span></div>
         <div id="dt-data-tabs" class="dt-data-tabs"></div>
         <input id="dt-col-search" class="dt-search" placeholder="筛选字段（如 城市、降雨）" oninput="dtFilterCols(this.value)">
         <div id="dt-data-table" class="dt-data-table"></div>
       </section>
-      <section class="dt-panel">
+      <section class="dt-panel" id="dt-vars-panel">
         <div class="dt-panel-head">
           <span>变量 <span id="dt-vars-meta" class="dt-meta"></span></span>
           <button class="dt-mini-btn" onclick="dtRefreshNs()" title="从运行时重新读取命名空间">刷新</button>
@@ -794,7 +838,9 @@
 <script src="core/debug.js" defer></script>
 <!-- 数据实战 Demo -->
 <script src="data/datatask/catalog.js" defer></script>
+<script src="core/courseProgress.js" defer></script>
 <script src="core/datatask.js" defer></script>
+<script src="core/course.js" defer></script>
 <!-- 初始化 -->
 <script src="core/init.js" defer></script>
 <!-- 外部插件 -->

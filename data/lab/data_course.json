@@ -1,0 +1,2511 @@
+{
+  "version": 1,
+  "title": "数据清洗交互教材",
+  "chapters": [
+    {
+      "id": "ch0",
+      "title": "准备",
+      "lessons": [
+        "L00",
+        "L01"
+      ]
+    },
+    {
+      "id": "ch1",
+      "title": "看懂数据",
+      "lessons": [
+        "L02",
+        "L03"
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "清洗整理",
+      "lessons": [
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L08"
+      ]
+    },
+    {
+      "id": "ch3",
+      "title": "预处理",
+      "lessons": [
+        "L09",
+        "L10"
+      ]
+    },
+    {
+      "id": "ch4",
+      "title": "可视化",
+      "lessons": [
+        "L11",
+        "L12",
+        "L13"
+      ]
+    },
+    {
+      "id": "ch5",
+      "title": "综合与结业",
+      "lessons": [
+        "L14",
+        "L15"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "L00",
+      "chapter": "准备",
+      "title": "认识实验室和第一次运行",
+      "goal": "知道编辑器、运行按钮、变量面板、输出区和报错区分别在哪，能运行第一段代码并看懂变量出现的过程。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "变量",
+          "plain": "用来存结果的名字。例如 a = 2，就是让 a 保存数字 2。"
+        },
+        {
+          "name": "运行",
+          "plain": "让 Python 执行编辑器里的代码。每次改完代码都要重新点一次运行。"
+        },
+        {
+          "name": "输出区",
+          "plain": "右侧编辑器下方显示运行结果的地方：表格、数字或报错都在这里看。"
+        }
+      ],
+      "setup": "",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "intro",
+          "title": "先认一认界面",
+          "instruction": "本步不用写代码。看右边：上方框里是编辑器（写代码的地方），下方是运行结果区；点顶部「数据预览」「变量」按钮，可以打开对应的抽屉。看完点「我看到了，继续」。",
+          "code": "",
+          "explain": [
+            "编辑器：写 Python 代码的地方，就像一张草稿纸。",
+            "运行按钮：让电脑执行编辑器里的全部代码。",
+            "变量面板：运行后，代码里创建的变量会出现在这里。",
+            "输出区：显示最后一行代码的结果；如果写错，报错也会出现在这里。"
+          ],
+          "observe": "变量抽屉现在是空的，因为还没有运行任何代码。",
+          "show": "preview",
+          "checks": [],
+          "hints": [
+            "本步不用输入代码。",
+            "右侧上半部分就是编辑器，下半部分是运行结果区。",
+            "看完直接点「我看到了，继续」。"
+          ]
+        },
+        {
+          "id": "s2",
+          "type": "follow",
+          "title": "保存第一个数字",
+          "instruction": "在右边编辑器里输入 a = 2，然后点「运行并检查」。",
+          "code": "a = 2",
+          "explain": [
+            "a 是变量名，可以理解成一个贴了标签的盒子。",
+            "等号 = 表示把右边的 2 放进盒子里保存起来。",
+            "运行后，变量 a 的值就是 2。"
+          ],
+          "observe": "变量抽屉里出现 a，值为 2；运行结果区显示一行「值 2」。",
+          "show": "vars",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "变量 a 存在且等于 2",
+              "expr": "('a' in globals() and a == 2)"
+            }
+          ],
+          "hints": [
+            "不会输入就点「填入本步代码」。",
+            "在编辑器里写：a = 2",
+            "2 不要加引号，加了引号就变成文字了。"
+          ]
+        },
+        {
+          "id": "s3",
+          "type": "follow",
+          "title": "让 Python 帮你算加法",
+          "instruction": "把编辑器里的代码改成两行：第一行 a = 1 + 1，第二行单独写一个 a，然后运行。",
+          "code": "a = 1 + 1\na",
+          "explain": [
+            "第一行：Python 先算 1 + 1 得到 2，再把 2 存进 a。",
+            "第二行只写 a：把 a 里的值显示到运行结果区。",
+            "记住：想让某个变量的值显示出来，就在最后单独写它的名字。"
+          ],
+          "observe": "变量 a 仍然等于 2；运行结果区显示 2。",
+          "show": "vars",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "变量 a 等于 2",
+              "expr": "('a' in globals() and a == 2)"
+            },
+            {
+              "id": "c2",
+              "desc": "运行结果区显示了 2",
+              "js": "outputContains",
+              "value": "2"
+            }
+          ],
+          "hints": [
+            "第一行写 a = 1 + 1。",
+            "换到第二行，只写一个 a。",
+            "完整代码：a = 1 + 1 换行 a"
+          ]
+        },
+        {
+          "id": "s4",
+          "type": "fix",
+          "title": "改错：把结果改成 12",
+          "instruction": "下面这段代码本来想算出 b = 12，结果却算成了 18。先运行一次看看哪里不对，把错的地方改对，再运行。",
+          "starter": "a = 2\nb = 6 * 3\nb",
+          "code": "a = 2\nb = 6 * 2\nb",
+          "explain": [
+            "运行后结果区显示 18，说明第二行算错了。",
+            "6 * 3 = 18，而我们想要 12，所以乘数应该用 2。",
+            "把 3 改成 2 后，重新点运行才能看到新结果。"
+          ],
+          "observe": "变量面板同时有 a=2、b=12；运行结果区显示 12。",
+          "show": "vars",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "a 等于 2 且 b 等于 12",
+              "expr": "('a' in globals() and a == 2 and 'b' in globals() and b == 12)"
+            },
+            {
+              "id": "c2",
+              "desc": "运行结果区显示了 12",
+              "js": "outputContains",
+              "value": "12"
+            }
+          ],
+          "hints": [
+            "先直接运行一次，看看结果是多少。",
+            "问题在第二行：6 乘 3 等于 18，把 3 改成 2。",
+            "改完应该是：a = 2 换行 b = 6 * 2 换行 b"
+          ]
+        },
+        {
+          "id": "s5",
+          "type": "follow",
+          "title": "用变量算出 c",
+          "instruction": "在编辑器输入完整代码：先令 a = 2、b = 6 * 2，再写 c = a + b，最后一行单独写 c。运行并检查。",
+          "code": "a = 2\nb = 6 * 2\nc = a + b\nc",
+          "explain": [
+            "c = a + b 会先取出 a 和 b 里存的值（2 和 12）相加。",
+            "算出来的 14 被存进新变量 c。",
+            "最后一行写 c，把 14 显示在运行结果区。"
+          ],
+          "observe": "变量抽屉出现 a、b、c 三个变量，c 的值是 14；结果区显示 14。",
+          "show": "vars",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "a=2、b=12、c=14",
+              "expr": "('a' in globals() and a == 2 and 'b' in globals() and b == 12 and 'c' in globals() and c == 14)"
+            },
+            {
+              "id": "c2",
+              "desc": "运行结果区显示了 14",
+              "js": "outputContains",
+              "value": "14"
+            }
+          ],
+          "hints": [
+            "前两行和上一步一样。",
+            "第三行写 c = a + b。",
+            "最后一行单独写 c。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "改完代码没有点「运行」，所以变量面板和输出区没有变化。",
+        "把等号 = 和比较符号 == 混淆；= 用来保存结果，== 用来判断是否相等。",
+        "看到报错直接刷新页面；应该先读报错区第一行，找到出错的行号和原因。"
+      ],
+      "practice": "让 b 等于 3 * 4，运行后确认变量面板里 b 的值是 12。",
+      "passText": "完成导览并成功运行代码。",
+      "linkedTopics": [
+        "lab_basic"
+      ],
+      "quiz": {
+        "question": "运行了 a = 1 + 1 之后，想让结果出现在「运行结果区」，应该怎么做？",
+        "options": [
+          {
+            "text": "在最后单独写一行 a",
+            "correct": true,
+            "why": "最后一行直接写变量名，Python 会把它的值显示出来。"
+          },
+          {
+            "text": "把变量名改成数字 2",
+            "correct": false,
+            "why": "变量就是用来保存结果的，不需要改用数字。"
+          },
+          {
+            "text": "刷新页面，结果就会自动出现",
+            "correct": false,
+            "why": "刷新页面会清空刚运行的变量和结果。"
+          }
+        ],
+        "explanation": "先给变量赋值，再在最后一行写变量名，就能在运行结果区看到它的值。"
+      }
+    },
+    {
+      "id": "L01",
+      "chapter": "准备",
+      "title": "读取 CSV 与看懂表格",
+      "goal": "能用 pandas 把 weather.csv 读取到变量 df，并在变量面板和输出表格确认读取成功。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "CSV",
+          "plain": "用逗号分隔列的纯文本表格文件，可以理解为 Excel 表格的文本版。"
+        },
+        {
+          "name": "pandas",
+          "plain": "Python 里处理表格的工具箱；用 import pandas as pd 引入，之后写 pd 就等于写 pandas。"
+        },
+        {
+          "name": "DataFrame",
+          "plain": "pandas 里的一张二维表，有行、列和列名。读取 CSV 后得到的就是 DataFrame。"
+        },
+        {
+          "name": "head()",
+          "plain": "查看表格开头几行的方法；括号里不写数字时默认显示前 5 行。"
+        }
+      ],
+      "setup": "",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "follow",
+          "title": "导入 pandas 工具箱",
+          "instruction": "在编辑器里输入 import pandas as pd，然后点「运行并检查」。",
+          "code": "import pandas as pd",
+          "explain": [
+            "import 的意思是「导入」，把别人写好的工具箱拿进来用。",
+            "pandas 是处理表格的工具箱。",
+            "as pd 给它起个短名字 pd，以后写 pd 就等于写 pandas，省事又不容易拼错。"
+          ],
+          "observe": "变量抽屉出现 pd，类型是 module（模块）。",
+          "show": "vars",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "变量 pd 存在",
+              "expr": "('pd' in globals())"
+            }
+          ],
+          "hints": [
+            "不会输入就点「填入本步代码」。",
+            "写 import pandas as pd。",
+            "注意 pandas 和 pd 之间是空格，不要写成 pandaspd。"
+          ]
+        },
+        {
+          "id": "s2",
+          "type": "follow",
+          "title": "把 CSV 读成表格 df",
+          "instruction": "在下一行输入 df = pd.read_csv('data/chartsource/weather/weather.csv')，运行并检查。",
+          "code": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+          "explain": [
+            "pd.read_csv('路径')：让 pandas 打开 CSV 文件，并读成一张 DataFrame 表。",
+            "df = ...：把读到的表存进变量 df，后面都靠 df 来操作这张表。",
+            "路径必须用英文引号包起来，并完整照抄，少一个字符都会找不到文件。"
+          ],
+          "observe": "变量抽屉出现 df，类型为 DataFrame；数据预览抽屉显示天气表格，共 1098 行 × 13 列。",
+          "show": "preview",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "df 是 1098 行 × 13 列的 DataFrame",
+              "expr": "('df' in globals() and hasattr(df, 'shape') and tuple(df.shape) == (1098, 13))"
+            }
+          ],
+          "hints": [
+            "路径在数据预览抽屉或文件列表里可以找到。",
+            "使用 pd.read_csv('路径') 读取文件。",
+            "完整代码：df = pd.read_csv('data/chartsource/weather/weather.csv')"
+          ]
+        },
+        {
+          "id": "s3",
+          "type": "follow",
+          "title": "查看前 5 行",
+          "instruction": "在读取代码后面另起一行，输入 df.head()，运行并检查。",
+          "code": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\ndf.head()",
+          "explain": [
+            "df.head()：查看这张表的前 5 行。",
+            "括号里不写数字时，默认就是 5。",
+            "运行结果区会显示一张 5 行的表格预览，表头就是列名。"
+          ],
+          "observe": "运行结果区显示 5 行表格，表头包含 日期、城市、最高温、最低温、平均温、风速 等列。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "df 已成功读取",
+              "expr": "('df' in globals() and tuple(df.shape) == (1098, 13))"
+            },
+            {
+              "id": "c2",
+              "desc": "运行结果区显示了 5 行表格",
+              "js": "displayTotal",
+              "equals": 5
+            }
+          ],
+          "hints": [
+            "在最后一行写 df.head()。",
+            "head 是方法，后面要跟一对英文括号 ()。",
+            "完整最后一行：df.head()"
+          ]
+        },
+        {
+          "id": "s4",
+          "type": "follow",
+          "title": "查看前 10 行",
+          "instruction": "把最后一行从 df.head() 改成 df.head(10)，运行并检查。",
+          "code": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\ndf.head(10)",
+          "explain": [
+            "括号里的 10 叫做参数，表示「我要看多少行」。",
+            "df.head(10) 就是查看前 10 行。",
+            "运行后看结果区的标题：行数会从 5 行变成 10 行。"
+          ],
+          "observe": "运行结果区显示 10 行数据。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "df 仍是 1098 行 × 13 列",
+              "expr": "('df' in globals() and tuple(df.shape) == (1098, 13))"
+            },
+            {
+              "id": "c2",
+              "desc": "运行结果区显示了 10 行表格",
+              "js": "displayTotal",
+              "equals": 10
+            }
+          ],
+          "hints": [
+            "把最后一行括号里填上 10。",
+            "写成 df.head(10)。",
+            "注意只改最后一行，前面读取 df 的两行不要动。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "文件路径少了 data/ 或 wheels 拼写错误，会提示找不到文件。",
+        "中文引号“”不是 Python 的字符串引号，必须使用英文单引号 ' 或双引号 \"。",
+        "只写 read_csv(...) 而没有写 pd.，会提示 read_csv 未定义。",
+        "修改代码后没有重新运行，看到的还是旧结果。"
+      ],
+      "practice": "读取数据后，用 df.tail(3) 查看最后 3 行，并说出最后一行的日期。",
+      "passText": "df 是 1098×13 的 DataFrame，能显示 head(10)。",
+      "linkedTopics": [
+        "read_csv"
+      ],
+      "quiz": {
+        "question": "读取 CSV 成功后，变量 df 是什么类型？",
+        "options": [
+          {
+            "text": "DataFrame，一张有行、列和列名的二维表",
+            "correct": true,
+            "why": "pd.read_csv 返回的就是 pandas 的 DataFrame。"
+          },
+          {
+            "text": "一串普通文字",
+            "correct": false,
+            "why": "读出来的不是文字，而是可以按行按列操作的表。"
+          },
+          {
+            "text": "Python 列表",
+            "correct": false,
+            "why": "列表没有列名，也不能用 df.head() 这类表格方法。"
+          }
+        ],
+        "explanation": "pd.read_csv 把 CSV 读成 DataFrame，后面才能用 df[列名]、df.head()、groupby 等方法。"
+      }
+    },
+    {
+      "id": "L02",
+      "chapter": "看懂数据",
+      "title": "查看结构、列名与缺失概览",
+      "goal": "拿到一张陌生表后，先检查行列数、列名、列类型和缺失情况。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "shape",
+          "plain": "表格的形状，结果类似 (1098, 13)，第一个数是行数，第二个是列数。"
+        },
+        {
+          "name": "列类型 dtype",
+          "plain": "每一列存的是什么类型的数据，比如数字 float、整数 int、文本 object。"
+        },
+        {
+          "name": "缺失值",
+          "plain": "表格里空着或标记为 NaN 的格子；isna() 可以逐格判断是否为空。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "查看表格形状",
+          "instruction": "在 setup 代码后面新增一行，查看 df 的形状。",
+          "append": "df.shape",
+          "observe": "输出 (1098, 13)，表示有 1098 行、13 列。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "df 的形状为 1098×13",
+              "expr": "('df' in globals() and tuple(df.shape) == (1098, 13))"
+            }
+          ],
+          "hints": [
+            "shape 是 df 的属性，不带括号。",
+            "写 df.shape。",
+            "代码：df.shape"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "查看全部列名",
+          "instruction": "新增一行，把全部列名以列表形式显示出来。",
+          "append": "df.columns.tolist()",
+          "observe": "输出包含 日期、城市、最高温、最低温、平均温、风速、降雨量、降雪量 等 13 个列名。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "列名包含 城市 和 降雪量",
+              "expr": "('df' in globals() and '城市' in list(df.columns) and '降雪量' in list(df.columns))"
+            }
+          ],
+          "hints": [
+            "df.columns 得到列名索引，后面可以接 .tolist() 转成列表。",
+            "写 df.columns.tolist()。",
+            "代码：df.columns.tolist()"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "统计每列缺失值",
+          "instruction": "新增一行，把每列的缺失数量保存到变量 missing 并显示出来。",
+          "append": "missing = df.isna().sum()\nmissing",
+          "observe": "输出每个列名对应的缺失数量；风速、降雨量、日照时数、日照强度、紫外线指数 各有 7 个缺失值。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "missing 的缺失总数为 35",
+              "expr": "('missing' in globals() and int(missing.sum()) == 35)"
+            }
+          ],
+          "hints": [
+            "isna() 把每个格子变成 True/False，sum() 统计 True 的数量。",
+            "写 missing = df.isna().sum()。",
+            "代码：missing = df.isna().sum()，换行再写 missing。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "计算缺失总数",
+          "instruction": "新增一行，把所有列的缺失数量再相加，保存到 total_missing。",
+          "append": "total_missing = df.isna().sum().sum()\ntotal_missing",
+          "observe": "输出 35，表示整张表一共 35 个缺失格子。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "total_missing 等于 35",
+              "expr": "('total_missing' in globals() and int(total_missing) == 35)"
+            }
+          ],
+          "hints": [
+            "在 df.isna().sum() 后面再接一个 .sum()。",
+            "写 total_missing = df.isna().sum().sum()。",
+            "代码：total_missing = df.isna().sum().sum()，换行再写 total_missing。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "把 df.shape 写成 df.shape()，shape 是属性不是方法。",
+        "以为 df.isna() 会直接修改 df；它只是返回一张 True/False 判断表。",
+        "看缺失时只看第一行，忘记用 sum() 汇总整列。"
+      ],
+      "practice": "输出 df['城市'].unique()，数一数一共有几个城市。",
+      "passText": "能查看 shape、columns、dtypes 思路和缺失统计。",
+      "linkedTopics": [
+        "inspect",
+        "missing"
+      ],
+      "quiz": {
+        "question": "想知道一张表有多少行、多少列，应该看哪个属性？",
+        "options": [
+          {
+            "text": "df.shape",
+            "correct": true,
+            "why": "df.shape 返回 (行数, 列数)，例如 (1098, 13)；它是属性，后面不加括号。"
+          },
+          {
+            "text": "df.head()",
+            "correct": false,
+            "why": "再想一想每一步的作用。"
+          },
+          {
+            "text": "df.columns",
+            "correct": false,
+            "why": "columns 只有列名，没有行数。"
+          }
+        ],
+        "explanation": "df.shape 返回 (行数, 列数)，例如 (1098, 13)；它是属性，后面不加括号。"
+      }
+    },
+    {
+      "id": "L03",
+      "chapter": "看懂数据",
+      "title": "选列、选行、筛选与排序",
+      "goal": "能从表中取出指定列、指定行，按条件筛选，并按某列排序。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "Series",
+          "plain": "从表中单独取出一列时得到的一列数据，可以理解为带行号的单列。"
+        },
+        {
+          "name": "条件筛选",
+          "plain": "给每一行一个 True/False 条件，只留下条件为 True 的行。"
+        },
+        {
+          "name": "iloc",
+          "plain": "按行号位置取数据，例如 df.iloc[0:3] 取前 3 行。"
+        },
+        {
+          "name": "sort_values",
+          "plain": "按某一列的数值大小排序。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "取出一列",
+          "instruction": "新增两行，把城市列保存到 cities 并查看前几行。",
+          "append": "cities = df['城市']\ncities.head()",
+          "observe": "变量面板出现 cities，类型为 Series；输出显示北京、北京、北京……",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "cities 长度为 1098 且包含北京",
+              "expr": "('cities' in globals() and int(len(cities)) == 1098 and '北京' in set(cities))"
+            }
+          ],
+          "hints": [
+            "用 df['列名'] 取单列。",
+            "写 cities = df['城市']。",
+            "再加一行 cities.head() 显示前 5 行。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "取出多列",
+          "instruction": "取日期、城市、平均温、风速四列，保存到 result 并显示。",
+          "append": "result = df[['日期', '城市', '平均温', '风速']]\nresult.head()",
+          "observe": "result 只有 4 列，表头正好是 日期、城市、平均温、风速。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 列名正确",
+              "expr": "('result' in globals() and list(result.columns) == ['日期', '城市', '平均温', '风速'])"
+            }
+          ],
+          "hints": [
+            "多列选择要写成 df[['列1', '列2']]，注意两层方括号。",
+            "列名要用英文引号包起来。",
+            "代码：result = df[['日期', '城市', '平均温', '风速']]"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "按位置取前 3 行",
+          "instruction": "用 iloc 取出前 3 行保存到 first3 并显示。",
+          "append": "first3 = df.iloc[0:3]\nfirst3",
+          "observe": "first3 有 3 行；0:3 表示从第 0 行开始，不包含第 3 行。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "first3 行数为 3",
+              "expr": "('first3' in globals() and int(len(first3)) == 3)"
+            }
+          ],
+          "hints": [
+            "写法是 df.iloc[起始:结束]。",
+            "从第 0 行开始取到第 3 行之前，写 0:3。",
+            "代码：first3 = df.iloc[0:3]"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "筛选北京的数据",
+          "instruction": "用条件筛选出城市为北京的行，保存到 bj 并显示前几行。",
+          "append": "bj = df[df['城市'] == '北京']\nbj.head()",
+          "observe": "bj 有 366 行，城市列全部是北京。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "bj 有 366 行且全是北京",
+              "expr": "('bj' in globals() and int(len(bj)) == 366 and set(bj['城市']) == {'北京'})"
+            }
+          ],
+          "hints": [
+            "比较是否相等要用两个等号 ==。",
+            "把条件 df['城市'] == '北京' 放进 df[...] 的方括号里。",
+            "代码：bj = df[df['城市'] == '北京']"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "组合两个条件",
+          "instruction": "筛选北京且降雨量大于 0 的行，保存到 hot_rain。",
+          "append": "hot_rain = df[(df['城市'] == '北京') & (df['降雨量'] > 0)]\nhot_rain.head()",
+          "observe": "hot_rain 只包含北京下雨的日子；两个条件之间用 &，每个条件都要加括号。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "hot_rain 全是北京且降雨量大于 0",
+              "expr": "('hot_rain' in globals() and int(len(hot_rain)) > 0 and bool((hot_rain['城市'] == '北京').all()) and bool((hot_rain['降雨量'] > 0).all()))"
+            }
+          ],
+          "hints": [
+            "两个条件用 & 连接。",
+            "每个条件单独用括号括起来，例如 (条件1) & (条件2)。",
+            "代码：hot_rain = df[(df['城市'] == '北京') & (df['降雨量'] > 0)]"
+          ]
+        },
+        {
+          "id": "s6",
+          "title": "按风速排序",
+          "instruction": "把 df 按风速从大到小排序，取前 5 行保存到 result 并显示。",
+          "append": "result = df.sort_values('风速', ascending=False).head(5)\nresult",
+          "observe": "result 有 5 行，第一行风速最大；ascending=False 表示从大到小。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 为 5 行且风速降序",
+              "expr": "('result' in globals() and int(len(result)) == 5 and float(result['风速'].iloc[0]) >= float(result['风速'].iloc[1]))"
+            }
+          ],
+          "hints": [
+            "用 df.sort_values('风速') 排序。",
+            "默认是从小到大，加上 ascending=False 变成从大到小。",
+            "最后接 .head(5) 取前 5 行。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "单列用 df['列']，多列要写 df[['列1', '列2']]，少一层方括号会报错。",
+        "条件判断用 ==，不是 =。",
+        "多个条件不能用 and，要用 &，并且每个条件加括号。"
+      ],
+      "practice": "筛选 城市 == '上海' 且 平均温 > 20 的行，保存到 result。",
+      "passText": "完成取列、取行、筛选与排序。",
+      "linkedTopics": [
+        "select",
+        "filter",
+        "sort"
+      ],
+      "quiz": {
+        "question": "要筛选出「城市」列等于「北京」的所有行，正确写法是？",
+        "options": [
+          {
+            "text": "df[df['城市'] == '北京']",
+            "correct": true,
+            "why": "df[条件] 会保留条件为 True 的行；比较相等必须写 ==。"
+          },
+          {
+            "text": "df['城市' == '北京']",
+            "correct": false,
+            "why": "条件要放在 df[...] 的中括号里，先把整列和值比较。"
+          },
+          {
+            "text": "df[df['城市'] = '北京']",
+            "correct": false,
+            "why": "判断是否相等要用两个等号 ==，一个等号是赋值。"
+          }
+        ],
+        "explanation": "df[条件] 会保留条件为 True 的行；比较相等必须写 ==。"
+      }
+    },
+    {
+      "id": "L04",
+      "chapter": "清洗整理",
+      "title": "新增列与修改列",
+      "goal": "会给表增加新列、修改已有列，做数值计算、四舍五入和类型转换。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "列赋值",
+          "plain": "用 df['新列名'] = 计算结果 给表格增加一列。"
+        },
+        {
+          "name": "向量化计算",
+          "plain": "整列一起运算，不用写循环；例如 df['最高温'] - df['最低温'] 会逐行相减。"
+        },
+        {
+          "name": "assign",
+          "plain": "返回一张带新列的新表，原表不改变。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "新增温差列",
+          "instruction": "新增一列 温差，等于最高温减最低温，并显示前几行。",
+          "append": "df['温差'] = df['最高温'] - df['最低温']\ndf[['城市', '最高温', '最低温', '温差']].head()",
+          "observe": "df 从 13 列变成 14 列；温差列等于最高温减最低温。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "df 有温差列且计算正确",
+              "expr": "('df' in globals() and '温差' in list(df.columns) and bool((df['温差'] - (df['最高温'] - df['最低温'])).abs().max() < 1e-6))"
+            }
+          ],
+          "hints": [
+            "新列名要放在方括号里并加引号。",
+            "写 df['温差'] = df['最高温'] - df['最低温']。",
+            "再用 df[['城市','最高温','最低温','温差']].head() 查看。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "新增布尔标记列",
+          "instruction": "新增一列 下雨天，判断降雨量是否大于 0。",
+          "append": "df['下雨天'] = df['降雨量'] > 0\ndf[['城市', '降雨量', '下雨天']].head()",
+          "observe": "下雨天列的值是 True 或 False，不是数字。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "df 有下雨天列且为布尔类型",
+              "expr": "('df' in globals() and '下雨天' in list(df.columns) and str(df['下雨天'].dtype) in ('bool', 'boolean'))"
+            }
+          ],
+          "hints": [
+            "直接比较整列：df['降雨量'] > 0。",
+            "写 df['下雨天'] = df['降雨量'] > 0。",
+            "运行后查看下雨天列。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "把平均温保留两位小数",
+          "instruction": "把平均温列四舍五入到 2 位小数并保存回原列。",
+          "append": "df['平均温'] = df['平均温'].round(2)\ndf.head()",
+          "observe": "平均温列的值最多保留两位小数。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "平均温已四舍五入到 2 位",
+              "expr": "('df' in globals() and bool((df['平均温'] - df['平均温'].round(2)).abs().max() < 1e-9))"
+            }
+          ],
+          "hints": [
+            "Series 有 round 方法。",
+            "写 df['平均温'].round(2)。",
+            "别忘了把结果重新赋值回 df['平均温']。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "用 assign 生成新表",
+          "instruction": "用 assign 生成新表 result，多出一列 风速双倍，等于风速乘 2。",
+          "append": "result = df.assign(风速双倍=df['风速'] * 2)\nresult[['风速', '风速双倍']].head()",
+          "observe": "result 比 df 多一列；df 本身不会多出风速双倍列。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 含风速双倍列",
+              "expr": "('result' in globals() and '风速双倍' in list(result.columns) and int(len(result)) == 1098 and '风速双倍' not in list(df.columns))"
+            }
+          ],
+          "hints": [
+            "assign 里写 列名=计算结果。",
+            "写 result = df.assign(风速双倍=df['风速'] * 2)。",
+            "注意 assign 返回新表，要保存到 result。"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "转换列类型",
+          "instruction": "用 pd.to_numeric 把 result 的降雨量列转成数值类型。",
+          "append": "result['降雨量'] = pd.to_numeric(result['降雨量'], errors='coerce')\nresult.dtypes",
+          "observe": "result 的降雨量列类型显示为 float64（数值型）。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "降雨量列为数值类型",
+              "expr": "('result' in globals() and str(result['降雨量'].dtype).startswith(('float', 'int')))"
+            }
+          ],
+          "hints": [
+            "pd.to_numeric(列, errors='coerce') 可以把值转成数字。",
+            "写 result['降雨量'] = pd.to_numeric(result['降雨量'], errors='coerce')。",
+            "然后输出 result.dtypes 查看类型。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "df[新列] 忘记给列名加引号。",
+        "以为 df['平均温'].round(2) 会修改原表；必须赋值回 df['平均温']。",
+        "对文本列直接做减法会导致报错，需要先转数值类型。"
+      ],
+      "practice": "新增一列 体感温差 = 最高温 - 平均温，并保留 2 位小数。",
+      "passText": "能新增、修改列并理解 assign 返回新表。",
+      "linkedTopics": [
+        "add_column",
+        "astype"
+      ],
+      "quiz": {
+        "question": "运行 df['平均温'].round(2) 后，df 里的平均温会变吗？",
+        "options": [
+          {
+            "text": "不会，除非把结果重新赋值给 df['平均温']",
+            "correct": true,
+            "why": "pandas 多数操作返回新结果；想保留变化要写 df['平均温'] = df['平均温'].round(2)。"
+          },
+          {
+            "text": "会，round 会直接修改原表",
+            "correct": false,
+            "why": "round 返回新结果，不会自动写回原表。"
+          },
+          {
+            "text": "会，而且会删掉平均温这一列",
+            "correct": false,
+            "why": "round 只做四舍五入，不会删列。"
+          }
+        ],
+        "explanation": "pandas 多数操作返回新结果；想保留变化要写 df['平均温'] = df['平均温'].round(2)。"
+      }
+    },
+    {
+      "id": "L05",
+      "chapter": "清洗整理",
+      "title": "改名、去重与删除",
+      "goal": "能安全地重命名列、删除不用的列或行，并去掉重复记录。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "rename",
+          "plain": "重命名列，格式是 columns={'旧列名': '新列名'}。"
+        },
+        {
+          "name": "drop",
+          "plain": "删除列或行；删除列用 columns=[...]，删除行用 index=..."
+        },
+        {
+          "name": "drop_duplicates",
+          "plain": "删除完全重复的行。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "重命名列",
+          "instruction": "把 平均温 改名为 平均温度，结果保存到 result，不要直接改 df。",
+          "append": "result = df.rename(columns={'平均温': '平均温度'})\nresult.head()",
+          "observe": "result 有 平均温度 列，没有 平均温 列；原 df 仍然保留 平均温。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 含平均温度且不含平均温",
+              "expr": "('result' in globals() and '平均温度' in list(result.columns) and '平均温' not in list(result.columns))"
+            }
+          ],
+          "hints": [
+            "rename 需要写 columns={'旧名': '新名'}。",
+            "写 result = df.rename(columns={'平均温': '平均温度'})。",
+            "运行后检查 result 的列名。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "删除一列",
+          "instruction": "从 result 删除 降雨量 列，并重新保存到 result。",
+          "append": "result = result.drop(columns=['降雨量'])\nresult.head()",
+          "observe": "result 少了一列，不再包含 降雨量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 不再含降雨量列",
+              "expr": "('result' in globals() and '降雨量' not in list(result.columns))"
+            }
+          ],
+          "hints": [
+            "drop 删除列要加 columns=。",
+            "写 result = result.drop(columns=['降雨量'])。",
+            "如果不重新赋值，result 不会变化。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "删除前两行",
+          "instruction": "删除 result 的前两行，并重新保存到 result。",
+          "append": "result = result.drop(index=result.index[:2])\nresult.head()",
+          "observe": "result 行数从 1098 变成 1096。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 行数为 1096",
+              "expr": "('result' in globals() and int(len(result)) == 1096)"
+            }
+          ],
+          "hints": [
+            "result.index[:2] 表示前两行的编号。",
+            "写 result = result.drop(index=result.index[:2])。",
+            "运行后检查行数变化。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "统计重复行",
+          "instruction": "统计 df 中完全重复的行数，保存到 dup_count 并显示。",
+          "append": "dup_count = df.duplicated().sum()\ndup_count",
+          "observe": "dup_count 是一个数字，表示重复行数量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "dup_count 存在且为数字",
+              "expr": "('dup_count' in globals() and int(dup_count) >= 0)"
+            }
+          ],
+          "hints": [
+            "duplicated() 会标出重复行，sum() 统计数量。",
+            "写 dup_count = df.duplicated().sum()。",
+            "再输出 dup_count。"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "去重",
+          "instruction": "删除 df 中的重复行，保存到 clean 并查看形状。",
+          "append": "clean = df.drop_duplicates()\nclean.shape",
+          "observe": "clean 中没有重复行；dup_count 为 0 时行数仍为 1098。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "clean 无重复行",
+              "expr": "('clean' in globals() and int(clean.duplicated().sum()) == 0)"
+            }
+          ],
+          "hints": [
+            "drop_duplicates() 不需要参数就能删除完全重复的行。",
+            "写 clean = df.drop_duplicates()。",
+            "再输出 clean.shape 查看结果。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "rename 忘记写 columns={}，或者把新旧列名顺序写反。",
+        "drop 删除列忘记写 columns=，结果默认去删行。",
+        "不重新赋值 result = result.drop(...)，导致看不到变化。"
+      ],
+      "practice": "把 result 的 城市 列改名为 city，并删除 降雪日 列。",
+      "passText": "能改名、删行列、去重。",
+      "linkedTopics": [
+        "rename",
+        "drop"
+      ],
+      "quiz": {
+        "question": "要从 result 中删除「降雨量」列并让 result 真的改变，应该怎么写？",
+        "options": [
+          {
+            "text": "result = result.drop(columns=['降雨量'])",
+            "correct": true,
+            "why": "删除列写 drop(columns=['列名'])，并重新赋值给 result 才能保留变化。"
+          },
+          {
+            "text": "result.drop(columns=['降雨量'])",
+            "correct": false,
+            "why": "不重新赋值的话，原 result 不会改变。"
+          },
+          {
+            "text": "result = result.drop(index=['降雨量'])",
+            "correct": false,
+            "why": "index 是按行标签删行，删列要用 columns=。"
+          }
+        ],
+        "explanation": "删除列写 drop(columns=['列名'])，并重新赋值给 result 才能保留变化。"
+      }
+    },
+    {
+      "id": "L06",
+      "chapter": "清洗整理",
+      "title": "缺失值：查看、删除与填充",
+      "goal": "能定位哪些列有缺失，删除缺失行或用合理值填充缺失。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "NaN",
+          "plain": "pandas 表示缺失值的特殊标记，显示为空或 NaN。"
+        },
+        {
+          "name": "dropna",
+          "plain": "删除包含缺失值的行；subset 可以指定只看哪些列。"
+        },
+        {
+          "name": "fillna",
+          "plain": "用指定值填充缺失；值可以是常数，也可以是均值、中位数等。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "查看每列缺失数量",
+          "instruction": "统计每列缺失值数量，保存到 missing 并显示。",
+          "append": "missing = df.isna().sum()\nmissing",
+          "observe": "风速、降雨量、日照时数、日照强度、紫外线指数各有 7 个缺失值，总缺失数 35。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "missing 总缺失数为 35",
+              "expr": "('missing' in globals() and int(missing.sum()) == 35)"
+            }
+          ],
+          "hints": [
+            "isna() 判断是否为空，sum() 统计数量。",
+            "写 missing = df.isna().sum()。",
+            "再输出 missing。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "查看风速缺失的行",
+          "instruction": "筛选出风速为空的行，保存到 bad_rows 并显示。",
+          "append": "bad_rows = df[df['风速'].isna()]\nbad_rows.head()",
+          "observe": "bad_rows 有 7 行，都是风速列空着的记录。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "bad_rows 有 7 行",
+              "expr": "('bad_rows' in globals() and int(len(bad_rows)) == 7)"
+            }
+          ],
+          "hints": [
+            "isna() 可以用在单列上判断空值。",
+            "写 df[df['风速'].isna()]。",
+            "赋值给 bad_rows 后查看。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "删除所有含缺失的行",
+          "instruction": "删除任何列有缺失的行，保存到 clean 并查看形状。",
+          "append": "clean = df.dropna()\nclean.shape",
+          "observe": "clean 行数少于 1098，且不再有缺失值。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "clean 无缺失且行数少于 1098",
+              "expr": "('clean' in globals() and int(clean.isna().sum().sum()) == 0 and int(len(clean)) < 1098)"
+            }
+          ],
+          "hints": [
+            "dropna() 默认删除任意列有缺失的行。",
+            "写 clean = df.dropna()。",
+            "再输出 clean.shape 查看行数变化。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "只按风速删除缺失行",
+          "instruction": "只删除风速缺失的行，保存到 clean_wind 并查看形状。",
+          "append": "clean_wind = df.dropna(subset=['风速'])\nclean_wind.shape",
+          "observe": "clean_wind 有 1091 行（1098 - 7）；其他列仍可能有缺失。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "clean_wind 为 1091 行且风速无缺失",
+              "expr": "('clean_wind' in globals() and int(len(clean_wind)) == 1091 and int(clean_wind['风速'].isna().sum()) == 0)"
+            }
+          ],
+          "hints": [
+            "dropna 可以加 subset=['列名'] 只看指定列。",
+            "写 df.dropna(subset=['风速'])。",
+            "赋值给 clean_wind 后输出形状。"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "用均值填充降雨量",
+          "instruction": "复制 df 到 filled，用降雨量的均值填充它的缺失值。",
+          "append": "filled = df.copy()\nfilled['降雨量'] = filled['降雨量'].fillna(filled['降雨量'].mean())\nfilled[['降雨量']].isna().sum()",
+          "observe": "filled 的降雨量列不再有缺失值；原 df 仍然保留缺失值。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "filled 的降雨量无缺失",
+              "expr": "('filled' in globals() and int(filled['降雨量'].isna().sum()) == 0 and int(df['降雨量'].isna().sum()) == 7)"
+            }
+          ],
+          "hints": [
+            "先复制一份：filled = df.copy()。",
+            "用 filled['降雨量'].mean() 计算均值。",
+            "再用 fillna(...) 填充，并赋值回 filled['降雨量']。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "直接写 df.dropna() 或 df.fillna(...) 却不赋值，原表不会变化。",
+        "用均值填充非数值列会报错。",
+        "不看缺失比例就把所有行删掉，可能损失大量数据。"
+      ],
+      "practice": "对降雨量列用中位数填充，生成 result，并确认 result['降雨量'] 无缺失。",
+      "passText": "能查看、删除、填充缺失值。",
+      "linkedTopics": [
+        "missing",
+        "fillna"
+      ],
+      "quiz": {
+        "question": "运行 df.dropna() 但没有赋值给任何变量，会发生什么？",
+        "options": [
+          {
+            "text": "原表 df 不变，dropna 只返回了一张删掉缺失行的新表",
+            "correct": true,
+            "why": "dropna 返回新表；要保留结果就写 clean = df.dropna()。"
+          },
+          {
+            "text": "原表 df 会立刻删除缺失行",
+            "correct": false,
+            "why": "dropna 默认不修改原表，必须赋值或写 inplace=True。"
+          },
+          {
+            "text": "会直接报错，无法运行",
+            "correct": false,
+            "why": "不赋值不会报错，只是拿不到结果。"
+          }
+        ],
+        "explanation": "dropna 返回新表；要保留结果就写 clean = df.dropna()。"
+      }
+    },
+    {
+      "id": "L07",
+      "chapter": "清洗整理",
+      "title": "替换与字符串清洗",
+      "goal": "会处理文本列里的前后空格、旧名称替换，以及用 map 做映射。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "str 访问器",
+          "plain": "在文本列后写 .str，就能对整列做 strip、replace 等字符串处理。"
+        },
+        {
+          "name": "replace",
+          "plain": "把某个值替换成另一个值；pandas 的 replace 接受字典形式。"
+        },
+        {
+          "name": "map",
+          "plain": "用字典把旧值映射成新值，例如把城市映射成区域。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "去除城市名前后空格",
+          "instruction": "对城市列做去空格处理，保存到 clean_city 并查看前几行。",
+          "append": "clean_city = df['城市'].str.strip()\nclean_city.head()",
+          "observe": "clean_city 中城市名没有前后空格，如 北京、上海、广州。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "clean_city 长度 1098",
+              "expr": "('clean_city' in globals() and int(len(clean_city)) == 1098)"
+            }
+          ],
+          "hints": [
+            "字符串列可以用 .str 访问字符串方法。",
+            "去前后空格用 strip()。",
+            "写 clean_city = df['城市'].str.strip()。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "保存清洗后的城市列",
+          "instruction": "把去空格结果写回 df['城市'] 并运行。",
+          "append": "df['城市'] = df['城市'].str.strip()\ndf['城市'].unique()",
+          "observe": "df 的城市列只包含北京、上海、广州，没有多余空格。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "df 城市列已清理",
+              "expr": "('df' in globals() and set(df['城市']) == {'北京', '上海', '广州'})"
+            }
+          ],
+          "hints": [
+            "把 clean_city 的结果赋值回 df['城市']。",
+            "写 df['城市'] = df['城市'].str.strip()。",
+            "再输出 df['城市'].unique() 查看。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "替换具体值",
+          "instruction": "把北京替换为北京市，结果保存到 result 并查看城市唯一值。",
+          "append": "result = df.replace({'北京': '北京市'})\nresult['城市'].unique()",
+          "observe": "result 的城市列出现 北京市，不再有单独的 北京。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 中北京已替换为北京市",
+              "expr": "('result' in globals() and '北京市' in set(result['城市']) and '北京' not in set(result['城市']))"
+            }
+          ],
+          "hints": [
+            "replace 可以接收一个字典。",
+            "写 result = df.replace({'北京': '北京市'})。",
+            "再查看 result['城市'].unique()。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "字符串替换还原城市名",
+          "instruction": "把 result 城市列里的 市 字删掉，还原成 北京/上海/广州。",
+          "append": "result['城市'] = result['城市'].str.replace('市', '', regex=False)\nresult['城市'].unique()",
+          "observe": "城市名恢复为 北京、上海、广州。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 城市列恢复为三个城市",
+              "expr": "('result' in globals() and '北京' in set(result['城市']) and '市' not in ''.join(set(result['城市'])))"
+            }
+          ],
+          "hints": [
+            "对整列字符串替换要用 .str.replace。",
+            "写 result['城市'].str.replace('市', '', regex=False)。",
+            "regex=False 表示不把参数当正则表达式。"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "用 map 新增区域列",
+          "instruction": "创建字典 region_map，把城市映射成区域，并新增 df['区域'] 列。",
+          "append": "region_map = {'北京': '北方', '上海': '华东', '广州': '华南'}\ndf['区域'] = df['城市'].map(region_map)\ndf[['城市', '区域']].head()",
+          "observe": "df 多了 区域 列，北京→北方、上海→华东、广州→华南。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "df 区域列映射正确",
+              "expr": "('df' in globals() and '区域' in list(df.columns) and set(df['区域']) == {'北方', '华东', '华南'})"
+            }
+          ],
+          "hints": [
+            "先写 region_map = {'北京': '北方', '上海': '华东', '广州': '华南'}。",
+            "写 df['区域'] = df['城市'].map(region_map)。",
+            "再查看 df[['城市', '区域']].head()。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "对非字符串列使用 .str 会报错，需要先确认列类型。",
+        "replace 后不赋值，原表没有变化。",
+        "map 映射字典漏写某个城市，该城市会变成 NaN。"
+      ],
+      "practice": "把城市列中的 广州 替换为 广州市，并统计每个区域的行数。",
+      "passText": "能清洗文本列并做映射。",
+      "linkedTopics": [
+        "replace",
+        "str_clean"
+      ],
+      "quiz": {
+        "question": "要去掉「城市」列每个值前后的空格，正确写法是？",
+        "options": [
+          {
+            "text": "df['城市'].str.strip()",
+            "correct": true,
+            "why": "文本列统一处理要经过 .str 访问器：.str.strip() 去掉前后空格。"
+          },
+          {
+            "text": "df['城市'].strip()",
+            "correct": false,
+            "why": "整列是 Series，不能直接用字符串方法，要先加 .str。"
+          },
+          {
+            "text": "df['城市'].str('strip')",
+            "correct": false,
+            "why": "方法是 .str.strip()，strip 后面要跟括号。"
+          }
+        ],
+        "explanation": "文本列统一处理要经过 .str 访问器：.str.strip() 去掉前后空格。"
+      }
+    },
+    {
+      "id": "L08",
+      "chapter": "清洗整理",
+      "title": "分组聚合与简单透视",
+      "goal": "能按某一列分组统计，生成每个组一行的汇总表。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "分组聚合",
+          "plain": "先按某列把数据分成几组，再对每组求平均、求和、计数等统计值。"
+        },
+        {
+          "name": "agg",
+          "plain": "指定要对分组结果做哪些统计；可以写列名=('原列', '统计方法')。"
+        },
+        {
+          "name": "reset_index",
+          "plain": "把结果里的索引还原成普通列。"
+        },
+        {
+          "name": "透视表",
+          "plain": "用 pivot_table 把行、列、值三个要素重新排列成汇总表。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "按城市求平均温",
+          "instruction": "按城市分组，计算每个城市的平均温，保存到 avg_temp 并显示。",
+          "append": "avg_temp = df.groupby('城市')['平均温'].mean()\navg_temp",
+          "observe": "结果是每个城市一个平均值，城市名称是索引。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "avg_temp 有 3 个城市且包含北京",
+              "expr": "('avg_temp' in globals() and int(len(avg_temp)) == 3 and '北京' in avg_temp.index)"
+            }
+          ],
+          "hints": [
+            "先用 groupby('城市') 分组。",
+            "取出平均温列再调用 mean()。",
+            "写 avg_temp = df.groupby('城市')['平均温'].mean()。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "把索引还原成列",
+          "instruction": "把 avg_temp 的索引还原成普通列，保存到 result 并显示。",
+          "append": "result = avg_temp.reset_index()\nresult",
+          "observe": "result 有 3 行 2 列，列名是 城市 和 平均温。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 列名和行数正确",
+              "expr": "('result' in globals() and list(result.columns) == ['城市', '平均温'] and int(len(result)) == 3)"
+            }
+          ],
+          "hints": [
+            "reset_index() 会把城市索引变成普通列。",
+            "写 result = avg_temp.reset_index()。",
+            "运行后查看 result 的列。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "一次聚合多个指标",
+          "instruction": "按城市统计雨天数量（降雨量大于 0）和平均风速，保存到 summary。",
+          "append": "summary = df.groupby('城市', as_index=False).agg(雨天=('降雨量', lambda s: (s > 0).sum()), 平均风速=('风速', 'mean'))\nsummary",
+          "observe": "summary 每行一个城市，包含 城市、雨天、平均风速 三列。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "summary 含三列且 3 行",
+              "expr": "('summary' in globals() and int(len(summary)) == 3 and all(c in list(summary.columns) for c in ['城市', '雨天', '平均风速']))"
+            }
+          ],
+          "hints": [
+            "groupby 里加 as_index=False 可以保持城市是普通列。",
+            "agg 里写 新列名=('原列', '方法')。",
+            "雨天用 lambda s: (s > 0).sum()。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "按月份聚合",
+          "instruction": "先新增月份列（取日期前 7 个字符），再按月份统计平均温，保存到 monthly。",
+          "append": "df['月份'] = df['日期'].astype(str).str[:7]\nmonthly = df.groupby('月份', as_index=False).agg(平均温=('平均温', 'mean'))\nmonthly.head()",
+          "observe": "monthly 有 12 行，每行一个月份，月份格式类似 2024-01。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "monthly 为 12 行且含平均温",
+              "expr": "('monthly' in globals() and int(len(monthly)) == 12 and '平均温' in list(monthly.columns))"
+            }
+          ],
+          "hints": [
+            "用 df['日期'].astype(str).str[:7] 取年月。",
+            "再 groupby('月份', as_index=False).agg(平均温=('平均温','mean'))。",
+            "赋值给 monthly 并查看前几行。"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "简单透视表",
+          "instruction": "做一张透视表：行是月份，列是城市，值是降雨量合计，保存到 pivot。",
+          "append": "pivot = df.pivot_table(index='月份', columns='城市', values='降雨量', aggfunc='sum')\npivot.head()",
+          "observe": "pivot 的行是月份，列是城市；有些组合没有数据会显示 NaN。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "pivot 包含北京列",
+              "expr": "('pivot' in globals() and '北京' in list(pivot.columns))"
+            }
+          ],
+          "hints": [
+            "pivot_table 需要 index、columns、values、aggfunc 四个关键参数。",
+            "index='月份'，columns='城市'，values='降雨量'。",
+            "aggfunc 写 'sum'。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "groupby 后直接输出可能看到 GroupBy 对象，需要接聚合函数才是结果。",
+        "agg 里的列名和原表列名不一致会报错。",
+        "忘记 reset_index 或 as_index=False，城市会留在索引里而不是普通列。"
+      ],
+      "practice": "按城市统计平均温（保留 2 位小数）和最大风速，保存为 result。",
+      "passText": "能分组、聚合、透视。",
+      "linkedTopics": [
+        "groupby",
+        "agg"
+      ],
+      "quiz": {
+        "question": "按「城市」分组求「平均温」，并让城市保留为普通列（而不是索引），哪种写法可行？",
+        "options": [
+          {
+            "text": "df.groupby('城市', as_index=False)['平均温'].mean()",
+            "correct": true,
+            "why": "groupby 后要接聚合函数；加 as_index=False 或 reset_index() 可把城市变回普通列。"
+          },
+          {
+            "text": "df.groupby('城市')['平均温']",
+            "correct": false,
+            "why": "这只是分组对象，还没调用 mean() 等聚合函数。"
+          },
+          {
+            "text": "df.groupby('城市')['平均温'].mean()",
+            "correct": false,
+            "why": "这样城市会变成索引，需要 reset_index() 或 as_index=False。"
+          }
+        ],
+        "explanation": "groupby 后要接聚合函数；加 as_index=False 或 reset_index() 可把城市变回普通列。"
+      }
+    },
+    {
+      "id": "L09",
+      "chapter": "预处理",
+      "title": "标准化与归一化（模拟 sklearn）",
+      "goal": "理解标准化与归一化，会用 ! 标记导入模拟 sklearn 并正确使用 fit_transform。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "标准化",
+          "plain": "把数据变成均值约 0、标准差约 1 的尺度，常用 StandardScaler。"
+        },
+        {
+          "name": "归一化",
+          "plain": "把数据缩放到固定范围（默认 0 到 1），常用 MinMaxScaler。"
+        },
+        {
+          "name": "模拟库标记 !",
+          "plain": "本站不下载真实 sklearn，导入模拟库时要在 import 前加英文感叹号 !。"
+        },
+        {
+          "name": "fit_transform",
+          "plain": "先用数据计算缩放参数（fit），再把参数应用到数据上完成转换（transform）。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\nwork = df.dropna(subset=['风速']).copy()",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "先看原始数值范围",
+          "instruction": "查看 work 中风速和降雪量的统计描述。",
+          "append": "work[['风速', '降雪量']].describe()",
+          "observe": "风速和降雪量的最小值、最大值、均值范围不同，说明需要统一尺度。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "work 为 1091 行",
+              "expr": "('work' in globals() and int(len(work)) == 1091)"
+            }
+          ],
+          "hints": [
+            "describe() 会给出 count、mean、std、min、max 等统计。",
+            "写 work[['风速', '降雪量']].describe()。",
+            "注意多列要用两层方括号。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "StandardScaler 标准化",
+          "instruction": "用模拟的 StandardScaler 对风速做标准化，结果保存到 wind_scaled。",
+          "append": "!from sklearn.preprocessing import StandardScaler\nscaler = StandardScaler()\nwind_scaled = scaler.fit_transform(work[['风速']])",
+          "observe": "wind_scaled 是二维数组；均值约 0，标准差约 1。注意导入前有 ! 标记。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "标准化后均值接近 0、标准差接近 1",
+              "expr": "('wind_scaled' in globals() and abs(float(wind_scaled.mean())) < 0.01 and abs(float(wind_scaled.std()) - 1) < 0.05)"
+            }
+          ],
+          "hints": [
+            "导入语句前面必须有英文感叹号 !。",
+            "写 !from sklearn.preprocessing import StandardScaler。",
+            "创建 scaler = StandardScaler()，再 fit_transform(work[['风速']])。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "MinMaxScaler 归一化",
+          "instruction": "用模拟的 MinMaxScaler 对风速做归一化，结果保存到 wind_mm。",
+          "append": "!from sklearn.preprocessing import MinMaxScaler\nmm = MinMaxScaler()\nwind_mm = mm.fit_transform(work[['风速']])",
+          "observe": "wind_mm 的数值全部落在 0 到 1 之间，最小值接近 0，最大值接近 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "归一化范围在 0 到 1",
+              "expr": "('wind_mm' in globals() and float(wind_mm.min()) >= -1e-6 and float(wind_mm.max()) <= 1 + 1e-6)"
+            }
+          ],
+          "hints": [
+            "类似 StandardScaler，先导入 MinMaxScaler。",
+            "写 mm = MinMaxScaler()。",
+            "再写 wind_mm = mm.fit_transform(work[['风速']])。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "把结果放回表里",
+          "instruction": "创建 result，保留城市、风速，并新增标准化和归一化两列。",
+          "append": "result = work[['城市', '风速']].copy()\nresult['风速_标准化'] = wind_scaled[:, 0]\nresult['风速_归一化'] = wind_mm[:, 0]\nresult.head()",
+          "observe": "result 同时有原始风速、标准化值、归一化值三列数值。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 含标准化与归一化列",
+              "expr": "('result' in globals() and '风速_标准化' in list(result.columns) and '风速_归一化' in list(result.columns) and int(len(result)) == 1091)"
+            }
+          ],
+          "hints": [
+            "wind_scaled[:, 0] 取第一列（唯一的一列）。",
+            "写 result['风速_标准化'] = wind_scaled[:, 0]。",
+            "同样写 result['风速_归一化'] = wind_mm[:, 0]。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "忘记写 !，直接 from sklearn... 会提示需要使用模拟库标记。",
+        "把 df['风速'] 传给 fit_transform（一维），应传 df[['风速']]（二维）。",
+        "标准化的数据里有 NaN 会导致结果异常，先 dropna 或填充再缩放。"
+      ],
+      "practice": "对降雨量做归一化，新增 降雨量_归一化 列到 result，并观察最小值和最大值。",
+      "passText": "能用模拟 sklearn 做标准化与归一化。",
+      "linkedTopics": [
+        "scaler"
+      ],
+      "quiz": {
+        "question": "本站使用模拟 sklearn 时，导入 StandardScaler 的正确写法是？",
+        "options": [
+          {
+            "text": "!from sklearn.preprocessing import StandardScaler",
+            "correct": true,
+            "why": "使用模拟库时在导入语句前加英文感叹号 !，例如 !from sklearn.preprocessing import StandardScaler。"
+          },
+          {
+            "text": "from sklearn.preprocessing import StandardScaler",
+            "correct": false,
+            "why": "本站没有真实 sklearn，直接导入会报错。"
+          },
+          {
+            "text": "import sklearn as !",
+            "correct": false,
+            "why": "感叹号要放在整条 import 语句的最前面。"
+          }
+        ],
+        "explanation": "使用模拟库时在导入语句前加英文感叹号 !，例如 !from sklearn.preprocessing import StandardScaler。"
+      }
+    },
+    {
+      "id": "L10",
+      "chapter": "预处理",
+      "title": "二值变换、缺失填充与编码",
+      "goal": "会用模拟 sklearn 做阈值二值化、缺失值填充和类别列编码。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "二值变换",
+          "plain": "按阈值把数值变成 0 或 1，例如大于 0.1 变 1，否则变 0。"
+        },
+        {
+          "name": "SimpleImputer",
+          "plain": "自动填充缺失值的工具；strategy='median' 表示用中位数填充。"
+        },
+        {
+          "name": "OneHotEncoder",
+          "plain": "独热编码：把一列文字类别拆成多列 0/1。"
+        },
+        {
+          "name": "LabelEncoder",
+          "plain": "标签编码：把每个类别映射成一个整数编号，仍然只有一列。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "Binarizer 阈值二值化",
+          "instruction": "对降雨量做二值化，阈值 0.1，结果保存到 wet。",
+          "append": "!from sklearn.preprocessing import Binarizer\nbinz = Binarizer(threshold=0.1)\nwet = binz.fit_transform(df[['降雨量']])",
+          "observe": "wet 只有 0 和 1 两种值，大于 0.1 的变成 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "wet 只含 0/1 且存在 1",
+              "expr": "('wet' in globals() and set(wet.ravel().tolist()) <= {0.0, 1.0} and int((wet == 1).sum()) > 0)"
+            }
+          ],
+          "hints": [
+            "导入 Binarizer，设置 threshold=0.1。",
+            "写 binz = Binarizer(threshold=0.1)。",
+            "写 wet = binz.fit_transform(df[['降雨量']])。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "把二值结果放回表",
+          "instruction": "创建 result，保留城市和降雨量，并新增 是否明显降雨 列。",
+          "append": "result = df[['城市', '降雨量']].copy()\nresult['是否明显降雨'] = wet[:, 0]\nresult.head()",
+          "observe": "result 的 是否明显降雨 列为 0 或 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 含是否明显降雨且为 0/1",
+              "expr": "('result' in globals() and '是否明显降雨' in list(result.columns) and set(result['是否明显降雨'].unique().tolist()) <= {0.0, 1.0})"
+            }
+          ],
+          "hints": [
+            "wet[:, 0] 取出第一列。",
+            "写 result['是否明显降雨'] = wet[:, 0]。",
+            "查看 result.head() 检查。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "SimpleImputer 填充缺失",
+          "instruction": "用 SimpleImputer 的中位数策略填充风速缺失，结果保存到 wind_filled。",
+          "append": "!from sklearn.preprocessing import SimpleImputer\nimp = SimpleImputer(strategy='median')\nwind_filled = imp.fit_transform(df[['风速']])",
+          "observe": "wind_filled 不再包含 NaN，原本缺失的风速被中位数填充。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "wind_filled 无缺失值",
+              "expr": "('wind_filled' in globals() and int(pd.isna(wind_filled).sum()) == 0 and tuple(wind_filled.shape) == (1098, 1))"
+            }
+          ],
+          "hints": [
+            "导入 SimpleImputer，strategy 写 median。",
+            "写 imp = SimpleImputer(strategy='median')。",
+            "再写 wind_filled = imp.fit_transform(df[['风速']])。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "OneHotEncoder 独热编码",
+          "instruction": "对城市列做独热编码，结果保存到 city_onehot。",
+          "append": "!from sklearn.preprocessing import OneHotEncoder\nenc = OneHotEncoder()\ncity_onehot = enc.fit_transform(df[['城市']])",
+          "observe": "city_onehot 形状是 (1098, 3)：3 个城市被拆成 3 列 0/1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "city_onehot 形状为 (1098, 3)",
+              "expr": "('city_onehot' in globals() and tuple(city_onehot.shape) == (1098, 3))"
+            }
+          ],
+          "hints": [
+            "OneHotEncoder 输入必须是二维列，写 df[['城市']]。",
+            "写 enc = OneHotEncoder()。",
+            "写 city_onehot = enc.fit_transform(df[['城市']])。"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "LabelEncoder 标签编码",
+          "instruction": "对城市列做标签编码，结果保存到 city_code。",
+          "append": "!from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder()\ncity_code = le.fit_transform(df['城市'])",
+          "observe": "city_code 长度为 1098，每个城市对应一个整数（共 3 种值）。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "city_code 长度正确且共 3 种编码",
+              "expr": "('city_code' in globals() and int(len(city_code)) == 1098 and int(len(set(city_code.tolist()))) == 3)"
+            }
+          ],
+          "hints": [
+            "LabelEncoder 输入一维 Series：df['城市']。",
+            "写 le = LabelEncoder()。",
+            "写 city_code = le.fit_transform(df['城市'])。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "把 OneHotEncoder 输入写成一维 Series 会报错，应该用 df[['城市']]。",
+        "忘记在 sklearn 导入前加 !。",
+        "以为二值变换一定会产生新列；它只返回数组，需要自己写回表。"
+      ],
+      "practice": "把 降雪量 按阈值 0 二值化，列名 是否降雪，加到 result。",
+      "passText": "能二值化、填充缺失、独热编码与标签编码。",
+      "linkedTopics": [
+        "binarizer",
+        "encoder",
+        "imputer"
+      ],
+      "quiz": {
+        "question": "对城市列做独热编码时，为什么写 enc.fit_transform(df['城市']) 会报错？",
+        "options": [
+          {
+            "text": "因为 df['城市'] 是一维 Series，OneHotEncoder 需要二维输入 df[['城市']]",
+            "correct": true,
+            "why": "OneHotEncoder 需要二维输入，双重方括号 df[['城市']] 得到 DataFrame，才是二维。"
+          },
+          {
+            "text": "因为城市列有缺失值，必须先填充",
+            "correct": false,
+            "why": "这里报错的关键是输入维度不对。"
+          },
+          {
+            "text": "因为独热编码只能用数字列",
+            "correct": false,
+            "why": "独热编码正好是用来处理文字类别的。"
+          }
+        ],
+        "explanation": "OneHotEncoder 需要二维输入，双重方括号 df[['城市']] 得到 DataFrame，才是二维。"
+      }
+    },
+    {
+      "id": "L11",
+      "chapter": "可视化",
+      "title": "ECharts 基础：折线图与柱状图",
+      "goal": "理解 ECharts option 的基本结构，能画柱状图和折线图。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "option",
+          "plain": "ECharts 的图表配置字典，描述标题、坐标轴、数据和系列。"
+        },
+        {
+          "name": "xAxis / yAxis",
+          "plain": "图表的横轴和纵轴；xAxis.data 放横轴类目，yAxis 描述纵轴刻度。"
+        },
+        {
+          "name": "series",
+          "plain": "图表的数据系列，必须是列表；每个元素用 type 指定图形，如 bar 或 line。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\nsummary = df.groupby('城市', as_index=False).agg(平均风速=('风速', 'mean')).round(2)",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "准备一张汇总小表",
+          "instruction": "先查看 summary 的形状和内容。",
+          "append": "summary",
+          "observe": "summary 只有 3 行 2 列（城市、平均风速）。画图前先汇总，避免 1098 行太挤。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "summary 为 3 行且含平均风速",
+              "expr": "('summary' in globals() and int(len(summary)) == 3 and '平均风速' in list(summary.columns))"
+            }
+          ],
+          "hints": [
+            "setup 已经帮你生成 summary。",
+            "只要在最后加一行 summary。",
+            "运行查看 3 行结果。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "准备两份列表",
+          "instruction": "把城市名和平均风速分别转成 Python 列表，保存到 label 和 values。",
+          "append": "label = summary['城市'].tolist()\nvalues = summary['平均风速'].tolist()",
+          "observe": "label 是 ['北京','上海','广州'] 这类列表，values 是对应数值列表，长度都是 3。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "label 和 values 长度均为 3",
+              "expr": "('label' in globals() and 'values' in globals() and len(label) == 3 and len(values) == 3)"
+            }
+          ],
+          "hints": [
+            "Series 后面加 .tolist() 可变成普通列表。",
+            "写 label = summary['城市'].tolist()。",
+            "写 values = summary['平均风速'].tolist()。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "画第一张柱状图",
+          "instruction": "创建 option 字典：标题为 各城市平均风速，x 轴为城市，series 类型为 bar。",
+          "append": "option = {\n    'title': {'text': '各城市平均风速'},\n    'xAxis': {'type': 'category', 'data': label},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'name': '平均风速', 'data': values}]\n}",
+          "observe": "输出区的「图表」标签出现柱状图，三根柱子分别对应三个城市。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "option 是柱状图配置",
+              "expr": "('option' in globals() and isinstance(option, dict) and option.get('series') and option['series'][0].get('type') == 'bar')"
+            },
+            {
+              "id": "c2",
+              "desc": "图表成功渲染出柱状图",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            }
+          ],
+          "hints": [
+            "series 必须是列表，即使只有一组数据。",
+            "type 写 'bar' 表示柱状图。",
+            "对照：xAxis.data 用 label，series[0].data 用 values。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "改成折线图",
+          "instruction": "把 series 的 type 从 bar 改成 line，运行观察图表变化。",
+          "append": "option['series'][0]['type'] = 'line'\noption",
+          "observe": "原来的三根柱子变成一条折线；只改 type 就能换图形。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "option 已改为折线图",
+              "expr": "('option' in globals() and option['series'][0].get('type') == 'line')"
+            },
+            {
+              "id": "c2",
+              "desc": "图表渲染出折线图",
+              "js": "chartSeries",
+              "types": [
+                "line"
+              ]
+            }
+          ],
+          "hints": [
+            "type 改成 'line'。",
+            "写 option['series'][0]['type'] = 'line'。",
+            "运行后点击图表标签查看。"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "加图例和提示",
+          "instruction": "给 option 添加 legend 和 tooltip，运行后查看效果。",
+          "append": "option['legend'] = {'data': ['平均风速']}\noption['tooltip'] = {'trigger': 'axis'}\noption",
+          "observe": "图表顶部出现图例；鼠标移到数据点上会出现提示框。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "图表配置包含 legend 与 tooltip",
+              "expr": "('option' in globals() and isinstance(option, dict) and 'legend' in option and 'tooltip' in option)"
+            }
+          ],
+          "hints": [
+            "legend 是图例配置。",
+            "写 option['legend'] = {'data': ['平均风速']}。",
+            "写 option['tooltip'] = {'trigger': 'axis'}。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "series 忘记写成列表 [...]。",
+        "xAxis.data 与 series[0].data 长度不一致，图表数据对不上。",
+        "type 的值忘记加引号，写成 type: bar。"
+      ],
+      "practice": "用 summary 再画一张折线图，标题改为 城市平均风速折线，保留结果 option。",
+      "passText": "能画柱状图和折线图并解释 option 结构。",
+      "linkedTopics": [
+        "bar_chart",
+        "line_chart"
+      ],
+      "quiz": {
+        "question": "ECharts option 里的 series 字段必须是什么形式？",
+        "options": [
+          {
+            "text": "列表，每个元素是一个带 type 和 data 的字典",
+            "correct": true,
+            "why": "series 是系列列表，例如 [{'type': 'bar', 'data': [...]}]，type 决定柱状还是折线。"
+          },
+          {
+            "text": "一个单独的数字",
+            "correct": false,
+            "why": "数字描述不了图形类型和数据。"
+          },
+          {
+            "text": "一个字典就行，不能写列表",
+            "correct": false,
+            "why": "series 必须是列表，即使只有一组数据也要写成 [...]。"
+          }
+        ],
+        "explanation": "series 是系列列表，例如 [{'type': 'bar', 'data': [...]}]，type 决定柱状还是折线。"
+      }
+    },
+    {
+      "id": "L12",
+      "chapter": "可视化",
+      "title": "双轴组合图与多系列",
+      "goal": "能把折线和柱状放在同一张图里，理解双 Y 轴和 yAxisIndex。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "组合图",
+          "plain": "同一张图中同时画多种图形，例如柱状图加折线图。"
+        },
+        {
+          "name": "双 Y 轴",
+          "plain": "左右各一根纵轴，适合两组数值差异很大的数据。"
+        },
+        {
+          "name": "yAxisIndex",
+          "plain": "指定一个系列使用第几根 Y 轴：0 表示第一根，1 表示第二根。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\ndf['月份'] = df['日期'].astype(str).str[:7]\nbj = df[df['城市'] == '北京']\nmonthly = bj.groupby('月份', as_index=False).agg(平均风速=('风速', 'mean'), 降雪量=('降雪量', 'sum')).round(2)",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "查看月度汇总",
+          "instruction": "先输出 monthly，观察北京每月平均风速和降雪量。",
+          "append": "monthly",
+          "observe": "monthly 有 12 行，列包含 月份、平均风速、降雪量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "monthly 有 12 行且列正确",
+              "expr": "('monthly' in globals() and int(len(monthly)) == 12 and all(c in list(monthly.columns) for c in ['月份', '平均风速', '降雪量']))"
+            }
+          ],
+          "hints": [
+            "setup 已生成 monthly。",
+            "新增一行 monthly。",
+            "运行查看 12 个月的数据。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "创建双轴组合图",
+          "instruction": "写 option：降雪量用柱状图放在第二根 Y 轴，平均风速用折线放在第一根 Y 轴。",
+          "append": "option = {\n    'title': {'text': '北京：风速折线与降雪量柱状图'},\n    'tooltip': {'trigger': 'axis'},\n    'legend': {'data': ['降雪量', '平均风速']},\n    'xAxis': {'type': 'category', 'data': monthly['月份'].tolist()},\n    'yAxis': [\n        {'type': 'value', 'name': '风速'},\n        {'type': 'value', 'name': '降雪量'}\n    ],\n    'series': [\n        {'name': '降雪量', 'type': 'bar', 'yAxisIndex': 1, 'data': monthly['降雪量'].tolist()},\n        {'name': '平均风速', 'type': 'line', 'yAxisIndex': 0, 'smooth': True, 'data': monthly['平均风速'].tolist()}\n    ]\n}",
+          "observe": "图表同时出现柱状和折线；左右两套 Y 轴分别标注风速和降雪量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "option 含 2 根 Y 轴和 line + bar 两个系列",
+              "expr": "('option' in globals() and isinstance(option, dict) and len(option.get('yAxis') or []) == 2 and all(t in [s.get('type') for s in (option.get('series') or [])] for t in ['bar', 'line']))"
+            },
+            {
+              "id": "c2",
+              "desc": "图表渲染出柱状和折线",
+              "js": "chartSeries",
+              "types": [
+                "bar",
+                "line"
+              ]
+            }
+          ],
+          "hints": [
+            "yAxis 是列表，里面放两个字典。",
+            "第一个系列 type 写 'bar'，yAxisIndex 写 1。",
+            "第二个系列 type 写 'line'，yAxisIndex 写 0。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "修改图表标题",
+          "instruction": "把图表标题改成 北京月度风速与降雪量，运行查看变化。",
+          "append": "option['title']['text'] = '北京月度风速与降雪量'\noption",
+          "observe": "图表顶部标题文字更新为新标题。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "标题已更新",
+              "expr": "('option' in globals() and isinstance(option.get('title'), dict) and option['title'].get('text') == '北京月度风速与降雪量')"
+            }
+          ],
+          "hints": [
+            "title 也是一个字典。",
+            "写 option['title']['text'] = '北京月度风速与降雪量'。",
+            "运行后查看图表标题。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "yAxisIndex 写了 1，但 yAxis 只有一根轴，系列会不显示。",
+        "两个系列 name 重复，图例分不清哪个是哪个。",
+        "没有按月份聚合，直接把 1098 行画出来导致图表拥挤。"
+      ],
+      "practice": "把 降雪量 换成 降雨量，画平均温折线 + 降雨量柱状的双轴图。",
+      "passText": "能画带双 Y 轴的组合图。",
+      "linkedTopics": [
+        "combo_chart"
+      ],
+      "quiz": {
+        "question": "两个数值差异很大的系列要画在同一张图里，应该怎么做？",
+        "options": [
+          {
+            "text": "使用双 Y 轴，并在系列里用 yAxisIndex 指定使用哪根轴",
+            "correct": true,
+            "why": "yAxis 写成两个元素的列表，系列用 yAxisIndex: 0 或 1 指定左右轴。"
+          },
+          {
+            "text": "两个系列必须共用同一根 Y 轴",
+            "correct": false,
+            "why": "共用一个轴时数值小的系列会被压扁看不清。"
+          },
+          {
+            "text": "只能分成两张图，不能画在一起",
+            "correct": false,
+            "why": "组合图就是为这种场景准备的。"
+          }
+        ],
+        "explanation": "yAxis 写成两个元素的列表，系列用 yAxisIndex: 0 或 1 指定左右轴。"
+      }
+    },
+    {
+      "id": "L13",
+      "chapter": "可视化",
+      "title": "其他图与库写法对照",
+      "goal": "知道饼图、散点图、直方图的写法，并了解 pyecharts 与模拟 matplotlib 的对应关系。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "饼图",
+          "plain": "用扇形面积表示占比，不需要 xAxis/yAxis，数据用 name 和 value 组成。"
+        },
+        {
+          "name": "散点图",
+          "plain": "每个点有两个坐标值 [x, y]，适合看两个数值之间的关系。"
+        },
+        {
+          "name": "直方图",
+          "plain": "把连续数值分区间，统计每个区间出现多少次；ECharts 用柱状图近似。"
+        },
+        {
+          "name": "pyecharts / matplotlib",
+          "plain": "两种常用的 Python 画图写法；本站提供模拟 matplotlib，导入前要加 !。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\ncity_rain = df.groupby('城市', as_index=False)['降雨量'].sum().round(1)",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "准备城市降雨汇总",
+          "instruction": "输出 city_rain 查看每个城市的总降雨量。",
+          "append": "city_rain",
+          "observe": "city_rain 有 3 行，列是 城市 和 降雨量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "city_rain 为 3 行且含降雨量",
+              "expr": "('city_rain' in globals() and int(len(city_rain)) == 3 and '降雨量' in list(city_rain.columns))"
+            }
+          ],
+          "hints": [
+            "setup 已生成 city_rain。",
+            "新增一行 city_rain。",
+            "运行查看汇总。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "ECharts 饼图",
+          "instruction": "写 option 画各城市降雨量占比饼图。",
+          "append": "option = {\n    'title': {'text': '各城市降雨量占比'},\n    'tooltip': {'trigger': 'item'},\n    'series': [{\n        'type': 'pie',\n        'name': '降雨量',\n        'radius': '60%',\n        'data': [{'name': c, 'value': v} for c, v in zip(city_rain['城市'], city_rain['降雨量'])]\n    }]\n}",
+          "observe": "图表出现饼图，三个扇形分别表示三个城市降雨量占比。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "option 为饼图（pie）",
+              "expr": "('option' in globals() and isinstance(option, dict) and option.get('series') and option['series'][0].get('type') == 'pie')"
+            },
+            {
+              "id": "c2",
+              "desc": "图表渲染出饼图",
+              "js": "chartSeries",
+              "types": [
+                "pie"
+              ]
+            }
+          ],
+          "hints": [
+            "饼图不需要 xAxis 和 yAxis。",
+            "series[0].type 写 'pie'。",
+            "data 每个元素是 {'name': 城市, 'value': 数值}。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "ECharts 散点图",
+          "instruction": "用前 100 条有效数据画风速与降雪量的散点图，保存到 option。",
+          "code": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\nsample = df.dropna(subset=['风速', '降雪量']).head(100)\noption = {\n    'title': {'text': '风速与降雪量散点图'},\n    'xAxis': {'type': 'value', 'name': '风速'},\n    'yAxis': {'type': 'value', 'name': '降雪量'},\n    'series': [{'type': 'scatter', 'data': [[a, b] for a, b in zip(sample['风速'], sample['降雪量'])]}]\n}",
+          "observe": "图表出现许多点，每个点代表一行数据，横坐标是风速、纵坐标是降雪量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "option 为散点图（scatter）",
+              "expr": "('option' in globals() and isinstance(option, dict) and option.get('series') and option['series'][0].get('type') == 'scatter')"
+            },
+            {
+              "id": "c2",
+              "desc": "图表渲染出散点图",
+              "js": "chartSeries",
+              "types": [
+                "scatter"
+              ]
+            }
+          ],
+          "hints": [
+            "type 写 'scatter'。",
+            "x 和 y 轴都设成 type: 'value'。",
+            "series.data 是 [[x1,y1], [x2,y2], ...] 的形式。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "直方图近似：先分箱再画柱状图",
+          "instruction": "把风速按区间分成 5 组，统计每组天数，用柱状图显示。",
+          "code": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\nbins = [0, 10, 20, 30, 40, 100]\nlabels = ['0-10', '10-20', '20-30', '30-40', '40+']\ncounts = pd.cut(df['风速'], bins=bins, labels=labels, right=False).value_counts().reindex(labels).fillna(0).astype(int)\noption = {\n    'title': {'text': '风速分布'},\n    'xAxis': {'type': 'category', 'data': labels},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'name': '天数', 'data': counts.tolist()}]\n}",
+          "observe": "图表用 5 根柱子表示 5 个风速区间各自出现的天数。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "直方图配置为 bar 系列",
+              "expr": "('option' in globals() and isinstance(option, dict) and option.get('series') and option['series'][0].get('type') == 'bar')"
+            },
+            {
+              "id": "c2",
+              "desc": "图表渲染出柱状图",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            }
+          ],
+          "hints": [
+            "pd.cut 可以把数值分到区间里。",
+            "用 value_counts() 统计每个区间数量。",
+            "再用 ECharts 的 bar 类型显示 counts。"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "pyecharts 写法",
+          "instruction": "用 pyecharts 的 Bar 画各城市降雨量柱状图。",
+          "code": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\ncity_rain = df.groupby('城市', as_index=False)['降雨量'].sum().round(1)\nfrom pyecharts.charts import Bar\nbar = Bar().add_xaxis(city_rain['城市'].tolist()).add_yaxis('降雨量', city_rain['降雨量'].tolist())",
+          "observe": "图表区显示柱状图；pyecharts 用链式方法设置 xAxis 和 series。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "变量 bar 存在",
+              "expr": "('bar' in globals())"
+            },
+            {
+              "id": "c2",
+              "desc": "图表成功渲染",
+              "js": "chartCount",
+              "min": 1
+            }
+          ],
+          "hints": [
+            "从 pyecharts.charts 导入 Bar。",
+            "Bar().add_xaxis(...).add_yaxis(...) 可以连写。",
+            "add_xaxis 接收城市列表，add_yaxis 接收系列名和数值列表。"
+          ]
+        },
+        {
+          "id": "s6",
+          "title": "模拟 matplotlib 写法",
+          "instruction": "用模拟 matplotlib 的 plt.bar 画图，注意导入前加 !。",
+          "code": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\ncity_rain = df.groupby('城市', as_index=False)['降雨量'].sum().round(1)\n!import matplotlib.pyplot as plt\nplt.bar(city_rain['城市'].tolist(), city_rain['降雨量'].tolist())\nplt.title('各城市降雨量')\nplt.xlabel('城市')\nplt.ylabel('降雨量')\nplt.show()",
+          "observe": "同样显示一张柱状图；plt.plot 是折线、plt.bar 是柱状、plt.scatter 是散点、plt.pie 是饼图。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "图表渲染成功",
+              "js": "chartCount",
+              "min": 1
+            }
+          ],
+          "hints": [
+            "导入语句必须有 !：!import matplotlib.pyplot as plt。",
+            "用 plt.bar(x, y) 传入两个列表。",
+            "最后调用 plt.show() 触发显示。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "饼图 data 写成普通数字列表，应为 [{'name': ..., 'value': ...}]。",
+        "散点图 data 忘了写成 [[x, y], ...]。",
+        "模拟 matplotlib 导入前忘记加 ! 会提示错误。"
+      ],
+      "practice": "用模拟 matplotlib 画一张各城市平均温的柱状图，并加标题和 Y 轴名称。",
+      "passText": "认识饼图、散点图、直方图以及 pyecharts / 模拟 matplotlib 写法。",
+      "linkedTopics": [
+        "pie_chart",
+        "scatter_chart",
+        "mock_matplotlib"
+      ],
+      "quiz": {
+        "question": "在本站使用模拟 matplotlib 画图，导入语句有什么要求？",
+        "options": [
+          {
+            "text": "导入语句前要加 !，例如 !import matplotlib.pyplot as plt",
+            "correct": true,
+            "why": "模拟 matplotlib 同样用 ! 标记导入，之后照常写 plt.bar / plt.plot / plt.show()。"
+          },
+          {
+            "text": "不需要任何标记，直接 import 就行",
+            "correct": false,
+            "why": "本站没有真实 matplotlib，直接导入会报错。"
+          },
+          {
+            "text": "要先执行 pip install matplotlib",
+            "correct": false,
+            "why": "本站使用内置模拟库，不需要联网安装。"
+          }
+        ],
+        "explanation": "模拟 matplotlib 同样用 ! 标记导入，之后照常写 plt.bar / plt.plot / plt.show()。"
+      }
+    },
+    {
+      "id": "L14",
+      "chapter": "综合与结业",
+      "title": "综合案例：天气数据清洗与可视化全流程",
+      "goal": "把读取、筛选、清洗、新增列、分组聚合、标准化和双轴组合图串成完整流程。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "数据流水线",
+          "plain": "按顺序把原始数据一步步变成可用结果：读取→清洗→聚合→预处理→可视化。"
+        }
+      ],
+      "setup": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "读取并筛选北京",
+          "instruction": "筛选出北京的数据保存到 bj。",
+          "append": "bj = df[df['城市'] == '北京'].copy()\nbj.head()",
+          "observe": "bj 有 366 行，全部是北京。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "bj 有 366 行且全是北京",
+              "expr": "('bj' in globals() and int(len(bj)) == 366 and set(bj['城市']) == {'北京'})"
+            }
+          ],
+          "hints": [
+            "用 df[df['城市'] == '北京']。",
+            "结尾加 .copy() 避免修改原表警告。",
+            "保存到变量 bj。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "清洗并新增温差列",
+          "instruction": "删除平均温或降雨量缺失的行，并新增温差列。",
+          "append": "bj = bj.dropna(subset=['平均温', '降雨量'])\nbj['温差'] = bj['最高温'] - bj['最低温']",
+          "observe": "bj 行数可能略微减少；多了 温差 列。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "bj 无关键缺失且含温差列",
+              "expr": "('bj' in globals() and int(bj[['平均温', '降雨量']].isna().sum().sum()) == 0 and '温差' in list(bj.columns))"
+            }
+          ],
+          "hints": [
+            "用 bj.dropna(subset=['平均温','降雨量'])。",
+            "新增列写 bj['温差'] = bj['最高温'] - bj['最低温']。",
+            "别忘了重新赋值 bj。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "按月分组聚合",
+          "instruction": "新增月份列，并按月统计平均温和降雨量合计，保存到 monthly。",
+          "append": "bj['月份'] = bj['日期'].astype(str).str[:7]\nmonthly = bj.groupby('月份', as_index=False).agg(平均温=('平均温', 'mean'), 降雨量=('降雨量', 'sum'))\nmonthly.head()",
+          "observe": "monthly 有 12 行，每行对应一个月份，包含 平均温 和 降雨量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "monthly 为 12 行且列正确",
+              "expr": "('monthly' in globals() and int(len(monthly)) == 12 and all(c in list(monthly.columns) for c in ['月份', '平均温', '降雨量']))"
+            }
+          ],
+          "hints": [
+            "月份取日期前 7 个字符。",
+            "groupby('月份', as_index=False)。",
+            "agg 里写 平均温=('平均温','mean'), 降雨量=('降雨量','sum')。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "标准化并整理结果表",
+          "instruction": "用模拟 StandardScaler 对平均温做标准化，新增 平均温_标准化 列，整理成 result 并保留月份、平均温、平均温_标准化、降雨量。",
+          "append": "!from sklearn.preprocessing import StandardScaler\nscaler = StandardScaler()\nmonthly['平均温_标准化'] = scaler.fit_transform(monthly[['平均温']])[:, 0]\nresult = monthly[['月份', '平均温', '平均温_标准化', '降雨量']].round(3)\nresult",
+          "observe": "result 有 12 行 4 列；平均温_标准化 列均值接近 0、标准差接近 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 列名正确且标准化有效",
+              "expr": "('result' in globals() and list(result.columns) == ['月份', '平均温', '平均温_标准化', '降雨量'] and int(len(result)) == 12 and abs(float(result['平均温_标准化'].mean())) < 0.01)"
+            }
+          ],
+          "hints": [
+            "导入前有 !：!from sklearn.preprocessing import StandardScaler。",
+            "写 monthly['平均温_标准化'] = scaler.fit_transform(monthly[['平均温']])[:, 0]。",
+            "再用 monthly[[...]] 选择列并赋值给 result。"
+          ]
+        },
+        {
+          "id": "s5",
+          "title": "绘制双轴组合图",
+          "instruction": "创建 option：降雨量柱状放第二根 Y 轴，平均温折线放第一根 Y 轴。",
+          "append": "option = {\n    'title': {'text': '北京月度平均温与降雨量'},\n    'tooltip': {'trigger': 'axis'},\n    'legend': {'data': ['降雨量', '平均温']},\n    'xAxis': {'type': 'category', 'data': result['月份'].tolist()},\n    'yAxis': [\n        {'type': 'value', 'name': '平均温'},\n        {'type': 'value', 'name': '降雨量'}\n    ],\n    'series': [\n        {'name': '降雨量', 'type': 'bar', 'yAxisIndex': 1, 'data': result['降雨量'].round(2).tolist()},\n        {'name': '平均温', 'type': 'line', 'yAxisIndex': 0, 'smooth': True, 'data': result['平均温'].round(2).tolist()}\n    ]\n}",
+          "observe": "图表出现 12 个月的降雨量柱状图和平均温折线，左右两套 Y 轴。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "option 含双轴与 line + bar",
+              "expr": "('option' in globals() and isinstance(option, dict) and len(option.get('yAxis') or []) == 2 and all(t in [s.get('type') for s in (option.get('series') or [])] for t in ['bar', 'line']))"
+            },
+            {
+              "id": "c2",
+              "desc": "图表渲染成功",
+              "js": "chartSeries",
+              "types": [
+                "bar",
+                "line"
+              ]
+            }
+          ],
+          "hints": [
+            "参考第 L12 课的双轴写法。",
+            "yAxis 列表先放平均温轴，再放降雨量轴。",
+            "柱状图的 yAxisIndex 写 1，折线写 0。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "先分组再清洗缺失值，导致缺失影响统计结果。",
+        "标准化之前没有处理缺失值或没有确认列类型。",
+        "图表 x 轴使用原始 1098 个日期而不是聚合后的月份。",
+        "中间变量被覆盖，导致后续找不到来源表。"
+      ],
+      "practice": "把城市换成上海，重新完成一遍完整流程。",
+      "passText": "完成完整的数据读取→清洗→聚合→标准化→可视化流程。",
+      "linkedTopics": [
+        "comprehensive"
+      ],
+      "quiz": {
+        "question": "做一份完整的数据分析，下面哪种顺序最合理？",
+        "options": [
+          {
+            "text": "读取数据 → 筛选清洗 → 聚合统计 → 标准化 → 可视化",
+            "correct": true,
+            "why": "先把数据读进来并清洗干净，再做聚合、预处理，最后画图展示。"
+          },
+          {
+            "text": "先画图，再读取数据",
+            "correct": false,
+            "why": "没有读取到数据就没法画图。"
+          },
+          {
+            "text": "先标准化，再筛选清洗",
+            "correct": false,
+            "why": "标准化前通常要先处理缺失和范围，否则结果会受脏数据影响。"
+          }
+        ],
+        "explanation": "先把数据读进来并清洗干净，再做聚合、预处理，最后画图展示。"
+      }
+    },
+    {
+      "id": "L15",
+      "chapter": "综合与结业",
+      "title": "结业挑战：独立完成清洗任务",
+      "goal": "只给目标和验收标准，独立完成读取、筛选、清洗、聚合、预处理和组合图。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "独立完成",
+          "plain": "不再给逐步代码，需要自己决定步骤和函数；卡住时可以点提示按钮。"
+        }
+      ],
+      "setup": "",
+      "steps": [
+        {
+          "id": "s1",
+          "title": "完成清洗任务",
+          "instruction": "任务：读取 weather.csv，只保留上海数据；处理平均温或降雨量缺失；新增 温差 列；按月份统计平均温和降雨量；对平均温做标准化并新增 平均温_标准化 列；整理成 result 表（月份、平均温、平均温_标准化、降雨量）；最后创建双轴 option 图（降雨量柱状 + 平均温折线）。",
+          "code": "# 在这里写完整代码\n# 1. 先用 pandas 读取 weather.csv\n# 2. 筛选上海，处理缺失，新增温差\n# 3. 按月份聚合，再用模拟 sklearn 标准化\n# 4. 生成 result 和双轴 option",
+          "observe": "变量面板出现 result 和 option；输出区可查看 result 表格和组合图。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 是包含月份、平均温、平均温_标准化、降雨量的非空表",
+              "expr": "('result' in globals() and hasattr(result, 'columns') and all(c in list(result.columns) for c in ['月份', '平均温', '平均温_标准化', '降雨量']) and int(len(result)) > 0)"
+            },
+            {
+              "id": "c2",
+              "desc": "双轴组合图包含 bar 与 line",
+              "js": "chartSeries",
+              "types": [
+                "bar",
+                "line"
+              ]
+            }
+          ],
+          "hints": [
+            "把前面学过的步骤串起来：读取→筛选上海→dropna/fillna→新增温差→按月份分组→StandardScaler→构造 option。",
+            "标准化导入用 !from sklearn.preprocessing import StandardScaler；双轴用 yAxis 列表和 yAxisIndex。",
+            "参考 L14 的代码结构，把北京改成上海即可，注意先处理缺失再标准化。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "忘记用 ! 标记模拟 sklearn 导入。",
+        "没有先处理缺失值就做标准化，导致结果出现 NaN。",
+        "组合图只写了一个 yAxis 却用了 yAxisIndex: 1。"
+      ],
+      "practice": "完成后对比 L14 的写法，再尝试把上海换成广州。",
+      "passText": "独立完成全流程并通过验收。",
+      "linkedTopics": [
+        "comprehensive"
+      ],
+      "quiz": {
+        "question": "对上海的平均温做标准化之前，第一步应该先做什么？",
+        "options": [
+          {
+            "text": "先处理缺失值，确保用于标准化的列没有 NaN",
+            "correct": true,
+            "why": "标准化依赖均值和标准差；先 dropna 或 fillna 处理缺失，再 fit_transform 才可靠。"
+          },
+          {
+            "text": "直接 fit_transform，缺失值不影响结果",
+            "correct": false,
+            "why": "有 NaN 会导致标准化结果异常或仍为 NaN。"
+          },
+          {
+            "text": "先把平均温转成文字",
+            "correct": false,
+            "why": "标准化需要数值列，转成文字反而无法计算。"
+          }
+        ],
+        "explanation": "标准化依赖均值和标准差；先 dropna 或 fillna 处理缺失，再 fit_transform 才可靠。"
+      }
+    }
+  ]
+}

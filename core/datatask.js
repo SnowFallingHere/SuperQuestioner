@@ -932,7 +932,12 @@
 
   function currentNsKey() {
     if (DT.mode === 'random') return '__random__';
-    if (DT.mode === 'lab') return '__lab__';
+    if (DT.mode === 'lab') {
+      if (window.DataCourse && window.DataCourse.active && window.DataCourse.lesson) {
+        return 'course-' + window.DataCourse.lesson.id;
+      }
+      return '__lab__';
+    }
     var q = DT.questions && DT.questions[DT.idx];
     return q ? q.id : null;
   }
@@ -1083,10 +1088,14 @@
   }
 
   function syncHlScroll(ta, pre) {
-    // 软换行下宽度随 textarea 滚动条变化，实时同步保证两层折行一致
-    pre.style.width = ta.clientWidth + 'px';
-    pre.scrollTop = ta.scrollTop;
-    pre.scrollLeft = ta.scrollLeft;
+    // hl 层填满 wrap 左侧 gutter 之外的区域（absolute: left:44px right:0）
+    // 由 CSS 自动决定宽度；这里只同步滚动位置，保证横向滚动时两层对齐
+    if (pre) {
+      pre.style.width = '';
+      pre.style.right = '0px';
+      pre.scrollTop = ta.scrollTop;
+      pre.scrollLeft = ta.scrollLeft;
+    }
   }
 
   // 隐藏镜像层：与编辑器相同的字体/宽度/换行规则，用来测量真实折行位置
@@ -1299,12 +1308,7 @@
     var ta = $('dt-code');
     var pre = $('dt-hl');
     if (!ta || !pre) return;
-    // 让高亮层的可用宽度与 textarea 内容区一致（扣除竖向滚动条占位），避免折行位置错开
-    try {
-      var wrap = ta.parentNode;
-      var sbW = Math.max(0, (wrap ? wrap.clientWidth : 0) - 44 - ta.clientWidth);
-      pre.style.right = sbW + 'px';
-    } catch (e) {}
+    // hl 宽度完全由 CSS absolute 定位决定，JS 不写 width/right，只在 syncHlScroll 里同步滚动位置
     var showGhost = !ta.value && document.activeElement !== ta;
     if (showGhost) {
       var ghost = ghostTemplateText();
@@ -2271,6 +2275,7 @@
         setRunning(false);
         hideProgress();
         renderResult(payload);
+        if (window.DataCourse && DataCourse.active) DataCourse.onResult(payload);
       };
       DT.timer = setTimeout(function() {
         DT.onResult = null;
@@ -2288,7 +2293,7 @@
         type: 'run',
         code: code,
         files: runFiles,
-        checks: (q && q.checks) || [],
+        checks: (window.DataCourse && DataCourse.active) ? DataCourse.getPyChecks() : ((q && q.checks) || []),
         spec: DT.mode === 'random' ? (DT.spec || null) : null
       });
     }).catch(function(err) {
@@ -3317,6 +3322,7 @@
     DT.currentFiles = allLabFiles();
     $('dt-goal').innerHTML =
       '<p>自由编写 pandas / numpy / pyecharts 代码，右侧运行后即可查看表格与图表。</p>' +
+      '<p><button class="dt-primary-btn dt-course-entry-btn" onclick="window.DataCourse && DataCourse.open()">进入系统教材 →</button></p>' +
       '<p>从顶部「示例（可选）」进入示例题，或直接开始写代码。</p>' +
       '<details class="dt-lab-more">' +
       '<summary>详细说明</summary>' +
@@ -3366,6 +3372,8 @@
     $('dt-footer-status').textContent = '实验室 · 示例可选';
     renderSteps(null);
 
+    if (window.DataCourse) DataCourse.onLabHome();
+
     ensureWorker().catch(function() {});
     ensureDemoLoaded().then(function() {
       if (DT.mode === 'lab') renderSteps(null);
@@ -3382,6 +3390,7 @@
       if (!DT.questions[index]) return;
       DT.mode = 'fixed';
       DT.redoWrong = null;
+      if (window.DataCourse) DataCourse.onLeaveLab();
       renderQuestion(index);
       ensureWorker().catch(function() {});
     }).catch(function() {
@@ -3399,6 +3408,7 @@
   function openDataTaskDemo(mode) {
     DT.mode = mode === 'random' ? 'random' : 'fixed';
     DT.redoWrong = null;
+    if (window.DataCourse) DataCourse.onLeaveLab();
     document.body.classList.add('dt-open');
     if (typeof window.show === 'function') window.show('page-datatask');
     if (!DT.editorReady) { initEditor(); DT.editorReady = true; }
@@ -3457,6 +3467,41 @@
   window.dtNextQ = function() {
     if (DT.running) return;
     if (DT.idx < DT.questions.length - 1) { DT.redoWrong = null; renderQuestion(DT.idx + 1); }
+  };
+
+  // 系统教材：切换步骤代码时重置编辑器与运行结果
+  window.dtLoadCourseCode = function(code) {
+    if (DT.running) return;
+    var ta = $('dt-code');
+    if (!ta) return;
+    DT.mode = 'lab';
+    ta.value = code == null ? '' : String(code);
+    DT.hlKey = null;
+    DT.lastPayload = null;
+    DT.execCount = 0;
+    DT.errorLine = null;
+    syncGutter();
+    hideComplete();
+    restoreCompletions('__lab__');
+    renderVars();
+    refreshHighlight();
+    if (DT.worker && DT.ready) DT.worker.postMessage({ type: 'reset-ns' });
+    clearChart();
+    var tableBox = $('dt-out-table');
+    if (tableBox) tableBox.innerHTML = '<div class="dt-empty">点击「运行」后查看本步结果</div>';
+    if ($('dt-result-head')) $('dt-result-head').textContent = '输出';
+    if ($('dt-out-meta')) $('dt-out-meta').textContent = 'Out [ ]';
+    if ($('dt-stdout')) $('dt-stdout').textContent = '';
+    if ($('dt-error')) { $('dt-error').classList.add('hidden'); $('dt-error').textContent = ''; }
+    if ($('dt-jump-btn')) $('dt-jump-btn').classList.add('hidden');
+    if ($('dt-diag')) $('dt-diag').open = false;
+    if ($('dt-hint')) $('dt-hint').classList.add('hidden');
+    if ($('dt-fill-btn')) $('dt-fill-btn').classList.add('hidden');
+    if ($('dt-solution')) $('dt-solution').classList.add('hidden');
+    if ($('dt-sol-panel')) $('dt-sol-panel').classList.add('hidden');
+    setRunState('');
+    setSaveState(true);
+    if (window.dtSwitchOut) window.dtSwitchOut('table');
   };
 
   window.dtRun = dtRun;
