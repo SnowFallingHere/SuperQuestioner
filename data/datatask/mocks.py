@@ -226,10 +226,12 @@ class Binarizer:
 
 
 class OneHotEncoder:
-    def __init__(self, categories="auto", handle_unknown="error", sparse_output=False, **kwargs):
+    def __init__(self, categories="auto", drop=None, handle_unknown="error",
+                 sparse_output=False, sparse=False, **kwargs):
         self.categories = categories
+        self.drop = drop
         self.handle_unknown = handle_unknown
-        self.sparse_output = sparse_output
+        self.sparse_output = sparse_output or sparse
 
     def fit(self, X, y=None):
         arr = _as_2d_obj(X)
@@ -249,9 +251,15 @@ class OneHotEncoder:
         arr = _as_2d_obj(X)
         cols = []
         for i in range(arr.shape[1]):
-            ci = self.categories_[i]
-            for c in ci:
-                cols.append((arr[:, i] == c).astype(float))
+            ci = list(self.categories_[i])
+            known = set(ci)
+            col = arr[:, i]
+            bad = [v for v in col.tolist() if v not in known]
+            if bad and self.handle_unknown != "ignore":
+                raise ValueError("OneHotEncoder 遇到未知类别：%r" % (bad[0],))
+            cats = ci[1:] if self.drop == "first" else ci
+            for c in cats:
+                cols.append((col == c).astype(float))
         if not cols:
             return np.zeros((arr.shape[0], 0), dtype=float)
         return np.column_stack(cols)
@@ -266,7 +274,8 @@ class OneHotEncoder:
             input_features = ["x%d" % i for i in range(len(self.categories_))]
         names = []
         for feat, ci in zip(input_features, self.categories_):
-            for c in ci:
+            cats = list(ci)[1:] if self.drop == "first" else list(ci)
+            for c in cats:
                 names.append("%s_%s" % (feat, c))
         return np.asarray(names, dtype=object)
 
@@ -348,6 +357,32 @@ class LabelEncoder:
         if not hasattr(self, "classes_"):
             raise NotFittedError("LabelEncoder 尚未 fit")
         return np.asarray([self.classes_[int(i)] for i in _as_1d_list(y)], dtype=object)
+
+
+class Normalizer:
+    def __init__(self, norm="l2", copy=True):
+        self.norm = norm
+
+    def fit(self, X, y=None):
+        arr = _as_2d(X)
+        self.n_features_in_ = arr.shape[1]
+        return self
+
+    def transform(self, X):
+        arr = _as_2d(X).copy()
+        if self.norm == "l2":
+            norms = np.sqrt(np.sum(arr ** 2, axis=1, keepdims=True))
+        elif self.norm == "l1":
+            norms = np.sum(np.abs(arr), axis=1, keepdims=True)
+        elif self.norm == "max":
+            norms = np.max(np.abs(arr), axis=1, keepdims=True)
+        else:
+            raise ValueError("Normalizer 的 norm 只支持 'l1'、'l2'、'max'")
+        norms = np.where(norms == 0, 1.0, norms)
+        return arr / norms
+
+    def fit_transform(self, X, y=None):
+        return self.fit(X).transform(X)
 
 
 class SimpleImputer:
@@ -469,9 +504,193 @@ class PolynomialFeatures:
         return np.asarray(names, dtype=object)
 
 
+class PCA:
+    def __init__(self, n_components=None, whiten=False, **kwargs):
+        self.n_components = n_components
+        self.whiten = whiten
+
+    def fit(self, X, y=None):
+        arr = _as_2d(X)
+        self.mean_ = arr.mean(axis=0)
+        Xc = arr - self.mean_
+        U, S, Vt = np.linalg.svd(Xc, full_matrices=False)
+        n_samples, n_features = Xc.shape
+        self.n_features_in_ = n_features
+        n_sv = len(S)
+        ev = (S ** 2) / max(1, n_samples - 1)
+        total = float(np.sum(ev))
+        n_comp = self.n_components
+        if n_comp is None:
+            n_comp = n_sv
+        elif isinstance(n_comp, float) and 0 < n_comp < 1:
+            n_comp = int(np.ceil(n_comp * n_sv))
+        n_comp = int(n_comp)
+        if n_comp < 1 or n_comp > n_sv:
+            raise ValueError("n_components=%r 超出范围：当前数据最多可降到 %d 维" % (self.n_components, n_sv))
+        self.n_components_ = n_comp
+        self.components_ = Vt[:n_comp]
+        self.singular_values_ = S[:n_comp]
+        self.explained_variance_ = ev[:n_comp]
+        self.explained_variance_ratio_ = (ev[:n_comp] / total) if total > 0 else np.zeros(n_comp)
+        return self
+
+    def transform(self, X):
+        if not hasattr(self, "components_"):
+            raise NotFittedError("PCA 尚未 fit")
+        arr = _as_2d(X)
+        return (arr - self.mean_) @ self.components_.T
+
+    def fit_transform(self, X, y=None):
+        return self.fit(X).transform(X)
+
+    def inverse_transform(self, X):
+        if not hasattr(self, "components_"):
+            raise NotFittedError("PCA 尚未 fit")
+        return _as_2d(X) @ self.components_ + self.mean_
+
+
+class LinearDiscriminantAnalysis:
+    def __init__(self, n_components=None, solver="svd", **kwargs):
+        self.n_components = n_components
+        self.solver = solver
+
+    def fit(self, X, y):
+        arr = _as_2d(X)
+        yv = np.asarray(_as_1d_list(y))
+        if len(yv) != arr.shape[0]:
+            raise ValueError("X 和 y 的样本数不一致：%d != %d" % (arr.shape[0], len(yv)))
+        classes = _sorted_unique(yv.tolist())
+        n_features = arr.shape[1]
+        n_classes = len(classes)
+        max_comp = min(n_features, n_classes - 1)
+        if self.n_components is None:
+            n_comp = max_comp
+        else:
+            n_comp = int(self.n_components)
+        if n_comp < 1 or n_comp > max_comp:
+            raise ValueError("n_components cannot be larger than min(n_features, n_classes - 1).")
+        self.classes_ = np.asarray(classes, dtype=object)
+        self.n_features_in_ = n_features
+        overall = arr.mean(axis=0)
+        Sw = np.zeros((n_features, n_features), dtype=float)
+        Sb = np.zeros((n_features, n_features), dtype=float)
+        for c in classes:
+            mask = yv == c
+            if not np.any(mask):
+                continue
+            Xc = arr[mask]
+            mc = Xc.mean(axis=0)
+            diff = Xc - mc
+            Sw += diff.T @ diff
+            d = (mc - overall).reshape(-1, 1)
+            Sb += int(np.sum(mask)) * (d @ d.T)
+        Sw = Sw + np.eye(n_features) * 1e-6
+        try:
+            M = np.linalg.solve(Sw, Sb)
+        except Exception:
+            M = np.linalg.pinv(Sw) @ Sb
+        eigvals, eigvecs = np.linalg.eig(M)
+        order = np.argsort(eigvals.real)[::-1]
+        eigvals = eigvals.real[order]
+        eigvecs = eigvecs.real[:, order]
+        self.scalings_ = eigvecs[:, :n_comp]
+        ev_pos = np.maximum(eigvals[:n_comp], 0)
+        total = float(np.sum(ev_pos))
+        self.explained_variance_ratio_ = ev_pos / total if total > 0 else np.zeros(n_comp)
+        self.n_components_ = n_comp
+        return self
+
+    def transform(self, X):
+        if not hasattr(self, "scalings_"):
+            raise NotFittedError("LDA 尚未 fit")
+        return _as_2d(X) @ self.scalings_
+
+    def fit_transform(self, X, y=None):
+        if y is None:
+            raise ValueError("LDA 是有监督降维，fit_transform 必须同时传入 X 和 y")
+        return self.fit(X, y).transform(X)
+
+
+# ============================================================
+# 模拟 sklearn.datasets（少量内置示例数据，供教学使用）
+# ============================================================
+
+class _Bunch(dict):
+    def __getattr__(self, key):
+        try:
+            return self[key]
+        except KeyError:
+            raise AttributeError(key)
+
+    def __setattr__(self, key, value):
+        self[key] = value
+
+
+def _make_toy_dataset(seed, n_samples, n_features, n_classes, feature_names, target_names):
+    rng = np.random.default_rng(seed)
+    per = n_samples // n_classes
+    xs = []
+    ys = []
+    for ci in range(n_classes):
+        center = np.linspace(-2.0 + ci * 1.5, 2.0 + ci * 1.5, n_features)
+        block = rng.normal(loc=center, scale=0.55, size=(per, n_features))
+        xs.append(block)
+        ys.extend([ci] * per)
+    data = np.vstack(xs)
+    # 若不能整除，补足余数样本
+    while data.shape[0] < n_samples:
+        data = np.vstack([data, data[:1] + rng.normal(0, 0.05, size=(1, n_features))])
+        ys.append(int(rng.integers(0, n_classes)))
+    return np.round(data, 3), np.asarray(ys[:n_samples], dtype=int)
+
+
+def _load_toy(seed, n_samples, n_features, n_classes, feature_names, target_names, desc, return_X_y=False):
+    data, target = _make_toy_dataset(seed, n_samples, n_features, n_classes, feature_names, target_names)
+    if return_X_y:
+        return data, target
+    return _Bunch(
+        data=data,
+        target=target,
+        feature_names=list(feature_names),
+        target_names=list(target_names),
+        DESCR=desc,
+    )
+
+
+def load_iris(return_X_y=False):
+    return _load_toy(
+        7, 45, 4, 3,
+        ["sepal length (cm)", "sepal width (cm)", "petal length (cm)", "petal width (cm)"],
+        ["setosa", "versicolor", "virginica"],
+        "模拟鸢尾花数据集（教学用小型数据）：3 类，每类 15 个样本，4 个特征。",
+        return_X_y,
+    )
+
+
+def load_wine(return_X_y=False):
+    return _load_toy(
+        13, 54, 5, 3,
+        ["alcohol", "malic_acid", "ash", "alcalinity_of_ash", "color_intensity"],
+        ["class_0", "class_1", "class_2"],
+        "模拟葡萄酒数据集（教学用小型数据）：3 类，每类 18 个样本，5 个特征。",
+        return_X_y,
+    )
+
+
+def load_breast_cancer(return_X_y=False):
+    return _load_toy(
+        21, 40, 4, 2,
+        ["mean radius", "mean texture", "mean perimeter", "mean area"],
+        ["malignant", "benign"],
+        "模拟乳腺癌数据集（教学用小型数据）：2 类，每类 20 个样本，4 个特征。",
+        return_X_y,
+    )
+
+
 _SK_SUPPORTED = [
-    "StandardScaler", "MinMaxScaler", "MaxAbsScaler", "RobustScaler", "Binarizer",
-    "PolynomialFeatures", "OneHotEncoder", "OrdinalEncoder", "LabelEncoder", "SimpleImputer"
+    "StandardScaler", "MinMaxScaler", "MaxAbsScaler", "RobustScaler", "Normalizer",
+    "Binarizer", "PolynomialFeatures", "OneHotEncoder", "OrdinalEncoder",
+    "LabelEncoder", "SimpleImputer"
 ]
 _SKLEARN_PREPROCESSING = {}
 for _name in _SK_SUPPORTED:
@@ -479,12 +698,15 @@ for _name in _SK_SUPPORTED:
 
 _sk_root = types.ModuleType("sklearn")
 _sk_pre = types.ModuleType("sklearn.preprocessing")
-_sk_root._dt_mock = True
-_sk_pre._dt_mock = True
+_sk_dec = types.ModuleType("sklearn.decomposition")
+_sk_da = types.ModuleType("sklearn.discriminant_analysis")
+_sk_ds = types.ModuleType("sklearn.datasets")
+for _m in (_sk_root, _sk_pre, _sk_dec, _sk_da, _sk_ds):
+    _m._dt_mock = True
 
 
 def _sk_root_getattr(name):
-    raise AttributeError("模拟 sklearn 仅支持 preprocessing 模块，未支持属性：%s" % name)
+    raise AttributeError("模拟 sklearn 支持 preprocessing / decomposition / discriminant_analysis / datasets，未支持属性：%s" % name)
 
 
 def _sk_pre_getattr(name):
@@ -493,9 +715,20 @@ def _sk_pre_getattr(name):
 
 for _name, _cls in _SKLEARN_PREPROCESSING.items():
     setattr(_sk_pre, _name, _cls)
+setattr(_sk_dec, "PCA", PCA)
+setattr(_sk_da, "LinearDiscriminantAnalysis", LinearDiscriminantAnalysis)
+setattr(_sk_ds, "load_iris", load_iris)
+setattr(_sk_ds, "load_wine", load_wine)
+setattr(_sk_ds, "load_breast_cancer", load_breast_cancer)
 _sk_root.preprocessing = _sk_pre
+_sk_root.decomposition = _sk_dec
+_sk_root.discriminant_analysis = _sk_da
+_sk_root.datasets = _sk_ds
 _sk_root.__getattr__ = _sk_root_getattr
 _sk_pre.__getattr__ = _sk_pre_getattr
+_sk_dec.__getattr__ = lambda name: (_ for _ in ()).throw(AttributeError("模拟 sklearn.decomposition 暂不支持：%s（支持：PCA）" % name))
+_sk_da.__getattr__ = lambda name: (_ for _ in ()).throw(AttributeError("模拟 sklearn.discriminant_analysis 暂不支持：%s（支持：LinearDiscriminantAnalysis）" % name))
+_sk_ds.__getattr__ = lambda name: (_ for _ in ()).throw(AttributeError("模拟 sklearn.datasets 暂不支持：%s（支持：load_iris / load_wine / load_breast_cancer）" % name))
 
 
 # ============================================================
@@ -773,15 +1006,141 @@ def _mpl_add_hist(fig, args, kwargs):
     return entry
 
 
+def _mpl_add_stackplot(fig, args, kwargs):
+    if len(args) < 2:
+        raise ValueError("stackplot 需要 x 和至少一组 y 数据")
+    x = _to_list(args[0])
+    ys = args[1:]
+    labels = kwargs.get("labels")
+    labels = _to_list(labels) if labels is not None else []
+    colors = kwargs.get("colors")
+    colors = _to_list(colors) if colors is not None else []
+    for i, y in enumerate(ys):
+        entry = {
+            "kind": "line",
+            "x": x,
+            "y": _to_list(y),
+            "stack": "total",
+            "areaStyle": {"opacity": 0.45},
+        }
+        if i < len(labels):
+            entry["name"] = str(labels[i])
+        if i < len(colors):
+            entry["color"] = colors[i]
+        entry.update(_mpl_style({k: v for k, v in kwargs.items() if k not in ("labels", "colors")}))
+        fig.series.append(entry)
+    return fig.series[-1]
+
+
+def _mpl_add_boxplot(fig, args, kwargs):
+    if not args:
+        raise ValueError("boxplot 需要数据参数")
+    data = args[0]
+    if isinstance(data, pd.DataFrame):
+        datasets = [data.iloc[:, j] for j in range(data.shape[1])]
+    elif isinstance(data, np.ndarray) and data.ndim == 2:
+        datasets = [data[:, j] for j in range(data.shape[1])]
+    elif isinstance(data, (list, tuple)):
+        if data and isinstance(data[0], (list, tuple, np.ndarray, pd.Series, pd.DataFrame)):
+            datasets = list(data)
+        else:
+            datasets = [data]
+    else:
+        datasets = [data]
+    box = []
+    labels = []
+    for i, d in enumerate(datasets):
+        arr = np.asarray(_to_list(d), dtype=float)
+        arr = arr[~np.isnan(arr)]
+        if len(arr) == 0:
+            continue
+        q1, med, q3 = np.percentile(arr, [25, 50, 75])
+        box.append([float(np.min(arr)), float(q1), float(med), float(q3), float(np.max(arr))])
+        labels.append(str(i + 1))
+    entry = {"kind": "boxplot", "box": box, "x": labels, "y": [b[2] for b in box]}
+    entry.update(_mpl_style(kwargs))
+    fig.series.append(entry)
+    return entry
+
+
+def _mpl_add_imshow(fig, args, kwargs):
+    if not args:
+        raise ValueError("imshow 需要二维数据")
+    mat = _to_matrix(args[0])
+    if not mat or not isinstance(mat[0], list):
+        raise ValueError("imshow 需要二维数组（几行几列）")
+    entry = {"kind": "heatmap", "matrix": mat}
+    if kwargs.get("cmap") is not None:
+        entry["cmap"] = str(kwargs.get("cmap"))
+    fig.series.append(entry)
+    return entry
+
+
 def _mpl_figure(*args, **kwargs):
     return _mpl_new_figure()
 
 
+class _MockAxesGrid:
+    def __init__(self, axes, nrows, ncols):
+        self._axes = axes
+        self.nrows = nrows
+        self.ncols = ncols
+
+    def __getitem__(self, key):
+        if self.nrows == 1:
+            return self._axes[0][key]
+        if self.ncols == 1:
+            return self._axes[key][0]
+        return self._axes[key]
+
+    @property
+    def flat(self):
+        return [ax for row in self._axes for ax in row]
+
+
 def _mpl_subplots(nrows=1, ncols=1, **kwargs):
-    if int(nrows) * int(ncols) != 1:
-        raise NotImplementedError("模拟 matplotlib 仅支持单子图二维绘图（subplots(1, 1)）")
+    nrows = int(nrows)
+    ncols = int(ncols)
+    grid = []
+    for _i in range(nrows):
+        row = []
+        for _j in range(ncols):
+            fig = _mpl_new_figure()
+            row.append(fig.axes)
+        grid.append(row)
+    dummy = _mpl_new_figure()
+    if nrows == 1 and ncols == 1:
+        return dummy, grid[0][0]
+    return dummy, _MockAxesGrid(grid, nrows, ncols)
+
+
+def _mpl_subplot(*args, **kwargs):
+    if len(args) == 1:
+        code = int(args[0])
+        nrows = code // 100
+        ncols = (code // 10) % 10
+        idx = code % 10
+    else:
+        nrows, ncols, idx = [int(a) for a in args[:3]]
     fig = _mpl_new_figure()
-    return fig, fig.axes
+    return fig.axes
+
+
+def _mpl_subplot2grid(*args, **kwargs):
+    fig = _mpl_new_figure()
+    return fig.axes
+
+
+def _mpl_stackplot(*args, **kwargs):
+    return _mpl_add_stackplot(_mpl_current_figure(), args, kwargs)
+
+
+def _mpl_boxplot(*args, **kwargs):
+    return _mpl_add_boxplot(_mpl_current_figure(), args, kwargs)
+
+
+def _mpl_imshow(*args, **kwargs):
+    return _mpl_add_imshow(_mpl_current_figure(), args, kwargs)
 
 
 def _mpl_plot(*args, **kwargs):
@@ -828,16 +1187,18 @@ def _mpl_grid(visible=True, **kwargs):
     _mpl_current_figure().grid = bool(visible)
 
 
-def _mpl_xticks(ticks, labels=None, **kwargs):
+def _mpl_xticks(ticks=None, labels=None, **kwargs):
     fig = _mpl_current_figure()
-    fig.xticks = _to_list(ticks)
-    fig.xticklabels = _to_list(labels) if labels is not None else None
+    if ticks is not None:
+        fig.xticks = _to_list(ticks)
+        fig.xticklabels = _to_list(labels) if labels is not None else None
 
 
-def _mpl_yticks(ticks, labels=None, **kwargs):
+def _mpl_yticks(ticks=None, labels=None, **kwargs):
     fig = _mpl_current_figure()
-    fig.yticks = _to_list(ticks)
-    fig.yticklabels = _to_list(labels) if labels is not None else None
+    if ticks is not None:
+        fig.yticks = _to_list(ticks)
+        fig.yticklabels = _to_list(labels) if labels is not None else None
 
 
 def _mpl_xlim(left=None, right=None, **kwargs):
@@ -864,25 +1225,38 @@ def _mpl_axis(*args, **kwargs):
     return None
 
 
+def _mpl_close(*args, **kwargs):
+    return None
+
+
+def _mpl_colorbar(*args, **kwargs):
+    return None
+
+
 _MPL_SUPPORTED = [
-    "figure", "subplots", "plot", "bar", "barh", "scatter", "pie", "hist",
+    "figure", "subplots", "subplot", "subplot2grid", "plot", "bar", "barh",
+    "scatter", "pie", "hist", "stackplot", "boxplot", "imshow",
     "title", "xlabel", "ylabel", "legend", "grid", "xticks", "yticks",
-    "xlim", "ylim", "tight_layout", "show", "savefig"
+    "xlim", "ylim", "tight_layout", "show", "savefig", "colorbar", "close"
 ]
 _MPL_FUNCS = {
-    "figure": _mpl_figure, "subplots": _mpl_subplots, "plot": _mpl_plot,
+    "figure": _mpl_figure, "subplots": _mpl_subplots, "subplot": _mpl_subplot,
+    "subplot2grid": _mpl_subplot2grid, "plot": _mpl_plot,
     "bar": _mpl_bar, "barh": _mpl_barh, "scatter": _mpl_scatter,
-    "pie": _mpl_pie, "hist": _mpl_hist, "title": _mpl_title,
+    "pie": _mpl_pie, "hist": _mpl_hist, "stackplot": _mpl_stackplot,
+    "boxplot": _mpl_boxplot, "imshow": _mpl_imshow, "title": _mpl_title,
     "xlabel": _mpl_xlabel, "ylabel": _mpl_ylabel, "legend": _mpl_legend,
     "grid": _mpl_grid, "xticks": _mpl_xticks, "yticks": _mpl_yticks,
     "xlim": _mpl_xlim, "ylim": _mpl_ylim, "tight_layout": _mpl_tight_layout,
     "show": _mpl_show, "savefig": _mpl_savefig, "axis": _mpl_axis,
+    "colorbar": _mpl_colorbar, "close": _mpl_close,
 }
 
 _mpl_root = types.ModuleType("matplotlib")
 _mpl_py = types.ModuleType("matplotlib.pyplot")
 _mpl_root._dt_mock = True
 _mpl_py._dt_mock = True
+_mpl_py.rcParams = {}
 
 
 def _mpl_py_getattr(name):
@@ -920,6 +1294,48 @@ def _mpl_fig_to_option(fig):
         if title:
             opt["title"] = title
         return opt
+    if all(k == "heatmap" for k in kinds):
+        s = fig.series[0]
+        mat = s.get("matrix") or []
+        rows = len(mat)
+        cols = len(mat[0]) if rows else 0
+        data = []
+        vals = []
+        for i in range(rows):
+            for j in range(cols):
+                v = mat[i][j]
+                data.append([j, i, v])
+                if isinstance(v, (int, float)) and not (isinstance(v, float) and v != v):
+                    vals.append(v)
+        opt = {
+            "xAxis": {"type": "category", "data": [str(j) for j in range(cols)], "name": fig.xlabel or ""},
+            "yAxis": {"type": "category", "data": [str(i) for i in range(rows)], "name": fig.ylabel or ""},
+            "visualMap": {
+                "min": min(vals) if vals else 0,
+                "max": max(vals) if vals else 1,
+                "calculable": True,
+                "orient": "horizontal",
+                "left": "center",
+                "bottom": 0,
+            },
+            "series": [{"type": "heatmap", "name": s.get("name") or "热力图", "data": data,
+                        "label": {"show": True}}],
+        }
+        tooltip = {"trigger": "item"}
+        opt["tooltip"] = tooltip
+        if title:
+            opt["title"] = title
+        return opt
+    if all(k == "boxplot" for k in kinds):
+        s = fig.series[0]
+        opt = {
+            "xAxis": {"type": "category", "data": s.get("x", []), "name": fig.xlabel or ""},
+            "yAxis": {"type": "value", "name": fig.ylabel or ""},
+            "series": [{"type": "boxplot", "name": s.get("name") or "箱线图", "data": s.get("box", [])}],
+        }
+        if title:
+            opt["title"] = title
+        return opt
     all_scatter = all(k == "scatter" for k in kinds)
     horizontal = any(s.get("horizontal") for s in fig.series)
     series = []
@@ -944,6 +1360,10 @@ def _mpl_fig_to_option(fig):
             item["lineStyle"] = dict(item.get("lineStyle") or {}, type=s.get("linestyle"))
         if s.get("size") is not None:
             item["symbolSize"] = s.get("size")
+        if s.get("stack"):
+            item["stack"] = s.get("stack")
+        if s.get("areaStyle"):
+            item["areaStyle"] = s.get("areaStyle")
         series.append(item)
     opt = {"series": series}
     if title:
@@ -1000,7 +1420,11 @@ def _dt_mock_get_charts():
 
 def _dt_mock_reset():
     global _DT_MOCK_FIGURES, _DT_MOCK_CURRENT
-    for name in ("sklearn", "sklearn.preprocessing", "matplotlib", "matplotlib.pyplot"):
+    for name in (
+        "sklearn", "sklearn.preprocessing", "sklearn.decomposition",
+        "sklearn.discriminant_analysis", "sklearn.datasets",
+        "matplotlib", "matplotlib.pyplot",
+    ):
         mod = sys.modules.get(name)
         if mod is not None and getattr(mod, "_dt_mock", False):
             try:
@@ -1033,6 +1457,9 @@ def _dt_mock_prepare(src):
     if need_sk:
         sys.modules["sklearn"] = _sk_root
         sys.modules["sklearn.preprocessing"] = _sk_pre
+        sys.modules["sklearn.decomposition"] = _sk_dec
+        sys.modules["sklearn.discriminant_analysis"] = _sk_da
+        sys.modules["sklearn.datasets"] = _sk_ds
     if need_mpl:
         sys.modules["matplotlib"] = _mpl_root
         sys.modules["matplotlib.pyplot"] = _mpl_py

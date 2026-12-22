@@ -71,7 +71,85 @@
     { k: 'yAxisIndex', text: '`yAxisIndex` 指定系列使用第几根 Y 轴：0 表示第一根，1 表示第二根。' },
     { k: '!import matplotlib', text: '`!import matplotlib.pyplot as plt` 使用模拟 matplotlib 进行二维绘图。' },
     { k: 'plt.', text: '模拟 matplotlib：`plt.plot` 折线、`plt.bar` 柱状、`plt.scatter` 散点、`plt.pie` 饼图。' },
-    { k: 'pyecharts', text: 'pyecharts 用链式方法画图：`Bar().add_xaxis(...).add_yaxis(...)`。' }
+    { k: 'pyecharts', text: 'pyecharts 用链式方法画图：`Bar().add_xaxis(...).add_yaxis(...)`。' },
+    { k: 'import numpy as np', text: '`import numpy as np` 导入 NumPy，后面用 `np.` 调用数组函数。' },
+    { k: 'np.array', text: '`np.array(列表)` 把列表（可嵌套）变成 NumPy 数组；二维数组就是列表套列表。' },
+    { k: 'np.zeros', text: '`np.zeros((行, 列), dtype=int)` 生成全 0 数组，形状参数必须是一个元组。' },
+    { k: 'np.ones', text: '`np.ones((行, 列))` 生成全 1 数组，默认是 float64。' },
+    { k: 'np.eye', text: '`np.eye(n)` 生成单位阵：主对角线 1，其余 0；第三个参数 k 控制对角线偏移。' },
+    { k: 'np.full', text: '`np.full((行, 列), 值)` 生成指定形状、全部填同一个值的数组。' },
+    { k: 'arange', text: '`np.arange(起点, 终点, 步长)` 按步长生成数组，前闭后开，不包含终点。' },
+    { k: 'linspace', text: '`np.linspace(起点, 终点, 个数)` 按个数等间隔取数，默认包含终点。' },
+    { k: 'logspace', text: '`np.logspace(起点指数, 终点指数, 个数)` 生成 10 的幂次，是等比数列。' },
+    { k: 'np.random', text: '`np.random` 生成随机数组：seed 固定种子，randint 随机整数，rand/randn 均匀/正态，normal/uniform/binomial/poisson 按分布生成。' },
+    { k: 'size=', text: '`size=(行, 列)` 指定随机数组的形状；size=10 生成 10 个数，不写 size 只生成一个数。' },
+    { k: '.reshape', text: '`.reshape(行, 列)` 改变数组形状但元素总数不变；`.reshape(-1)` 自动算长度并拉平。' },
+    { k: '.T', text: '`.T` 是转置：行变列、列变行。' },
+    { k: '@', text: '`@` 是矩阵乘法；左矩阵列数必须等于右矩阵行数。`*` 才是逐元素相乘。' },
+    { k: 'np.dot', text: '`np.dot(A, B)` 或 `A @ B` 做矩阵乘法，和逐元素相乘 `A * B` 不同。' },
+    { k: 'a[:,', text: '`a[:, 0]` 取所有行的第 0 列；冒号表示“这一维全要”，结果是一维数组。' },
+    { k: 'a[[', text: '`a[[0, 2]]` 取出指定行；`a[[0, 2], [0, 2]]` 按位置配对取元素，不是子矩阵。' },
+    { k: 'np.ix_', text: '`np.ix_([行列表], [列列表])` 生成行列索引，用来取指定行列的子矩阵。' },
+    { k: 'np.sort', text: '`np.sort(数组, axis=)` 返回排好序的新数组；axis=0 每列排，axis=1 每行排。' },
+    { k: 'argsort', text: '`np.argsort` 返回排序后的原下标；`arr[np.argsort(arr)]` 等价于排序。' },
+    { k: 'np.unique', text: '`np.unique(数组)` 去重并返回唯一值；`return_counts=True` 同时返回每个值出现次数。' },
+    { k: 'np.where', text: '`np.where(条件, 值1, 值2)` 条件为 True 取值1，否则取值2；只传条件时返回满足条件的下标。' },
+    { k: 'isnan', text: '`np.isnan(数组)` 判断哪些位置是缺失值 NaN；不能用 `== np.nan`。' },
+    { k: 'nansum', text: '`np.nansum(数组)` 忽略 NaN 求和；`np.nanmean` 忽略 NaN 求均值。' },
+    { k: 'np.save', text: '`np.save(\'文件名\', 数组)` 保存成 .npy（自动加后缀）；`np.load(\'文件名.npy\')` 读回。' },
+    { k: 'pd.Series', text: '`pd.Series(数据, index=索引, name=名字)` 创建带索引的一列数据。' },
+    { k: 'pd.DataFrame', text: '`pd.DataFrame(字典或数组, index=行名, columns=列名)` 创建二维表格。' },
+    { k: '.loc', text: '`.loc[行标签, 列标签]` 按标签取数据；切片包含结束标签，如 `df.loc[1:3]` 包含 3。' },
+    { k: '.iloc', text: '`.iloc[行号, 列号]` 按位置取数据；切片不包含结束位置，如 `df.iloc[0:2]` 只取 0、1 行。' },
+    { k: '.at[', text: '`.at[行标签, 列标签]` 取单个值；`.iat[行号, 列号]` 按位置取单个值。' },
+    { k: '.query(', text: '`.query("条件")` 用接近自然语言的字符串筛选行，例如 `df.query("城市 == \'北京\'")`。' },
+    { k: '.isin(', text: '`.isin([值1, 值2])` 判断是否在列表中；前面加 `~` 表示取反。' },
+    { k: '.between(', text: '`.between(左, 右)` 判断是否在区间内，两端都包含。' },
+    { k: '.rename(', text: '`.rename(columns={\'旧名\': \'新名\'})` 重命名列，默认返回新表。' },
+    { k: '.drop(columns=', text: '`.drop(columns=[...])` 删除列；`.drop(index=[...])` 删除行，默认返回新表。' },
+    { k: '.sort_values', text: '`.sort_values(\'列\', ascending=False)` 排序；多列用列表，ascending 传对应 True/False 列表。' },
+    { k: '.reset_index', text: '`.reset_index(drop=True)` 把行索引重置为 0,1,2…，drop=True 不保留旧索引列。' },
+    { k: '.drop_duplicates', text: '`.drop_duplicates(subset=[\'列\'])` 删除完全重复的行，subset 指定按哪些列判重。' },
+    { k: 'groupby', text: '`groupby(\'列\')` 先按列分组，后面必须接 sum/mean/count 等聚合函数。' },
+    { k: '.agg(', text: '`.agg(新列=(\'原列\', \'统计方法\'))` 命名聚合，一次计算多个指标。' },
+    { k: 'pivot_table', text: '`pivot_table(index, columns, values, aggfunc)` 生成透视表：行、列、值三要素再聚合。' },
+    { k: 'pd.merge', text: '`pd.merge(左表, 右表, on=\'公共列\', how=\'inner/left/right/outer\')` 按公共列横向合并两张表。' },
+    { k: 'pd.concat', text: '`pd.concat([表1, 表2], axis=0/1)` 拼接表；axis=0 上下拼，axis=1 左右拼。' },
+    { k: '.corr()', text: '`.corr()` 计算相关系数矩阵：接近 1 强正相关，接近 -1 强负相关，接近 0 线性无关。' },
+    { k: 'value_counts', text: '`.value_counts()` 统计每个类别出现次数，默认按次数从多到少排列。' },
+    { k: 'idxmax', text: '`.idxmax()` 返回最大值所在行的索引标签；配合 `.loc[标签, \'列\']` 取对应行信息。' },
+    { k: 'to_csv', text: '`.to_csv(\'文件.csv\', index=False, encoding=\'utf-8-sig\')` 保存 CSV，index=False 不写行号。' },
+    { k: 'to_numeric', text: '`pd.to_numeric(列, errors=\'coerce\')` 转数值，转不动的坏值变成 NaN。' },
+    { k: '.str.', text: '`.str` 是文本列访问器：`.str.strip()` 去空格、`.str.replace()` 替换、`.str.contains()` 判断包含。' },
+    { k: '.apply(', text: '`.apply(函数)` 对每个元素/每行应用函数；简单运算优先用整列向量化运算。' },
+    { k: '.map(', text: '`.map(字典或函数)` 把每个值替换/映射成新值。' },
+    { k: '.assign(', text: '`.assign(新列=计算)` 返回带新列的新表，不修改原表。' },
+    { k: 'plt.figure', text: '`plt.figure(figsize=(宽, 高), dpi=100)` 新建一张画布；每次调用 figure 都是独立画布。' },
+    { k: 'plt.plot', text: '`plt.plot(x, y, color=, linewidth=, marker=, label=)` 画折线图，label 配合 plt.legend() 显示图例。' },
+    { k: 'plt.scatter', text: '`plt.scatter(x, y, s=, c=, alpha=, label=)` 画散点图；s 控制点大小，可传列表做气泡图。' },
+    { k: 'plt.bar', text: '`plt.bar(x, height, width=, bottom=, label=)` 画柱状图；加 bottom 变成堆叠柱状图。' },
+    { k: 'plt.barh', text: '`plt.barh(y标签, 宽度)` 画横向柱状图。' },
+    { k: 'plt.pie', text: '`plt.pie(数据, labels=, autopct=\'%.1f%%\', explode=)` 画饼图，自动计算每块占比。' },
+    { k: 'plt.hist', text: '`plt.hist(数据, bins=组数或区间列表)` 画直方图看分布。' },
+    { k: 'plt.stackplot', text: '`plt.stackplot(x, y1, y2, ..., labels=)` 画堆积图，多组数据从下往上一层层叠起来。' },
+    { k: 'plt.boxplot', text: '`plt.boxplot([组1, 组2], labels=)` 画箱线图，看中位数、四分位数和异常值。' },
+    { k: 'plt.imshow', text: '`plt.imshow(二维矩阵, cmap=\'Blues\')` 画热力图，配合 plt.colorbar() 显示颜色条。' },
+    { k: 'plt.subplots', text: '`fig, ax = plt.subplots(行, 列)` 一次创建多张子图，用 `ax[行][列]` 定位。' },
+    { k: 'plt.subplot', text: '`plt.subplot(行, 列, 序号)` 或 `plt.subplot(221)` 切换到某个子图位置画图。' },
+    { k: 'plt.legend', text: '`plt.legend()` 显示图例；需要先在 plot/bar/scatter 里写 label。' },
+    { k: 'xticks', text: '`plt.xticks(刻度, 标签, rotation=45)` 设置横轴刻度与文字，rotation 旋转文字防重叠。' },
+    { k: 'ylim', text: '`plt.ylim(下界, 上界)` 固定 y 轴显示范围。' },
+    { k: 'savefig', text: '`plt.savefig(\'图片.png\', dpi=300)` 保存图片，必须在 plt.show() 之前调用。' },
+    { k: 'rcParams', text: '`plt.rcParams[\'font.family\']=\'simhei\'` 设置中文字体；`axes.unicode_minus=False` 让负号正常显示。' },
+    { k: 'load_wine', text: '`load_wine()` / `load_iris()` / `load_breast_cancer()` 加载 sklearn 示例数据集，返回 data、target、feature_names 等字段。' },
+    { k: 'datasets', text: '`sklearn.datasets` 提供示例数据集；`return_X_y=True` 直接返回 (data, target) 两个数组。' },
+    { k: 'PCA', text: '`PCA(n_components=k)` 无监督降维：先标准化，再 fit_transform(X)，结果有 k 列。' },
+    { k: 'explained_variance_ratio_', text: '`explained_variance_ratio_` 每个主成分解释的方差比例，累加越接近 1 保留信息越多。' },
+    { k: 'LDA', text: '`LDA(n_components=k)` 有监督降维，必须传 X 和 y；k 最大为 类别数-1。' },
+    { k: 'get_dummies', text: '`pd.get_dummies(df[[\'列\']], prefix=\'前缀\', dtype=int)` 是 pandas 的独热编码快捷写法。' },
+    { k: 'sparse_output', text: '`OneHotEncoder(sparse_output=False)` 让编码结果返回普通数组；旧版本 sklearn 写 `sparse=False`。' },
+    { k: "drop='first'", text: '`OneHotEncoder(drop=\'first\')` 每个类别删掉第一列，避免哑变量陷阱。' },
+    { k: 'Normalizer', text: '`Normalizer(norm=\'l2\')` 按行缩放，让每一行向量的长度为 1。' }
   ];
 
   function loadCourse() {
@@ -392,8 +470,8 @@
     var doneLessons = 0;
     (DC.course.lessons || []).forEach(function(l) { if (isLessonCompleted(l)) doneLessons++; });
     if (DC.home) {
-      if (title) title.textContent = DC.course ? DC.course.title : '数据清洗交互教材';
-      if (sub) sub.textContent = '从导入数据开始，一步步学会清洗、预处理和可视化';
+      if (title) title.textContent = DC.course ? DC.course.title : '数据分析交互教材';
+      if (sub) sub.textContent = '从 NumPy 数组开始，一步步学会 Pandas、绘图、数据质量和预处理';
       if (dots) dots.innerHTML = '';
       if (meta) meta.textContent = '已完成 ' + doneLessons + ' / ' + totalLessons + ' 课';
     } else if (DC.lesson) {
@@ -425,9 +503,9 @@
     DC.course.lessons.forEach(function(l) { if (isLessonCompleted(l)) doneLessons++; });
     var html =
       '<div class="course-home-card">' +
-        '<div class="course-home-kicker">从 0 开始 · 手把手带练</div>' +
-        '<h2>数据清洗交互教材</h2>' +
-        '<p>不用先学完 pandas。每一课只做一小步：先看解释，再自己输入一行，运行后看结果；卡住了有提示，做完有小测。</p>' +
+        '<div class="course-home-kicker">从 NumPy 开始 · 手把手带练</div>' +
+        '<h2>数据分析交互教材</h2>' +
+        '<p>不需要先学 Python 基础语法。从 NumPy 数组开始，按考试代码模版的顺序把 Pandas、Matplotlib、数据质量和预处理串起来：每一课只看懂一小步、自己输入一行、运行看结果；卡住了有三级提示，做完有小测。</p>' +
         '<div class="course-home-progress">已完成 ' + doneLessons + ' / ' + totalLessons + ' 课 · 进度可导出为 JSON</div>' +
       '</div>';
     (DC.course.chapters || []).forEach(function(ch) {
@@ -457,13 +535,14 @@
     if (!code) return [];
     var out = [];
     var seen = {};
-    CODE_GLOSSARY.forEach(function(item) {
-      if (seen[item.k]) return;
+    for (var i = 0; i < CODE_GLOSSARY.length && out.length < 8; i++) {
+      var item = CODE_GLOSSARY[i];
+      if (seen[item.k]) continue;
       if (code.indexOf(item.k) >= 0) {
         seen[item.k] = 1;
         out.push(item);
       }
-    });
+    }
     return out;
   }
 
