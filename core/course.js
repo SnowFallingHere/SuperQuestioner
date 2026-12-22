@@ -29,6 +29,16 @@
     return esc(s).replace(/`([^`]+)`/g, '<code class="coach-inline-code">$1</code>');
   }
   function CP() { return window.CourseProgress; }
+  function isMobileView() {
+    try {
+      if (window.matchMedia) return window.matchMedia('(max-width: 860px)').matches;
+    } catch (e) {}
+    return (window.innerWidth || 1280) <= 860;
+  }
+  function autoDrawerFor(step) {
+    if (!step || isMobileView()) return null;
+    return (step.show === 'vars' || step.show === 'preview') ? step.show : null;
+  }
 
   var CODE_GLOSSARY = [
     { k: 'import pandas as pd', text: '`import` 把 pandas 工具箱引入；`as pd` 给它起短名字 pd，后面写 pd 就等于 pandas。' },
@@ -685,12 +695,9 @@
       '</details>';
 
     coach.innerHTML = html;
-    // 步骤自带面板提示时自动展开
-    if (step.show === 'vars' || step.show === 'preview') {
-      DC.drawer = step.show;
-      if (step.show === 'preview' && lesson.dataset && window.dtPreviewFile) {
-        window.dtPreviewFile(lesson.dataset);
-      }
+    // 数据预览按需加载数据，但是否自动展开抽屉由进入步骤时决定，避免每次 render 都强行打开
+    if (step.show === 'preview' && lesson.dataset && window.dtPreviewFile) {
+      window.dtPreviewFile(lesson.dataset);
     }
     syncDrawer();
   }
@@ -734,7 +741,7 @@
     DC.lastError = '';
     DC.quizPicked = null;
     var step = steps[idx];
-    DC.drawer = (step && (step.show === 'vars' || step.show === 'preview')) ? step.show : null;
+    DC.drawer = autoDrawerFor(step);
     var code = initialCodeFor(lesson, idx);
     if (window.dtLoadCourseCode) window.dtLoadCourseCode(code);
     if (CP()) CP().setCurrent(lesson.id, step ? step.id : null);
@@ -761,7 +768,7 @@
     DC.lastError = '';
     DC.quizPicked = null;
     var step = steps[idx];
-    DC.drawer = (step && (step.show === 'vars' || step.show === 'preview')) ? step.show : null;
+    DC.drawer = autoDrawerFor(step);
     loadStepWorkspace();
     render();
   }
@@ -902,10 +909,12 @@
       window.dtSwitchOut('table');
     }
     var obs = step.observe || '';
-    if (res.all && /变量面板/.test(obs)) {
-      DC.drawer = 'vars';
-    } else if (res.all && /数据预览/.test(obs)) {
-      DC.drawer = 'preview';
+    if (!isMobileView()) {
+      if (res.all && /变量面板/.test(obs)) {
+        DC.drawer = 'vars';
+      } else if (res.all && /数据预览/.test(obs)) {
+        DC.drawer = 'preview';
+      }
     }
     render();
   };
