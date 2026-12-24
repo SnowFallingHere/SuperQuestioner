@@ -593,6 +593,10 @@
   var KEYWORDS = ['for', 'in', 'if', 'elif', 'else', 'while', 'def', 'return', 'import',
     'from', 'as', 'with', 'try', 'except', 'None', 'True', 'False', 'and', 'or', 'not',
     'len', 'range', 'print'];
+  // Python 内置类型与常用内建函数，作为 word 补全候选
+  var BUILTINS = ['str', 'int', 'float', 'bool', 'list', 'dict', 'tuple', 'set',
+    'type', 'isinstance', 'enumerate', 'zip', 'map', 'filter', 'sorted', 'reversed',
+    'min', 'max', 'sum', 'abs', 'round', 'open', 'format'];
 
   function startsWithCI(text, prefix) {
     return String(text).toLowerCase().indexOf(String(prefix).toLowerCase()) === 0;
@@ -732,6 +736,17 @@
         });
         return items;
       }
+      // 内置类型名（str./int./list./dict. 等）→ 列出对应类方法
+      var BUILTIN_TYPE_MAP = {
+        str: 'str', int: 'number', float: 'number',
+        list: 'list', tuple: 'list', dict: 'dict', set: 'list'
+      };
+      if (BUILTIN_TYPE_MAP[ctx.varName]) {
+        methodListFor(BUILTIN_TYPE_MAP[ctx.varName]).forEach(function(m) {
+          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn' });
+        });
+        return items;
+      }
       var v = findVar(ctx.varName) || findScannedVar(ctx.varName);
       if (v) {
         if (v.type === 'DataFrame') {
@@ -774,6 +789,9 @@
     });
     KEYWORDS.forEach(function(k) {
       if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'kw' });
+    });
+    BUILTINS.forEach(function(k) {
+      if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'type' });
     });
     return items;
   }
@@ -1910,7 +1928,11 @@
         return;
       }
       var ch = ta.value.charAt(ta.selectionStart - 1);
-      if (ch === '.' || ch === '[' || ch === "'" || ch === '"') maybeComplete(false);
+      // 触发条件：符号类（. [ ' "）任意时刻都触发；
+      // 字母/数字/下划线 输入时也触发（maybeComplete 内部会按 prefix.length>=2 控制是否真的弹出）
+      if (ch === '.' || ch === '[' || ch === "'" || ch === '"' || /[A-Za-z0-9_]/.test(ch)) {
+        maybeComplete(false);
+      }
     });
     ta.addEventListener('blur', function() {
       setTimeout(function() {
