@@ -737,6 +737,22 @@ _sk_ds.__getattr__ = lambda name: (_ for _ in ()).throw(AttributeError("模拟 s
 
 _DT_MOCK_FIGURES = []
 _DT_MOCK_CURRENT = None
+_DT_MOCK_GROUP_COUNTER = 0
+_DT_MOCK_CURRENT_GROUP = None
+
+
+def _mpl_new_group():
+    global _DT_MOCK_GROUP_COUNTER, _DT_MOCK_CURRENT_GROUP
+    _DT_MOCK_GROUP_COUNTER += 1
+    _DT_MOCK_CURRENT_GROUP = "g%d" % _DT_MOCK_GROUP_COUNTER
+    return _DT_MOCK_CURRENT_GROUP
+
+
+def _mpl_cur_group():
+    global _DT_MOCK_CURRENT_GROUP
+    if _DT_MOCK_CURRENT_GROUP is None:
+        return _mpl_new_group()
+    return _DT_MOCK_CURRENT_GROUP
 
 
 class _MockAxes:
@@ -823,6 +839,7 @@ class _MockFigure:
         self.yticks = None
         self.xticklabels = None
         self.yticklabels = None
+        self.layout = None
         self.axes = _MockAxes(self)
 
     def savefig(self, *args, **kwargs):
@@ -867,9 +884,11 @@ def _to_matrix(v):
     return [_to_list(row) for row in arr]
 
 
-def _mpl_new_figure():
+def _mpl_new_figure(layout=None):
     global _DT_MOCK_CURRENT
     fig = _MockFigure()
+    if layout:
+        fig.layout = dict(layout)
     _DT_MOCK_FIGURES.append(fig)
     _DT_MOCK_CURRENT = fig
     return fig
@@ -886,7 +905,11 @@ def _mpl_style(kwargs):
     out = {}
     color = kwargs.get("color", kwargs.get("c"))
     if color is not None:
-        out["color"] = color if isinstance(color, str) else str(color)
+        # 数组形式的颜色（每点一色）留给 scatter 单独处理，这里只接受标量
+        if isinstance(color, (list, tuple)):
+            pass
+        else:
+            out["color"] = color if isinstance(color, str) else str(color)
     ls = kwargs.get("linestyle", kwargs.get("ls"))
     if ls:
         ls_map = {"--": "dashed", ":": "dotted", "-.": "dashdot", "-": "solid"}
@@ -941,6 +964,14 @@ def _mpl_add_bar(fig, args, kwargs):
     y = _to_list(args[1])
     entry = {"kind": "bar", "x": x, "y": y}
     entry.update(_mpl_style(kwargs))
+    bottom = kwargs.get("bottom")
+    if bottom is not None:
+        entry["bottom"] = _to_list(bottom) if isinstance(bottom, (list, tuple)) else bottom
+        # 显式 bottom → 堆叠：本系列打 stack 标签，并回头给同 figure 里之前的垂直 bar 也打上
+        entry["stack"] = "total"
+        for s in fig.series:
+            if s.get("kind") == "bar" and not s.get("horizontal"):
+                s["stack"] = "total"
     fig.series.append(entry)
     return entry
 
@@ -963,8 +994,15 @@ def _mpl_add_scatter(fig, args, kwargs):
     ys = _to_list(args[1])
     entry = {"kind": "scatter", "x": xs, "y": ys}
     entry.update(_mpl_style(kwargs))
-    if kwargs.get("s") is not None:
-        entry["size"] = kwargs.get("s")
+    s_val = kwargs.get("s")
+    if s_val is not None:
+        entry["size"] = _to_list(s_val) if isinstance(s_val, (list, tuple)) else s_val
+    c_val = kwargs.get("c")
+    if c_val is not None and isinstance(c_val, (list, tuple)):
+        entry["colors"] = [str(v) for v in c_val]
+    alpha = kwargs.get("alpha")
+    if alpha is not None:
+        entry["alpha"] = alpha
     fig.series.append(entry)
     return entry
 
@@ -1077,6 +1115,7 @@ def _mpl_add_imshow(fig, args, kwargs):
 
 
 def _mpl_figure(*args, **kwargs):
+    _mpl_new_group()
     return _mpl_new_figure()
 
 
@@ -1101,11 +1140,15 @@ class _MockAxesGrid:
 def _mpl_subplots(nrows=1, ncols=1, **kwargs):
     nrows = int(nrows)
     ncols = int(ncols)
+    group = _mpl_new_group()
     grid = []
     for _i in range(nrows):
         row = []
         for _j in range(ncols):
-            fig = _mpl_new_figure()
+            fig = _mpl_new_figure({
+                "group": group, "rows": nrows, "cols": ncols, "row": _i, "col": _j,
+                "rowspan": 1, "colspan": 1,
+            })
             row.append(fig.axes)
         grid.append(row)
     dummy = _mpl_new_figure()
@@ -1122,12 +1165,36 @@ def _mpl_subplot(*args, **kwargs):
         idx = code % 10
     else:
         nrows, ncols, idx = [int(a) for a in args[:3]]
-    fig = _mpl_new_figure()
+    if nrows < 1 or ncols < 1 or idx < 1:
+        raise ValueError("subplot 参数不合法：需要 (行数, 列数, 序号)，例如 subplot(2, 2, 1)")
+    row = (idx - 1) // ncols
+    col = (idx - 1) % ncols
+    fig = _mpl_new_figure({
+        "group": _mpl_cur_group(), "rows": nrows, "cols": ncols, "row": row, "col": col,
+        "rowspan": 1, "colspan": 1,
+    })
     return fig.axes
 
 
 def _mpl_subplot2grid(*args, **kwargs):
-    fig = _mpl_new_figure()
+    if len(args) < 2:
+        raise ValueError("subplot2grid 需要形状和位置两个参数，例如 subplot2grid((2, 2), (0, 0), colspan=2)")
+    shape = args[0]
+    loc = args[1]
+    nrows = int(shape[0])
+    ncols = int(shape[1])
+    row = int(loc[0])
+    col = int(loc[1])
+    rowspan = int(args[2]) if len(args) >= 3 else int(kwargs.get("rowspan", 1))
+    colspan = int(args[3]) if len(args) >= 4 else int(kwargs.get("colspan", 1))
+    if nrows < 1 or ncols < 1 or row < 0 or col < 0 or row >= nrows or col >= ncols:
+        raise ValueError("subplot2grid 的位置超出网格范围：%r / %r" % (shape, loc))
+    rowspan = max(1, min(rowspan, nrows - row))
+    colspan = max(1, min(colspan, ncols - col))
+    fig = _mpl_new_figure({
+        "group": _mpl_cur_group(), "rows": nrows, "cols": ncols, "row": row, "col": col,
+        "rowspan": rowspan, "colspan": colspan,
+    })
     return fig.axes
 
 
@@ -1270,7 +1337,7 @@ _mpl_root.__getattr__ = lambda name: (_ for _ in ()).throw(AttributeError("模�
 _mpl_py.__getattr__ = _mpl_py_getattr
 
 
-def _mpl_fig_to_option(fig):
+def _mpl_fig_to_option_raw(fig):
     if not fig.series:
         return None
     kinds = [s.get("kind") for s in fig.series]
@@ -1346,8 +1413,26 @@ def _mpl_fig_to_option(fig):
             data = []
             xs = s.get("x", [])
             ys = s.get("y", [])
-            for j in range(min(len(xs), len(ys))):
-                data.append([xs[j], ys[j]])
+            sizes = s.get("size")
+            colors = s.get("colors")
+            if not isinstance(sizes, (list, tuple)):
+                sizes = [sizes] * min(len(xs), len(ys))
+            if not isinstance(colors, (list, tuple)):
+                colors = [None] * min(len(xs), len(ys))
+            n = min(len(xs), len(ys))
+            alpha = s.get("alpha")
+            for j in range(n):
+                point = {"value": [xs[j], ys[j]]}
+                sz = sizes[j] if j < len(sizes) else None
+                if sz is not None:
+                    point["symbolSize"] = sz
+                col = colors[j] if j < len(colors) else None
+                if col is not None:
+                    item_style = {"color": col}
+                    if alpha is not None:
+                        item_style["opacity"] = alpha
+                    point["itemStyle"] = item_style
+                data.append(point)
             item["data"] = data
         else:
             item["data"] = s.get("y", [])
@@ -1358,7 +1443,7 @@ def _mpl_fig_to_option(fig):
                 item["lineStyle"] = {"color": color}
         if s.get("linestyle"):
             item["lineStyle"] = dict(item.get("lineStyle") or {}, type=s.get("linestyle"))
-        if s.get("size") is not None:
+        if s.get("size") is not None and not isinstance(s.get("size"), (list, tuple)):
             item["symbolSize"] = s.get("size")
         if s.get("stack"):
             item["stack"] = s.get("stack")
@@ -1406,6 +1491,266 @@ def _mpl_fig_to_option(fig):
     return opt
 
 
+def _mpl_fig_to_option(fig):
+    opt = _mpl_fig_to_option_raw(fig)
+    if isinstance(opt, dict) and getattr(fig, "layout", None):
+        opt["__layout"] = dict(fig.layout)
+    return opt
+
+
+# ============================================================
+# 模拟 seaborn：常用统计绘图，底层复用 matplotlib 模拟 → ECharts
+# ============================================================
+
+def _sns_fig_for(kwargs):
+    ax = kwargs.get("ax")
+    if ax is not None and hasattr(ax, "_fig"):
+        return ax._fig
+    return _mpl_new_figure()
+
+
+def _sns_apply_labels(fig, kwargs, x=None, y=None):
+    if kwargs.get("title"):
+        fig.title = str(kwargs.get("title"))
+    if kwargs.get("xlabel"):
+        fig.xlabel = str(kwargs.get("xlabel"))
+    elif isinstance(x, str) and fig.xlabel == "":
+        fig.xlabel = x
+    if kwargs.get("ylabel"):
+        fig.ylabel = str(kwargs.get("ylabel"))
+    elif isinstance(y, str) and fig.ylabel == "":
+        fig.ylabel = y
+
+
+def _sns_style(kwargs):
+    out = {}
+    if kwargs.get("color") is not None:
+        out["color"] = kwargs.get("color")
+    if kwargs.get("label") is not None:
+        out["label"] = kwargs.get("label")
+    if kwargs.get("marker"):
+        out["marker"] = kwargs.get("marker")
+    if kwargs.get("linestyle"):
+        out["linestyle"] = kwargs.get("linestyle")
+    return out
+
+
+def _sns_col(data, val):
+    if isinstance(data, pd.DataFrame) and isinstance(val, str) and val in data.columns:
+        return data[val]
+    return val
+
+
+def sns_barplot(data=None, x=None, y=None, estimator=None, errorbar=None, **kwargs):
+    fig = _sns_fig_for(kwargs)
+    if isinstance(data, pd.DataFrame) and isinstance(x, str) and isinstance(y, str):
+        grp = data.groupby(x, sort=True)[y]
+        vals = grp.agg(estimator) if callable(estimator) else grp.mean()
+        xs = list(vals.index)
+        ys = list(vals.values)
+    else:
+        xs = _sns_col(data, x)
+        ys = _sns_col(data, y)
+        if xs is None:
+            xs = list(range(len(_to_list(ys))))
+    _mpl_add_bar(fig, (xs, ys), _sns_style(kwargs))
+    _sns_apply_labels(fig, kwargs, x, y)
+    return fig.axes
+
+
+def sns_lineplot(data=None, x=None, y=None, estimator=None, errorbar=None, **kwargs):
+    fig = _sns_fig_for(kwargs)
+    if isinstance(data, pd.DataFrame) and isinstance(x, str) and isinstance(y, str):
+        vals = data.groupby(x, sort=True)[y].mean()
+        xs = list(vals.index)
+        ys = list(vals.values)
+    else:
+        xs = _sns_col(data, x)
+        ys = _sns_col(data, y)
+        if xs is None:
+            xs = list(range(len(_to_list(ys))))
+    _mpl_add_plot(fig, (xs, ys), _sns_style(kwargs))
+    _sns_apply_labels(fig, kwargs, x, y)
+    return fig.axes
+
+
+def sns_scatterplot(data=None, x=None, y=None, size=None, style=None, **kwargs):
+    fig = _sns_fig_for(kwargs)
+    xs = _sns_col(data, x)
+    ys = _sns_col(data, y)
+    kw = _sns_style(kwargs)
+    if size is not None:
+        kw["s"] = _sns_col(data, size) if isinstance(size, str) else size
+    _mpl_add_scatter(fig, (xs, ys), kw)
+    _sns_apply_labels(fig, kwargs, x, y)
+    return fig.axes
+
+
+def sns_histplot(data=None, x=None, y=None, bins=10, **kwargs):
+    fig = _sns_fig_for(kwargs)
+    vals = _sns_col(data, x) if x is not None else data
+    if isinstance(vals, pd.Series):
+        vals = vals.tolist()
+    elif isinstance(vals, np.ndarray):
+        vals = vals.tolist()
+    kw = _sns_style(kwargs)
+    kw["bins"] = bins
+    _mpl_add_hist(fig, (vals,), kw)
+    _sns_apply_labels(fig, kwargs, x, y)
+    return fig.axes
+
+
+def sns_countplot(data=None, x=None, y=None, **kwargs):
+    fig = _sns_fig_for(kwargs)
+    vals = _sns_col(data, x) if x is not None else data
+    if isinstance(vals, pd.Series):
+        vals = vals.tolist()
+    counts = pd.Series(vals).value_counts()
+    _mpl_add_bar(fig, (list(counts.index), list(counts.values)), _sns_style(kwargs))
+    _sns_apply_labels(fig, kwargs, x, y)
+    return fig.axes
+
+
+def sns_heatmap(data=None, annot=True, cmap=None, **kwargs):
+    fig = _sns_fig_for(kwargs)
+    if isinstance(data, pd.DataFrame):
+        mat = data.to_numpy().tolist()
+    elif isinstance(data, np.ndarray):
+        mat = data.tolist()
+    else:
+        mat = data
+    kw = {}
+    if cmap is not None:
+        kw["cmap"] = str(cmap)
+    _mpl_add_imshow(fig, (mat,), kw)
+    _sns_apply_labels(fig, kwargs)
+    return fig.axes
+
+
+def sns_boxplot(data=None, x=None, y=None, **kwargs):
+    fig = _sns_fig_for(kwargs)
+    labels = None
+    if isinstance(data, pd.DataFrame) and isinstance(x, str) and isinstance(y, str):
+        datasets = []
+        labels = []
+        for k, g in data.groupby(x, sort=True):
+            datasets.append(list(g[y]))
+            labels.append(str(k))
+        entry = _mpl_add_boxplot(fig, (datasets,), _sns_style(kwargs))
+        entry["x"] = labels
+    else:
+        vals = data[y] if isinstance(data, pd.DataFrame) and isinstance(y, str) else (data if y is None else y)
+        if isinstance(vals, (list, tuple)) and vals and isinstance(vals[0], (list, tuple, np.ndarray, pd.Series)):
+            _mpl_add_boxplot(fig, (list(vals),), _sns_style(kwargs))
+        else:
+            _mpl_add_boxplot(fig, ([list(vals)] if not isinstance(vals, np.ndarray) else [vals],), _sns_style(kwargs))
+    _sns_apply_labels(fig, kwargs, x, y)
+    return fig.axes
+
+
+def _sns_noop(*args, **kwargs):
+    return None
+
+
+def _sns_color_palette(*args, **kwargs):
+    return ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3", "#937860"]
+
+
+_sns_mod = types.ModuleType("seaborn")
+_sns_mod._dt_mock = True
+_SNS_FUNCS = {
+    "barplot": sns_barplot, "lineplot": sns_lineplot, "scatterplot": sns_scatterplot,
+    "histplot": sns_histplot, "countplot": sns_countplot, "heatmap": sns_heatmap,
+    "boxplot": sns_boxplot, "set_theme": _sns_noop, "set": _sns_noop,
+    "set_style": _sns_noop, "set_context": _sns_noop, "set_palette": _sns_noop,
+    "despine": _sns_noop, "color_palette": _sns_color_palette,
+}
+for _name, _fn in _SNS_FUNCS.items():
+    setattr(_sns_mod, _name, _fn)
+_sns_mod.__getattr__ = lambda name: (_ for _ in ()).throw(
+    AttributeError("模拟 seaborn 暂不支持：%s（支持：%s）" % (name, ", ".join(sorted(_SNS_FUNCS.keys()))))
+)
+
+
+# ============================================================
+# 模拟 bokeh：figure + line / vbar / circle，转换到 ECharts
+# ============================================================
+
+class _BokehFigure:
+    def __init__(self, title=None, x_axis_label=None, y_axis_label=None, **kwargs):
+        self._fig = _mpl_new_figure()
+        if title:
+            self._fig.title = str(title)
+        if x_axis_label:
+            self._fig.xlabel = str(x_axis_label)
+        if y_axis_label:
+            self._fig.ylabel = str(y_axis_label)
+
+    def line(self, x, y=None, legend_label=None, color=None, line_width=None, **kwargs):
+        args = (x, y) if y is not None else (x,)
+        kw = {}
+        if legend_label is not None:
+            kw["label"] = legend_label
+        if color is not None:
+            kw["color"] = color
+        _mpl_add_plot(self._fig, args, kw)
+        return self
+
+    def vbar(self, x, top, width=0.8, legend_label=None, color=None, **kwargs):
+        kw = {}
+        if legend_label is not None:
+            kw["label"] = legend_label
+        if color is not None:
+            kw["color"] = color
+        _mpl_add_bar(self._fig, (x, top), kw)
+        return self
+
+    def circle(self, x, y, size=8, legend_label=None, color=None, **kwargs):
+        kw = {}
+        if legend_label is not None:
+            kw["label"] = legend_label
+        if color is not None:
+            kw["color"] = color
+        if size is not None:
+            kw["s"] = size
+        _mpl_add_scatter(self._fig, (x, y), kw)
+        return self
+
+    def scatter(self, x, y, legend_label=None, color=None, **kwargs):
+        return self.circle(x, y, legend_label=legend_label, color=color, **kwargs)
+
+    def __getattr__(self, name):
+        raise AttributeError("模拟 bokeh Figure 暂不支持：%s（支持：line / vbar / circle / scatter）" % name)
+
+
+def _bokeh_figure(*args, **kwargs):
+    return _BokehFigure(*args, **kwargs)
+
+
+def _bokeh_noop(*args, **kwargs):
+    return None
+
+
+_bokeh_root = types.ModuleType("bokeh")
+_bokeh_plotting = types.ModuleType("bokeh.plotting")
+_bokeh_io = types.ModuleType("bokeh.io")
+for _m in (_bokeh_root, _bokeh_plotting, _bokeh_io):
+    _m._dt_mock = True
+_bokeh_plotting.figure = _bokeh_figure
+_bokeh_plotting.show = _bokeh_noop
+_bokeh_plotting.output_file = _bokeh_noop
+_bokeh_io.show = _bokeh_noop
+_bokeh_io.output_file = _bokeh_noop
+_bokeh_io.output_notebook = _bokeh_noop
+_bokeh_io.save = _bokeh_noop
+_bokeh_root.plotting = _bokeh_plotting
+_bokeh_root.io = _bokeh_io
+_bokeh_root.show = _bokeh_noop
+_bokeh_root.__getattr__ = lambda name: (_ for _ in ()).throw(
+    AttributeError("模拟 bokeh 暂不支持：%s（支持：bokeh.plotting.figure/show、bokeh.io.output_file/output_notebook/show）" % name)
+)
+
+
 def _dt_mock_get_charts():
     charts = []
     for fig in _DT_MOCK_FIGURES:
@@ -1419,11 +1764,12 @@ def _dt_mock_get_charts():
 
 
 def _dt_mock_reset():
-    global _DT_MOCK_FIGURES, _DT_MOCK_CURRENT
+    global _DT_MOCK_FIGURES, _DT_MOCK_CURRENT, _DT_MOCK_GROUP_COUNTER, _DT_MOCK_CURRENT_GROUP
     for name in (
         "sklearn", "sklearn.preprocessing", "sklearn.decomposition",
         "sklearn.discriminant_analysis", "sklearn.datasets",
         "matplotlib", "matplotlib.pyplot",
+        "seaborn", "bokeh", "bokeh.plotting", "bokeh.io",
     ):
         mod = sys.modules.get(name)
         if mod is not None and getattr(mod, "_dt_mock", False):
@@ -1433,6 +1779,8 @@ def _dt_mock_reset():
                 pass
     _DT_MOCK_FIGURES = []
     _DT_MOCK_CURRENT = None
+    _DT_MOCK_GROUP_COUNTER = 0
+    _DT_MOCK_CURRENT_GROUP = None
 
 
 def _dt_mock_prepare(src):
@@ -1441,18 +1789,25 @@ def _dt_mock_prepare(src):
     out = []
     need_sk = False
     need_mpl = False
+    need_sns = False
+    need_bokeh = False
     for ln in lines:
         stripped = ln.lstrip()
         indent = ln[:len(ln) - len(stripped)]
         if stripped.startswith("!"):
             body = stripped[1:].strip()
-            if re.match(r"^(import|from)\s+", body) and re.search(r"\b(sklearn|matplotlib)\b", body):
-                out.append(indent + body)
-                if re.search(r"\bsklearn\b", body):
-                    need_sk = True
-                if re.search(r"\bmatplotlib\b", body):
-                    need_mpl = True
-                continue
+            if re.match(r"^(import|from)\s+", body):
+                is_sk = bool(re.search(r"\bsklearn\b", body))
+                is_mpl = bool(re.search(r"\bmatplotlib\b", body))
+                is_sns = bool(re.search(r"\bseaborn\b", body))
+                is_bokeh = bool(re.search(r"\bbokeh\b", body))
+                if is_sk or is_mpl or is_sns or is_bokeh:
+                    out.append(indent + body)
+                    need_sk = need_sk or is_sk
+                    need_mpl = need_mpl or is_mpl
+                    need_sns = need_sns or is_sns
+                    need_bokeh = need_bokeh or is_bokeh
+                    continue
         out.append(ln)
     if need_sk:
         sys.modules["sklearn"] = _sk_root
@@ -1463,4 +1818,10 @@ def _dt_mock_prepare(src):
     if need_mpl:
         sys.modules["matplotlib"] = _mpl_root
         sys.modules["matplotlib.pyplot"] = _mpl_py
+    if need_sns:
+        sys.modules["seaborn"] = _sns_mod
+    if need_bokeh:
+        sys.modules["bokeh"] = _bokeh_root
+        sys.modules["bokeh.plotting"] = _bokeh_plotting
+        sys.modules["bokeh.io"] = _bokeh_io
     return "\n".join(out)

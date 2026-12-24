@@ -549,6 +549,41 @@
     'nlargest', 'notna', 'nunique', 'pivot_table', 'query', 'reindex', 'rename',
     'reset_index', 'round', 'sample', 'set_index', 'shape', 'size', 'sort_index',
     'sort_values', 'sum', 'tail', 'to_dict', 'to_numpy', 'tolist', 'value_counts'];
+  var LIST_METHODS = ['append', 'clear', 'copy', 'count', 'extend', 'index', 'insert', 'pop', 'remove', 'reverse', 'sort'];
+  var DICT_METHODS = ['clear', 'copy', 'get', 'items', 'keys', 'pop', 'setdefault', 'update', 'values'];
+  var STR_METHODS = ['capitalize', 'count', 'endswith', 'find', 'format', 'join', 'lower', 'replace', 'split', 'startswith', 'strip', 'title', 'upper', 'zfill'];
+  var NP_METHODS = ['astype', 'copy', 'dtype', 'flatten', 'max', 'mean', 'min', 'ndim', 'reshape', 'round', 'shape', 'size', 'sort', 'std', 'sum', 'tolist', 'transpose'];
+  var MODULE_STATIC = {
+    plt: ['figure', 'plot', 'bar', 'barh', 'scatter', 'pie', 'hist', 'boxplot', 'imshow',
+      'subplot', 'subplots', 'subplot2grid', 'title', 'xlabel', 'ylabel', 'legend',
+      'tight_layout', 'show', 'axis', 'grid', 'xlim', 'ylim', 'xticks', 'yticks', 'text', 'annotate', 'savefig'],
+    sns: ['barplot', 'lineplot', 'scatterplot', 'histplot', 'countplot', 'heatmap', 'boxplot',
+      'set_theme', 'set_style', 'set_context', 'set_palette', 'despine', 'color_palette'],
+    opts: ['TitleOpts', 'AxisOpts', 'LegendOpts', 'TooltipOpts', 'VisualMapOpts', 'DataZoomOpts', 'ItemStyleOpts', 'LabelOpts'],
+    pio: ['output_file', 'output_notebook', 'show', 'save'],
+    bokeh: ['plotting', 'io']
+  };
+  function methodListFor(type) {
+    var t = String(type || '').toLowerCase();
+    if (t === 'list' || t === 'tuple') return LIST_METHODS;
+    if (t === 'dict') return DICT_METHODS;
+    if (t === 'str') return STR_METHODS;
+    if (t === 'ndarray' || t === 'array') return NP_METHODS;
+    if (t === 'module' || t === 'function' || t === 'class') return [];
+    return DF_METHODS;
+  }
+  function completionTypeTag(type) {
+    var t = String(type || '').trim();
+    if (!t) return 'var';
+    var low = t.toLowerCase();
+    if (low === 'dataframe') return 'DataFrame';
+    if (low === 'series') return 'Series';
+    if (low === 'function') return 'fn';
+    if (low === 'module') return 'module';
+    if (low === 'ndarray' || low === 'array') return 'ndarray';
+    if (low === 'number') return 'number';
+    return t;
+  }
   var PD_STATIC = ['DataFrame', 'Series', 'concat', 'crosstab', 'cut', 'date_range',
     'get_dummies', 'melt', 'merge', 'pivot', 'pivot_table', 'read_csv', 'read_json',
     'to_datetime', 'to_numeric', 'unique'];
@@ -682,25 +717,31 @@
       return items;
     }
     if (ctx.kind === 'member') {
-      var v = findVar(ctx.varName);
-      if (v && v.type === 'DataFrame') {
-        (v.columns || []).forEach(function(c) {
-          if (startsWithCI(c, ctx.prefix) && /^[A-Za-z_\u4e00-\u9fa5]\w*$/.test(c)) {
-            items.push({ label: c, insert: c, type: 'col' });
-          }
-        });
-        DF_METHODS.forEach(function(m) {
-          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn' });
-        });
-      } else if (ctx.varName === 'pd' || ctx.varName === 'np') {
+      if (ctx.varName === 'pd' || ctx.varName === 'np') {
         var mods = moduleList(ctx.varName).filter(function(m) { return startsWithCI(m, ctx.prefix); });
         mods.sort(function(a, b) {
           var d = apiRank(a) - apiRank(b);
           return d !== 0 ? d : a.localeCompare(b);
         });
         mods.forEach(function(m) { items.push({ label: m, insert: m, type: 'api' }); });
-      } else if (v) {
-        DF_METHODS.forEach(function(m) {
+        return items;
+      }
+      if (MODULE_STATIC[ctx.varName]) {
+        MODULE_STATIC[ctx.varName].forEach(function(m) {
+          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'api' });
+        });
+        return items;
+      }
+      var v = findVar(ctx.varName) || findScannedVar(ctx.varName);
+      if (v) {
+        if (v.type === 'DataFrame') {
+          (v.columns || []).forEach(function(c) {
+            if (startsWithCI(c, ctx.prefix) && /^[A-Za-z_\u4e00-\u9fa5]\w*$/.test(c)) {
+              items.push({ label: c, insert: c, type: 'col' });
+            }
+          });
+        }
+        methodListFor(v.type).forEach(function(m) {
           if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn' });
         });
       }
@@ -715,21 +756,21 @@
         items.push({
           label: vars[i].name,
           insert: vars[i].name,
-          type: vars[i].type === 'DataFrame' ? 'df' : vars[i].type.toLowerCase()
+          type: completionTypeTag(vars[i].type)
         });
       }
     }
-    // 编辑器里已经定义但尚未运行的变量也进入补全候选
+    // 编辑器里已经定义（包括函数内部/参数）但尚未运行的变量也进入补全候选
     var editorCode = $('dt-code') ? $('dt-code').value : '';
-    scanEditorVars(editorCode).forEach(function(n) {
-      if (seenVar[n]) return;
-      if (startsWithCI(n, ctx.prefix)) {
-        seenVar[n] = 1;
-        items.push({ label: n, insert: n, type: 'var' });
+    scanEditorVarInfos(editorCode).forEach(function(v) {
+      if (seenVar[v.name]) return;
+      if (startsWithCI(v.name, ctx.prefix)) {
+        seenVar[v.name] = 1;
+        items.push({ label: v.name, insert: v.name, type: completionTypeTag(v.type) });
       }
     });
     ['pd', 'np'].forEach(function(m) {
-      if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'mod' });
+      if (!seenVar[m] && startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'module' });
     });
     KEYWORDS.forEach(function(k) {
       if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'kw' });
@@ -754,9 +795,10 @@
     var lines = before.split('\n');
     var row = lines.length - 1;
     var col = lines[lines.length - 1].length;
+    var rect = ta.getBoundingClientRect();
     return {
-      x: ta.offsetLeft + pl + col * charWidth(ta) - ta.scrollLeft,
-      y: ta.offsetTop + pt + (row + 1) * lh - ta.scrollTop
+      x: rect.left + pl + col * charWidth(ta) - ta.scrollLeft,
+      y: rect.top + pt + (row + 1) * lh - ta.scrollTop
     };
   }
 
@@ -777,13 +819,12 @@
 
     var ta = $('dt-code');
     var p = caretPoint(ta, ctx.end);
-    var wrap = box.offsetParent || ta.parentNode;
-    var maxX = (wrap.clientWidth || 600) - 250;
+    var maxX = (window.innerWidth || 600) - 240;
     box.style.left = Math.max(8, Math.min(p.x, maxX)) + 'px';
     var boxH = 208;
     var top = p.y;
-    if (top + boxH > ta.offsetTop + ta.clientHeight) {
-      top = Math.max(ta.offsetTop, p.y - boxH - 26);
+    if (top + boxH > (window.innerHeight || 800) - 8) {
+      top = Math.max(8, p.y - boxH - 26);
     }
     box.style.top = top + 'px';
 
@@ -854,7 +895,7 @@
   };
 
   // 从编辑器代码静态扫描顶层变量名（无需运行即可实时出现在变量面板）
-  function scanEditorVars(code) {
+  function _scanEditorVarsLegacy(code) {
     var names = [];
     function add(n) {
       if (!n || names.indexOf(n) >= 0 || /^_/.test(n)) return;
@@ -888,6 +929,156 @@
     return names;
   }
 
+  // 根据赋值右侧粗略推断变量类型（不运行代码也能给出补全类型/方法）
+  function inferVarType(rhs) {
+    var s = String(rhs || '').trim();
+    if (!s) return '';
+    if (/^(?:pd\.|pandas\.)?DataFrame\s*\(/.test(s)) return 'DataFrame';
+    if (/^(?:pd\.|pandas\.)?read_(?:csv|excel|json|table|sql)?\s*\(/.test(s)) return 'DataFrame';
+    if (/^(?:pd\.)?concat\s*\(/.test(s) || /^(?:pd\.)?merge\s*\(/.test(s)) return 'DataFrame';
+    if (/\.(?:groupby|pivot_table|merge|drop|dropna|fillna|sort_values|reset_index|rename|head|tail)\s*\(/.test(s)) return 'DataFrame';
+    if (/^(?:pd\.|pandas\.)?Series\s*\(/.test(s)) return 'Series';
+    if (/^(?:np\.|numpy\.)?(?:array|arange|zeros|ones|linspace|empty|full|random\.\w+)\s*\(/.test(s)) return 'ndarray';
+    if (/^(?:np\.|numpy\.)?(?:mean|sum|median|std|var|max|min|abs|round)\s*\(/.test(s)) return 'number';
+    if (/^len\s*\(/.test(s)) return 'int';
+    if (/^int\s*\(/.test(s)) return 'int';
+    if (/^float\s*\(/.test(s)) return 'float';
+    if (/^str\s*\(/.test(s)) return 'str';
+    if (/^(?:'|"|f'|f")/.test(s)) return 'str';
+    if (/^\[/.test(s)) return 'list';
+    if (/^\{/.test(s)) return 'dict';
+    if (/^\(.*\)$/.test(s)) return 'tuple';
+    if (/^(?:True|False)\b/.test(s)) return 'bool';
+    if (/^-?\d+\.\d+/.test(s)) return 'float';
+    if (/^-?\d+(?![\d.])/.test(s)) return 'int';
+    if (/^lambda\b/.test(s)) return 'function';
+    if (/\.(?:sum|mean|min|max|count|std|var|median)\s*\(\s*\)$/.test(s)) return 'number';
+    if (/\.tolist\s*\(\s*\)$/.test(s)) return 'list';
+    if (/\.(?:strip|upper|lower|title|replace|format|split|join)\s*\(/.test(s)) return 'str';
+    if (/\[\s*\[/.test(s) && /\]\s*$/.test(s)) return 'DataFrame';
+    if (/\[[^\]]+\]\s*$/.test(s)) return 'Series';
+    return '';
+  }
+
+  // 从 pd.DataFrame({'列1': ..., '列2': ...}) 静态提取构造出的列名
+  function inferColumnsFromDataFrame(rhs) {
+    var s = String(rhs || '');
+    if (!/DataFrame\s*\(/.test(s)) return null;
+    var keys = [];
+    var m = s.match(/['"]([^'"]+)['"]\s*:/g);
+    if (m) {
+      m.forEach(function(k) {
+        var name = k.replace(/^['"]/, '').replace(/['"]\s*:$/, '');
+        if (name && keys.indexOf(name) < 0) keys.push(name);
+      });
+    }
+    return keys.length ? keys : null;
+  }
+
+  // 扫描编辑器里的变量（含函数参数与函数/循环内部局部变量），供补全与变量面板使用
+  function scanEditorVarInfos(code) {
+    var infos = [];
+    var byName = {};
+    function add(name, type, columns) {
+      name = String(name || '').trim();
+      if (!name || /^_/.test(name) || !/^[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*$/.test(name)) return;
+      var cur = byName[name];
+      if (!cur) {
+        cur = { name: name, type: type || '', columns: columns || null, pending: true };
+        byName[name] = cur;
+        infos.push(cur);
+      } else {
+        if (type && (!cur.type || cur.type === 'var')) cur.type = type;
+        if (columns && (!cur.columns || !cur.columns.length)) cur.columns = columns;
+      }
+    }
+    function inferAnnotation(ann) {
+      ann = String(ann || '').trim();
+      if (/DataFrame/.test(ann)) return 'DataFrame';
+      if (/Series/.test(ann)) return 'Series';
+      if (/ndarray|np\./.test(ann)) return 'ndarray';
+      if (/^int$/.test(ann)) return 'int';
+      if (/^float$/.test(ann)) return 'float';
+      if (/^str$/.test(ann)) return 'str';
+      if (/^bool$/.test(ann)) return 'bool';
+      if (/^list|List\[/.test(ann)) return 'list';
+      if (/^dict|Dict\[/.test(ann)) return 'dict';
+      return '';
+    }
+    String(code || '').split('\n').forEach(function(raw) {
+      var line = raw.replace(/^\s+/, '').replace(/#.*$/, '').replace(/^!/, '').trim();
+      if (!line) return;
+      var m;
+      // def 函数名与参数
+      if ((m = line.match(/^def\s+([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*\(([^)]*)/))) {
+        add(m[1], 'function');
+        var params = m[2] || '';
+        params.split(',').forEach(function(p) {
+          p = p.trim();
+          if (!p || p === '*' || p === '/') return;
+          p = p.replace(/^\*+/, '');
+          var pm = p.match(/^([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*(?::\s*([^=]+))?/);
+          if (!pm) return;
+          add(pm[1], inferAnnotation(pm[2]));
+        });
+      }
+      // import ... / from ... import ...
+      if ((m = line.match(/^import\s+(.+)$/))) {
+        m[1].split(',').forEach(function(part) {
+          part = part.trim();
+          var seg = part.split(/\s+as\s+/);
+          var mod = seg[0].trim();
+          var alias = (seg.length > 1 ? seg[1] : mod.split('.')[0]).trim();
+          if (/^[A-Za-z_]\w*$/.test(alias)) add(alias, 'module');
+        });
+      } else if ((m = line.match(/^from\s+\S+\s+import\s+(.+)$/))) {
+        m[1].replace(/[()]/g, '').split(',').forEach(function(part) {
+          part = part.trim();
+          if (!part) return;
+          var seg = part.split(/\s+as\s+/);
+          var nm = seg[seg.length - 1].trim();
+          if (/^[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*$/.test(nm)) add(nm, /^[A-Z]/.test(nm) ? 'class' : '');
+        });
+      }
+      // 赋值（支持 a = ...、a, b = ...、a: int = ...）
+      if ((m = line.match(/^([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*(?:\s*,\s*[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)*)\s*(?::[^=]+)?=(?!=)\s*(.*)$/))) {
+        var rhs = (m[2] || '').replace(/^\s+/, '');
+        var annM = line.match(/^\s*([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*:\s*([^=]+)=/);
+        var type = (annM && inferAnnotation(annM[2])) || inferVarType(rhs);
+        var cols = inferColumnsFromDataFrame(rhs);
+        m[1].split(',').forEach(function(n) {
+          n = n.trim().split(':')[0].trim();
+          if (!n || n.indexOf('[') >= 0 || n.indexOf('.') >= 0) return;
+          add(n, type, cols);
+        });
+      }
+      // for 循环 / 推导式变量
+      var forRe = /\bfor\s+([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s+in\b/g;
+      while ((m = forRe.exec(line))) add(m[1]);
+      // with / except ... as x
+      var asRe = /\bas\s+([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*:/g;
+      while ((m = asRe.exec(line))) add(m[1]);
+      // lambda 参数
+      if ((m = line.match(/\blambda\s+([^:]+):/))) {
+        m[1].split(',').forEach(function(p) {
+          var nm = p.trim().split('=')[0].trim();
+          if (/^[A-Za-z_]\w*$/.test(nm)) add(nm);
+        });
+      }
+    });
+    return infos;
+  }
+
+  function scanEditorVars(code) {
+    return scanEditorVarInfos(code).map(function(v) { return v.name; });
+  }
+
+  function findScannedVar(name) {
+    var arr = scanEditorVarInfos($('dt-code') ? $('dt-code').value : '');
+    for (var i = 0; i < arr.length; i++) if (arr[i].name === name) return arr[i];
+    return null;
+  }
+
   function renderVars() {
     var box = $('dt-vars');
     var meta = $('dt-vars-meta');
@@ -896,10 +1087,10 @@
     var seen = {};
     vars.forEach(function(v) { seen[v.name] = 1; });
     var pending = [];
-    scanEditorVars($('dt-code') ? $('dt-code').value : '').forEach(function(n) {
-      if (seen[n]) return;
-      seen[n] = 1;
-      pending.push({ name: n, type: '', columns: null, pending: true });
+    scanEditorVarInfos($('dt-code') ? $('dt-code').value : '').forEach(function(v) {
+      if (seen[v.name]) return;
+      seen[v.name] = 1;
+      pending.push({ name: v.name, type: v.type || '', columns: v.columns || null, pending: true });
     });
     var all = vars.concat(pending);
     if (!all.length) {
@@ -910,7 +1101,7 @@
     if (meta) meta.textContent = all.length + ' 个' + (pending.length ? '（' + pending.length + ' 未运行）' : '');
     box.innerHTML = all.map(function(v) {
       return '<span class="dt-var-chip' + (v.pending ? ' pending' : '') + '"><b>' + esc(v.name) + '</b>' +
-        '<em>' + esc(v.pending ? '待运行' : v.type) + '</em>' +
+        '<em>' + esc(v.pending ? (v.type || '待运行') : v.type) + '</em>' +
         (v.columns && v.columns.length ? '<i>' + v.columns.length + ' 列</i>' : '') + '</span>';
     }).join('');
   }
@@ -1309,7 +1500,8 @@
     var pre = $('dt-hl');
     if (!ta || !pre) return;
     // hl 宽度完全由 CSS absolute 定位决定，JS 不写 width/right，只在 syncHlScroll 里同步滚动位置
-    var showGhost = !ta.value && document.activeElement !== ta;
+    var showGhost = !ta.value && document.activeElement !== ta &&
+      !(window.DataCourse && DataCourse.isCodeQuizStep && DataCourse.isCodeQuizStep());
     if (showGhost) {
       var ghost = ghostTemplateText();
       var gkey = 'ghost\u0000' + ghost + '\u0003' + ta.clientWidth;
@@ -1759,6 +1951,7 @@
           if (ctx0 && buildItems(ctx0).length) {
             e.preventDefault();
             maybeComplete(true);
+            if (DT.compOpen && DT.compItems.length === 1) acceptCompletion(0);
             return;
           }
         }
@@ -3236,6 +3429,7 @@
     list = (list || []).filter(function(o) { return o && typeof o === 'object'; });
     if (!list.length) {
       disposeCharts();
+      box.classList.remove('dt-chart-grid-on');
       box.innerHTML = '<div class="dt-empty">没有可显示的图表数据</div>';
       return;
     }
@@ -3244,14 +3438,42 @@
       disposeCharts();
       box.innerHTML = '';
       box.classList.toggle('dt-chart-multi', list.length > 1);
+      // 模拟库的 subplots / subplot / subplot2grid 会带 __layout 布局信息，按每组网格分别摆放子图
+      var blocks = [];
+      var groupMap = {};
       list.forEach(function(option) {
+        var lay = option && option.__layout;
+        if (lay && Number(lay.rows) > 0 && Number(lay.cols) > 0) {
+          var key = String(lay.group || (lay.rows + 'x' + lay.cols));
+          var block = groupMap[key];
+          if (!block) {
+            block = { type: 'grid', charts: [], rows: Number(lay.rows) || 1, cols: Number(lay.cols) || 1 };
+            groupMap[key] = block;
+            blocks.push(block);
+          }
+          block.rows = Math.max(block.rows, Number(lay.rows) || 1);
+          block.cols = Math.max(block.cols, Number(lay.cols) || 1);
+          block.charts.push(option);
+        } else {
+          blocks.push({ type: 'plain', option: option });
+        }
+      });
+      var hasLayout = blocks.some(function(b) { return b.type === 'grid'; });
+      box.classList.toggle('dt-chart-grid-on', hasLayout);
+      function makeChartItem(option, container) {
         var item = document.createElement('div');
         item.className = 'dt-chart-box';
-        box.appendChild(item);
+        var lay = option && option.__layout;
+        if (lay && container.classList.contains('dt-chart-grid')) {
+          item.style.gridRow = (Number(lay.row || 0) + 1) + ' / span ' + (Number(lay.rowspan) || 1);
+          item.style.gridColumn = (Number(lay.col || 0) + 1) + ' / span ' + (Number(lay.colspan) || 1);
+        }
+        container.appendChild(item);
         var chart = ec.init(item, null, { renderer: 'canvas' });
         DT.charts.push(chart);
         if (!DT.chart) DT.chart = chart;
         var merged = JSON.parse(JSON.stringify(option || {}));
+        delete merged.__layout;
         merged.backgroundColor = 'transparent';
         merged.color = merged.color || th.palette;
         merged.textStyle = merged.textStyle || { color: th.text };
@@ -3269,8 +3491,21 @@
         }
         applyChartTheme(merged, th);
         chart.setOption(merged);
+      }
+      blocks.forEach(function(block) {
+        if (block.type === 'plain') {
+          makeChartItem(block.option, box);
+          return;
+        }
+        var grid = document.createElement('div');
+        grid.className = 'dt-chart-grid';
+        grid.style.gridTemplateColumns = 'repeat(' + block.cols + ', minmax(0, 1fr))';
+        grid.style.gridTemplateRows = 'repeat(' + block.rows + ', minmax(170px, 210px))';
+        box.appendChild(grid);
+        block.charts.forEach(function(opt) { makeChartItem(opt, grid); });
       });
     }).catch(function(err) {
+      box.classList.remove('dt-chart-grid-on');
       box.innerHTML = '<div class="dt-empty">' + esc(err.message) + '</div>';
     });
   }
@@ -3289,6 +3524,7 @@
     var box = $('dt-chart');
     if (box) {
       box.classList.remove('dt-chart-multi');
+      box.classList.remove('dt-chart-grid-on');
       box.innerHTML = '<div class="dt-empty">开启"实时图表"并运行后显示</div>';
     }
   }

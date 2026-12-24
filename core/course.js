@@ -159,7 +159,23 @@
     { k: 'get_dummies', text: '`pd.get_dummies(df[[\'列\']], prefix=\'前缀\', dtype=int)` 是 pandas 的独热编码快捷写法。' },
     { k: 'sparse_output', text: '`OneHotEncoder(sparse_output=False)` 让编码结果返回普通数组；旧版本 sklearn 写 `sparse=False`。' },
     { k: "drop='first'", text: '`OneHotEncoder(drop=\'first\')` 每个类别删掉第一列，避免哑变量陷阱。' },
-    { k: 'Normalizer', text: '`Normalizer(norm=\'l2\')` 按行缩放，让每一行向量的长度为 1。' }
+    { k: 'Normalizer', text: '`Normalizer(norm=\'l2\')` 按行缩放，让每一行向量的长度为 1。' },
+    { k: 'pyecharts', text: 'pyecharts 把 ECharts 封装成 Python 链式写法：`Bar().add_xaxis(...).add_yaxis(...).set_global_opts(...)`。' },
+    { k: 'add_xaxis', text: '`add_xaxis(列表)` 设置横轴类目；数据必须是 Python 列表。' },
+    { k: 'add_yaxis', text: '`add_yaxis(\'系列名\', 数据列表)` 添加一组柱子/折线数据。' },
+    { k: 'set_global_opts', text: '`set_global_opts(title_opts=opts.TitleOpts(title=\'标题\'))` 设置标题、坐标轴、图例等全局配置。' },
+    { k: 'opts.TitleOpts', text: '`opts.TitleOpts(title=\'标题\')` 是 pyecharts 的标题配置。' },
+    { k: 'chart =', text: '本站约定：pyecharts 图表最后要赋给变量 `chart`，输出区才会渲染它。' },
+    { k: 'option =', text: '`option = {...}` 是 ECharts 原生配置字典；`series` 里用 `type` 指定 bar/line/pie/scatter。' },
+    { k: "'xAxis'", text: '`xAxis` 配置横轴：类目轴写 `{\'type\': \'category\', \'data\': [...]}`。' },
+    { k: "'yAxis'", text: '`yAxis` 配置纵轴：数值轴写 `{\'type\': \'value\'}`；双 Y 轴时写列表。' },
+    { k: 'yAxisIndex', text: '`yAxisIndex` 指定系列使用第几根 Y 轴：0 左轴，1 右轴。' },
+    { k: 'seaborn', text: 'seaborn（`!import seaborn as sns`）是统计绘图库：`sns.barplot(data=df, x=, y=)`、`sns.scatterplot`、`sns.heatmap` 等一行出图。' },
+    { k: 'sns.', text: '`sns.barplot` 会自动按 x 分组对 y 求均值；`sns.heatmap` 常用来画相关系数矩阵。' },
+    { k: 'bokeh', text: 'bokeh 用画布对象：`p = figure(title=..., x_axis_label=...)`，再 `p.line(...)`、`p.vbar(...)`、`show(p)`。' },
+    { k: 'figure(', text: '`figure(...)` 在 bokeh 里创建画布对象 p；在 Matplotlib 里是 `plt.figure(...)` 新建画布。' },
+    { k: 'p.line', text: 'bokeh 画折线：`p.line(x, y, legend_label=\'名称\', color=\'blue\')`。' },
+    { k: 'p.vbar', text: 'bokeh 画柱状图：`p.vbar(x=类目, top=高度, legend_label=\'名称\')`。' }
   ];
 
   function loadCourse() {
@@ -200,7 +216,23 @@
 
   function allSteps(lesson) {
     var arr = (lesson.steps || []).slice();
-    if (lesson.quiz) {
+    (lesson.quizzes || []).forEach(function(q, qi) {
+      arr.push({
+        id: q.id || ('quiz' + (qi + 1)),
+        type: 'codequiz',
+        title: q.title || ('上机小测 ' + (qi + 1)),
+        instruction: q.instruction || '',
+        data: q.data || '',
+        starter: q.starter,
+        code: q.code || '',
+        explain: q.explain || [],
+        observe: q.observe || '',
+        show: q.show,
+        checks: q.checks || [],
+        hints: q.hints || []
+      });
+    });
+    if (lesson.quiz && lesson.quiz.options) {
       arr.push({
         id: 'quiz',
         type: 'quiz',
@@ -236,12 +268,12 @@
   }
 
   function typeLabel(t) {
-    return { intro: '观察', follow: '跟着做', fix: '改错', practice: '练习', challenge: '挑战', quiz: '小测' }[t] || '步骤';
+    return { intro: '观察', follow: '跟着做', fix: '改错', practice: '练习', challenge: '挑战', quiz: '小测', codequiz: '上机小测' }[t] || '步骤';
   }
 
   function isCodingStep(step) {
     var t = stepType(step);
-    return t === 'follow' || t === 'fix' || t === 'practice' || t === 'challenge';
+    return t === 'follow' || t === 'fix' || t === 'practice' || t === 'challenge' || t === 'codequiz';
   }
 
   function stepCode(lesson, idx) {
@@ -271,6 +303,9 @@
     var steps = allSteps(lesson);
     var step = steps[idx];
     if (!step) return stepCode(lesson, idx);
+    if (stepType(step) === 'codequiz') {
+      return typeof step.starter === 'string' ? step.starter : '';
+    }
     if (isStepDone(lesson.id, step.id)) return stepCode(lesson, idx);
     if (isCodingStep(step)) return skeletonFor(lesson, idx);
     return stepCode(lesson, idx);
@@ -365,6 +400,26 @@
         var n = chartsOf(payload).length;
         passed = n >= (c.min == null ? 1 : c.min);
         if (!passed) detail = '当前图表数量为 ' + n + '，至少需要 ' + (c.min == null ? 1 : c.min) + ' 张';
+      } else if (c.js === 'chartGrid') {
+        var charts = chartsOf(payload);
+        var layouts = [];
+        charts.forEach(function(o) { if (o && o.__layout) layouts.push(o.__layout); });
+        var matched = layouts.filter(function(l) {
+          if (c.rows != null && Number(l.rows) !== c.rows) return false;
+          if (c.cols != null && Number(l.cols) !== c.cols) return false;
+          if (c.minRowspan != null && Number(l.rowspan || 1) < c.minRowspan) return false;
+          if (c.minColspan != null && Number(l.colspan || 1) < c.minColspan) return false;
+          return true;
+        });
+        passed = matched.length >= (c.min == null ? 1 : c.min);
+        if (!passed) {
+          detail = '匹配的子图布局有 ' + matched.length + ' 个，需要至少 ' + (c.min == null ? 1 : c.min) + ' 个；当前布局：' +
+            (layouts.length ? layouts.map(function(l) {
+              return (l.rows || '?') + '×' + (l.cols || '?') + '@(' + l.row + ',' + l.col + ')' +
+                (Number(l.rowspan || 1) > 1 ? ' r' + l.rowspan : '') +
+                (Number(l.colspan || 1) > 1 ? ' c' + l.colspan : '');
+            }).join('、') : '无');
+        }
       } else if (c.js === 'displayTotal') {
         var disp = payload && payload.display;
         var total = disp && typeof disp.total === 'number' ? disp.total : -1;
@@ -515,11 +570,14 @@
       '<div class="course-home-card">' +
         '<div class="course-home-kicker">从 NumPy 开始 · 手把手带练</div>' +
         '<h2>数据分析交互教材</h2>' +
-        '<p>不需要先学 Python 基础语法。从 NumPy 数组开始，按考试代码模版的顺序把 Pandas、Matplotlib、数据质量和预处理串起来：每一课只看懂一小步、自己输入一行、运行看结果；卡住了有三级提示，做完有小测。</p>' +
+        '<p>不需要先学 Python 基础语法。从 NumPy 数组开始，按考试代码模版的顺序把 Pandas、可视化绘图（Matplotlib / pyecharts / ECharts / seaborn / bokeh）、数据质量和预处理串起来：每一课只看懂一小步、自己输入一行、运行看结果；每课末尾还有从 import 开始自己写的上机小测。</p>' +
         '<div class="course-home-progress">已完成 ' + doneLessons + ' / ' + totalLessons + ' 课 · 进度可导出为 JSON</div>' +
       '</div>';
     (DC.course.chapters || []).forEach(function(ch) {
-      html += '<div class="course-chapter"><h3>' + esc(ch.title) + '</h3><div class="course-home-grid">';
+      var toolHtml = ch.id === 'numpy'
+        ? '<button class="course-tool-btn" onclick="DataCourse.openSliceExplorer()">切片探索</button>'
+        : '';
+      html += '<div class="course-chapter"><div class="course-chapter-head"><h3>' + esc(ch.title) + '</h3>' + toolHtml + '</div><div class="course-home-grid">';
       (ch.lessons || []).forEach(function(lid) {
         var l = lessonById(lid);
         if (!l) return;
@@ -618,11 +676,12 @@
     var coach = $('course-coach');
     if (!coach) return;
     var t = stepType(step);
+    var isCodeQuiz = t === 'codequiz';
     var stepDone = isStepDone(lesson.id, step.id);
-    var delta = isCodingStep(step) ? deltaCode(step) : '';
-    var fullCode = stepCode(lesson, DC.stepIdx);
+    var delta = (isCodingStep(step) && !isCodeQuiz) ? deltaCode(step) : '';
+    var fullCode = isCodeQuiz ? '' : stepCode(lesson, DC.stepIdx);
     var explain = (step.explain || []).filter(Boolean);
-    var gloss = isCodingStep(step) ? glossaryFor(delta) : [];
+    var gloss = (isCodingStep(step) && !isCodeQuiz) ? glossaryFor(delta) : [];
     var hints = step.hints || [];
     var hintBtns = '';
     var hintLines = '';
@@ -653,6 +712,8 @@
         (step.title ? '<h3 class="coach-step-title">' + esc(step.title) + '</h3>' : '') +
         (t === 'quiz' ? renderQuiz(step) :
           '<div class="coach-instruction">' + esc(step.instruction || '') + '</div>' +
+          (isCodeQuiz ? '<div class="coach-quiz-hint">上机小测：从 import 开始自己写完整代码；编辑器已清空，写完后点「运行并检查」。</div>' : '') +
+          (isCodeQuiz && step.data ? '<div class="coach-code-block coach-quiz-data"><div class="coach-code-label">题目数据</div><pre class="coach-code-pre">' + esc(step.data) + '</pre></div>' : '') +
           (explain.length ? '<div class="coach-explain">' + explain.map(function(e) { return '<div class="coach-explain-line">' + inlineFmt(e) + '</div>'; }).join('') + '</div>' : '') +
           (gloss.length ? '<div class="coach-keypoints"><div class="coach-keypoints-title">这一行在做什么</div>' +
             gloss.map(function(g) { return '<div class="coach-keypoint">' + inlineFmt(g.text) + '</div>'; }).join('') + '</div>' : '') +
@@ -664,7 +725,7 @@
               (fullCode && fullCode !== delta ? '<details class="coach-full-code"><summary>查看完整代码</summary><pre>' + esc(fullCode) + '</pre></details>' : '') +
             '</div>' +
           '</div>' : '') +
-          (step.observe ? '<div class="coach-observe"><b>运行后，你应该看到</b><p>' + esc(step.observe) + '</p></div>' : '') +
+          (step.observe ? '<div class="coach-observe"><b>' + (isCodeQuiz ? '验收标准' : '运行后，你应该看到') + '</b><p>' + esc(step.observe) + '</p></div>' : '') +
           '<div class="coach-checks">' + renderChecks(step) + '</div>' +
           (DC.lastError ? '<div class="coach-error">' + esc(DC.lastError) + '</div>' : '') +
           (hints.length ? '<div class="coach-hints"><div class="coach-hints-btns">' + hintBtns + '</div>' + hintLines + '</div>' : '') +
@@ -672,6 +733,7 @@
             (t !== 'quiz' ? ((step.checks && step.checks.length)
               ? '<button class="coach-primary-btn" onclick="DataCourse.runStep()">运行并检查</button>'
               : '<button class="coach-primary-btn" onclick="DataCourse.markManualDone()">' + (stepDone ? '已完成 ✓' : '我看到了，继续') + '</button>') : '') +
+            (isCodeQuiz ? '<button class="dt-mini-btn" onclick="DataCourse.clearQuizCode()">清空编辑器</button>' : '') +
           '</div>'
         ) +
         '<div class="coach-nav">' +
@@ -819,6 +881,7 @@
     DC.active = false;
     DC.home = true;
     DC.lesson = null;
+    if (DC.closeSliceExplorer) DC.closeSliceExplorer();
     restoreShell();
     var shell = $('dt-course-shell');
     if (shell) shell.classList.add('hidden');
@@ -842,6 +905,7 @@
       DC.home = true;
       DC.lesson = null;
       DC.drawer = null;
+      if (DC.closeSliceExplorer) DC.closeSliceExplorer();
       render();
     }
   };
@@ -850,6 +914,7 @@
     DC.active = false;
     DC.home = true;
     DC.lesson = null;
+    if (DC.closeSliceExplorer) DC.closeSliceExplorer();
     restoreShell();
     var shell = $('dt-course-shell');
     if (shell) shell.classList.add('hidden');
@@ -870,6 +935,7 @@
     DC.active = false;
     DC.home = true;
     DC.lesson = null;
+    if (DC.closeSliceExplorer) DC.closeSliceExplorer();
     restoreShell();
     var shell = $('dt-course-shell');
     if (shell) shell.classList.add('hidden');
@@ -921,9 +987,23 @@
 
   DC.fillCode = function() {
     if (!DC.active || DC.home || !DC.lesson) return;
+    var step = currentStep();
+    if (!step || stepType(step) === 'codequiz') return;
     var code = stepCode(DC.lesson, DC.stepIdx);
     if (window.dtLoadCourseCode) window.dtLoadCourseCode(code);
     if (CP()) CP().setDraft(DC.lesson.id, code);
+    DC.checkResults = null;
+    DC.lastError = '';
+    render();
+  };
+
+  DC.clearQuizCode = function() {
+    if (!DC.active || DC.home || !DC.lesson) return;
+    var step = currentStep();
+    if (!step || stepType(step) !== 'codequiz') return;
+    var starter = typeof step.starter === 'string' ? step.starter : '';
+    if (window.dtLoadCourseCode) window.dtLoadCourseCode(starter);
+    if (CP()) CP().setDraft(DC.lesson.id, starter);
     DC.checkResults = null;
     DC.lastError = '';
     render();
@@ -948,6 +1028,12 @@
     render();
   };
 
+  DC.isCodeQuizStep = function() {
+    if (!DC.active || DC.home || !DC.lesson) return false;
+    var s = currentStep();
+    return !!s && stepType(s) === 'codequiz';
+  };
+
   DC.goStep = goStep;
 
   DC.selectLesson = function(id) {
@@ -966,6 +1052,168 @@
     DC.quizPicked = { idx: idx, correct: correct };
     if (correct) completeCurrentStep();
     render();
+  };
+
+  // ---------------------------------------------------------------- 切片探索
+  function sliceKey(r, c) { return r + ',' + c; }
+
+  function sliceGenMatrix() {
+    var m = [];
+    for (var r = 0; r < 10; r++) {
+      var row = [];
+      for (var c = 0; c < 10; c++) row.push(Math.floor(Math.random() * 100));
+      m.push(row);
+    }
+    DC.sliceMatrix = m;
+    DC.sliceSel = {};
+    DC.sliceAnchor = null;
+  }
+
+  function sliceSelectedCoords() {
+    var out = [];
+    Object.keys(DC.sliceSel || {}).forEach(function(k) {
+      var p = k.split(',');
+      out.push([parseInt(p[0], 10), parseInt(p[1], 10)]);
+    });
+    out.sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return out;
+  }
+
+  // 把任意选区拆成尽可能大的连续矩形，保证 Ctrl 零散 + Shift 连续混合也能准确表达
+  function sliceRectangles() {
+    var remaining = {};
+    Object.keys(DC.sliceSel || {}).forEach(function(k) { remaining[k] = true; });
+    var rects = [];
+    while (Object.keys(remaining).length) {
+      var coords = Object.keys(remaining).map(function(k) {
+        var p = k.split(',');
+        return [parseInt(p[0], 10), parseInt(p[1], 10)];
+      });
+      coords.sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      var r0 = coords[0][0], c0 = coords[0][1];
+      var w = 0;
+      while (remaining[sliceKey(r0, c0 + w)]) w++;
+      var h = 0;
+      while (true) {
+        var ok = true;
+        for (var j = 0; j < w; j++) {
+          if (!remaining[sliceKey(r0 + h, c0 + j)]) { ok = false; break; }
+        }
+        if (!ok) break;
+        h++;
+      }
+      for (var i = 0; i < h; i++) {
+        for (var k = 0; k < w; k++) delete remaining[sliceKey(r0 + i, c0 + k)];
+      }
+      rects.push({ r1: r0, r2: r0 + h - 1, c1: c0, c2: c0 + w - 1, size: h * w });
+    }
+    return rects;
+  }
+
+  function sliceExpr(rect) {
+    var rs, cs;
+    if (rect.r1 === 0 && rect.r2 === 9) rs = ':';
+    else if (rect.r1 === rect.r2) rs = String(rect.r1);
+    else rs = rect.r1 + ':' + (rect.r2 + 1);
+    if (rect.c1 === 0 && rect.c2 === 9) cs = ':';
+    else if (rect.c1 === rect.c2) cs = String(rect.c1);
+    else cs = rect.c1 + ':' + (rect.c2 + 1);
+    return 'a[' + rs + ', ' + cs + ']';
+  }
+
+  function renderSliceExplorer() {
+    var grid = $('slice-explore-grid');
+    var result = $('slice-explore-result');
+    if (!grid || !DC.sliceMatrix) return;
+    var html = '';
+    for (var r = 0; r < 10; r++) {
+      for (var c = 0; c < 10; c++) {
+        var sel = !!DC.sliceSel[sliceKey(r, c)];
+        html += '<button class="slice-cell' + (sel ? ' selected' : '') + '" data-r="' + r + '" data-c="' + c +
+          '" onclick="DataCourse.sliceClick(event, ' + r + ', ' + c + ')">' + DC.sliceMatrix[r][c] + '</button>';
+      }
+    }
+    grid.innerHTML = html;
+    if (!result) return;
+    var coords = sliceSelectedCoords();
+    if (!coords.length) {
+      result.innerHTML = '<div class="slice-empty">还没有选中格子：<b>Ctrl + 点击</b> 零散单选，<b>Shift + 点击</b> 连续连选；两种选择可以叠加。</div>';
+      return;
+    }
+    var rects = sliceRectangles();
+    var isSingle = rects.length === 1 && rects[0].size === coords.length;
+    var coordText = coords.slice(0, 24).map(function(p) { return '(' + p[0] + ',' + p[1] + ')'; }).join('、');
+    if (coords.length > 24) coordText += ' …';
+    var exprHtml = '';
+    if (isSingle) {
+      exprHtml = '<div class="slice-expr-main">' + esc(sliceExpr(rects[0])) + '</div>' +
+        '<div class="slice-expr-note">选区是一个完整矩形，一个切片就能取出来。</div>';
+    } else {
+      exprHtml = '<div class="slice-expr-note">选区不是单个矩形（连续块 + 零散点混合），NumPy 单个切片无法直接表示，可拆成下面几段分别取：</div>' +
+        '<div class="slice-expr-list">' +
+        rects.map(function(rect, i) {
+          var tag = rect.size === 1 ? '零散点' : ('连续块 ' + (rect.r2 - rect.r1 + 1) + '×' + (rect.c2 - rect.c1 + 1));
+          return '<div class="slice-expr-item"><code>' + esc(sliceExpr(rect)) + '</code><span>' + tag + '</span></div>';
+        }).join('') +
+        '</div>' +
+        '<div class="slice-expr-note">分别取出后可用 <code>np.concatenate</code> / <code>np.vstack</code> 合并；如果只是个别的零散点，也可以直接写 <code>a[[行1, 行2], [列1, 列2]]</code>。</div>';
+    }
+    result.innerHTML =
+      '<div class="slice-result-head"><b>已选 ' + coords.length + ' 个格子</b><span>坐标：' + esc(coordText) + '</span></div>' +
+      exprHtml;
+  }
+
+  DC.openSliceExplorer = function() {
+    if (!DC.active) return;
+    DC.sliceOpen = true;
+    sliceGenMatrix();
+    var modal = $('slice-explorer');
+    if (modal) modal.classList.remove('hidden');
+    renderSliceExplorer();
+  };
+
+  DC.closeSliceExplorer = function() {
+    DC.sliceOpen = false;
+    var modal = $('slice-explorer');
+    if (modal) modal.classList.add('hidden');
+  };
+
+  DC.sliceExploreReset = function() {
+    sliceGenMatrix();
+    renderSliceExplorer();
+  };
+
+  DC.sliceExploreClear = function() {
+    DC.sliceSel = {};
+    DC.sliceAnchor = null;
+    renderSliceExplorer();
+  };
+
+  DC.sliceClick = function(ev, r, c) {
+    if (!DC.sliceMatrix) return;
+    ev = ev || window.event;
+    var ctrl = !!(ev && (ev.ctrlKey || ev.metaKey));
+    var shift = !!(ev && ev.shiftKey);
+    var k = sliceKey(r, c);
+    if (shift) {
+      var a = DC.sliceAnchor || { r: r, c: c };
+      var r1 = Math.min(a.r, r), r2 = Math.max(a.r, r);
+      var c1 = Math.min(a.c, c), c2 = Math.max(a.c, c);
+      for (var i = r1; i <= r2; i++) {
+        for (var j = c1; j <= c2; j++) DC.sliceSel[sliceKey(i, j)] = true;
+      }
+      if (!DC.sliceAnchor) DC.sliceAnchor = { r: r, c: c };
+    } else if (ctrl) {
+      if (DC.sliceSel[k]) delete DC.sliceSel[k];
+      else DC.sliceSel[k] = true;
+      DC.sliceAnchor = { r: r, c: c };
+    } else {
+      DC.sliceSel = {};
+      DC.sliceSel[k] = true;
+      DC.sliceAnchor = { r: r, c: c };
+    }
+    if (ev && ev.preventDefault) ev.preventDefault();
+    renderSliceExplorer();
   };
 
   DC.exportProgressJson = function() {

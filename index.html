@@ -325,6 +325,25 @@
         <div id="course-drawer-body" class="course-drawer-body"></div>
       </div>
     </div>
+    <!-- 切片探索：10×10 随机矩阵，Ctrl 零散单选 + Shift 连续选择 -->
+    <div id="slice-explorer" class="slice-modal hidden" role="dialog" aria-modal="true" aria-label="切片探索">
+      <div class="slice-modal-card">
+        <div class="slice-modal-head">
+          <div>
+            <b>切片探索</b>
+            <span class="slice-modal-sub">10×10 随机矩阵 · Ctrl 零散单选 · Shift 连续连选</span>
+          </div>
+          <button class="dt-mini-btn" onclick="DataCourse.closeSliceExplorer()">关闭</button>
+        </div>
+        <div class="slice-modal-toolbar">
+          <button class="dt-mini-btn" onclick="DataCourse.sliceExploreReset()">换一个矩阵</button>
+          <button class="dt-mini-btn" onclick="DataCourse.sliceExploreClear()">清空选择</button>
+          <span class="slice-tip">按住 Ctrl 点格子可叠加零散点；按住 Shift 点格子可从上次位置拉出连续矩形。</span>
+        </div>
+        <div id="slice-explore-grid" class="slice-grid"></div>
+        <div id="slice-explore-result" class="slice-result"></div>
+      </div>
+    </div>
   </div>
   <header class="dt-top">
     <div class="dt-top-left">

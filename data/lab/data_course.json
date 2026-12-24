@@ -1,7 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "title": "数据分析交互教材",
-  "subtitle": "从 NumPy 开始，把数组、Pandas、绘图、数据质量与预处理练成手感",
+  "subtitle": "从 NumPy 开始，把数组、Pandas、可视化、数据质量与预处理练成手感",
   "chapters": [
     {
       "id": "numpy",
@@ -27,11 +27,14 @@
     },
     {
       "id": "matplotlib",
-      "title": "Matplotlib 绘图",
+      "title": "可视化绘图",
       "lessons": [
         "M01",
         "M02",
-        "M03"
+        "M03",
+        "M04",
+        "M05",
+        "M06"
       ]
     },
     {
@@ -282,27 +285,38 @@
         "array",
         "shape"
       ],
-      "quiz": {
-        "question": "要生成 3 行 4 列、全是 0 的整数数组，正确写法是？",
-        "options": [
-          {
-            "text": "np.zeros((3, 4), dtype=int)",
-            "correct": true,
-            "why": "形状参数传元组 (3, 4)，dtype=int 保证是整数类型。"
-          },
-          {
-            "text": "np.zeros(3, 4, dtype=int)",
-            "correct": false,
-            "why": "np.zeros 的第二个位置参数是 dtype，不是列数；二维形状要写成 (3, 4)。"
-          },
-          {
-            "text": "np.full((3, 4), 8)",
-            "correct": false,
-            "why": "np.full 是用指定值填充，这里会得到全 8 而不是全 0。"
-          }
-        ],
-        "explanation": "创建二维特殊数组用 np.zeros((行, 列), dtype=类型)；shape 必须是一个元组。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：创建二维数组与全零数组",
+          "instruction": "从 import numpy as np 开始自己写完整代码：根据下面的数据创建二维数组 result 和全零整数数组 z，最后在最后一行输出 result.ndim。",
+          "data": "data = [[1, 2, 3], [4, 5, 6]]\n要求：\n1. result = np.array(data)\n2. z = np.zeros((2, 3), dtype=int)\n3. 最后一行输出 result.ndim",
+          "code": "import numpy as np\nresult = np.array([[1, 2, 3], [4, 5, 6]])\nz = np.zeros((2, 3), dtype=int)\nresult.ndim",
+          "observe": "result 是 2×3 的整数数组，z 是 2×3 的全 0 整数数组，最后输出 2。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 是 2×3 的整数数组",
+              "expr": "('result' in globals() and tuple(result.shape) == (2, 3) and np.issubdtype(result.dtype, np.integer))"
+            },
+            {
+              "id": "c2",
+              "desc": "z 是 2×3 的全 0 整数数组",
+              "expr": "('z' in globals() and tuple(z.shape) == (2, 3) and str(z.dtype).startswith('int') and int(z.sum()) == 0)"
+            },
+            {
+              "id": "c3",
+              "desc": "result 的第 1 行第 2 列是 6",
+              "expr": "('result' in globals() and int(result[1, 2]) == 6)"
+            }
+          ],
+          "hints": [
+            "第一行写 import numpy as np。",
+            "np.array 的参数是列表；np.zeros 的形状参数要写 (2, 3)，两层括号。",
+            "最后一行写 result.ndim，不要加 print，也能在输出区看到 2。"
+          ]
+        }
+      ]
     },
     {
       "id": "N02",
@@ -549,27 +563,33 @@
         "dot",
         "broadcasting"
       ],
-      "quiz": {
-        "question": "A 的形状是 (2, 3)，B 的形状是 (3, 4)，下面说法正确的是？",
-        "options": [
-          {
-            "text": "A @ B 可以算，结果是 (2, 4)",
-            "correct": true,
-            "why": "矩阵乘法要求左列数=右行数（3=3），结果形状是 (左行数, 右列数) = (2, 4)。"
-          },
-          {
-            "text": "A @ B 可以算，结果是 (3, 3)",
-            "correct": false,
-            "why": "结果形状由左矩阵行数和右矩阵列数决定，不是固定的 (3,3)。"
-          },
-          {
-            "text": "A 和 B 不能做任何运算",
-            "correct": false,
-            "why": "A @ B 可以算；但 A * B 不能直接算，因为形状不同。"
-          }
-        ],
-        "explanation": "矩阵乘法形状规则： (m, n) @ (n, p) → (m, p)；左列数必须等于右行数。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：广播相加与矩阵乘法",
+          "instruction": "从 import numpy as np 开始自己写完整代码：创建 A、v、B，计算广播结果 broadcast_add 和矩阵乘法 dot_result，最后输出 dot_result。",
+          "data": "A = [[1, 2], [3, 4]]\nv = [10, 20]\nB = [[5, 6], [7, 8]]\n要求：\n1. broadcast_add = A + v\n2. dot_result = A @ B\n3. 最后一行输出 dot_result",
+          "code": "import numpy as np\nA = np.array([[1, 2], [3, 4]])\nv = np.array([10, 20])\nB = np.array([[5, 6], [7, 8]])\nbroadcast_add = A + v\ndot_result = A @ B\ndot_result",
+          "observe": "broadcast_add 为 [[11,22],[13,24]]；dot_result 为 [[19,22],[43,50]]。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "broadcast_add 等于 [[11,22],[13,24]]",
+              "expr": "('broadcast_add' in globals() and np.array_equal(broadcast_add, np.array([[11, 22], [13, 24]])))"
+            },
+            {
+              "id": "c2",
+              "desc": "dot_result 等于 [[19,22],[43,50]]",
+              "expr": "('dot_result' in globals() and np.array_equal(dot_result, np.array([[19, 22], [43, 50]])))"
+            }
+          ],
+          "hints": [
+            "先把 A、v、B 都变成 np.array 数组。",
+            "广播相加直接用 +；矩阵乘法用 A @ B，不要写成 A * B。",
+            "最后一行单独写 dot_result 就能显示 2×2 表格。"
+          ]
+        }
+      ]
     },
     {
       "id": "N03",
@@ -778,27 +798,68 @@
         "slicing",
         "boolean"
       ],
-      "quiz": {
-        "question": "a 是 3×3 数组，a[[0, 2], [0, 2]] 的结果是什么？",
-        "options": [
-          {
-            "text": "两个元素 [a[0,0], a[2,2]]",
-            "correct": true,
-            "why": "花式索引行和列的下标列表按位置配对：(0,0) 和 (2,2) 两个元素。"
-          },
-          {
-            "text": "第 0、2 行和第 0、2 列的 2×2 子矩阵",
-            "correct": false,
-            "why": "这是新手最容易混的地方；要子矩阵得用 np.ix_([0,2],[0,2])。"
-          },
-          {
-            "text": "报错，行和列不能同时用列表",
-            "correct": false,
-            "why": "可以同时用列表，只是语义是配对取元素。"
-          }
-        ],
-        "explanation": "花式索引 a[行列表, 列列表] 会把行下标和列下标一一配对；要取子矩阵用 a[np.ix_(行列表, 列列表)]。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：切片与布尔筛选",
+          "instruction": "从 import numpy as np 开始自己写完整代码：创建 a，求子矩阵 sub、第 2 列 col、大于 6 的元素 masked，最后输出 masked。",
+          "data": "a = np.arange(1, 13).reshape(3, 4)\n即：\n[[ 1,  2,  3,  4],\n [ 5,  6,  7,  8],\n [ 9, 10, 11, 12]]\n要求：\n1. sub = a[0:2, 1:3]\n2. col = a[:, 2]\n3. masked = a[a > 6]",
+          "code": "import numpy as np\na = np.arange(1, 13).reshape(3, 4)\nsub = a[0:2, 1:3]\ncol = a[:, 2]\nmasked = a[a > 6]\nmasked",
+          "observe": "sub 是 [[2,3],[6,7]]；col 是 [3,7,11]；masked 是 [7,8,9,10,11,12]。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "sub 等于 [[2,3],[6,7]]",
+              "expr": "('sub' in globals() and np.array_equal(sub, np.array([[2, 3], [6, 7]])))"
+            },
+            {
+              "id": "c2",
+              "desc": "col 等于 [3, 7, 11]",
+              "expr": "('col' in globals() and np.array_equal(col, np.array([3, 7, 11])))"
+            },
+            {
+              "id": "c3",
+              "desc": "masked 等于 [7,8,9,10,11,12]",
+              "expr": "('masked' in globals() and np.array_equal(masked, np.array([7, 8, 9, 10, 11, 12])))"
+            }
+          ],
+          "hints": [
+            "先把 1~12 用 np.arange(1, 13).reshape(3, 4) 变成矩阵。",
+            "切片是 a[行起:行止, 列起:列止]，结束位置不包含。",
+            "取整列用 a[:, 2]；条件筛选用 a[a > 6]。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：花式索引与副本",
+          "instruction": "从 import numpy as np 开始自己写完整代码：创建 3×3 的 a，求花式索引结果 pair、子矩阵 block，并复制 a 得到 b 后把 b[0, 0] 改为 100，最后输出 pair。",
+          "data": "a = np.arange(1, 10).reshape(3, 3)\n要求：\n1. pair = a[[0, 2], [0, 2]]\n2. block = a[np.ix_([0, 2], [0, 2])]\n3. b = a.copy()，再令 b[0, 0] = 100",
+          "code": "import numpy as np\na = np.arange(1, 10).reshape(3, 3)\npair = a[[0, 2], [0, 2]]\nblock = a[np.ix_([0, 2], [0, 2])]\nb = a.copy()\nb[0, 0] = 100\npair",
+          "observe": "pair 是 [1, 9]；block 是 2×2 的 [[1,3],[7,9]]；a[0,0] 仍为 1，b[0,0] 为 100。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "pair 等于 [1, 9]",
+              "expr": "('pair' in globals() and np.array_equal(pair, np.array([1, 9])))"
+            },
+            {
+              "id": "c2",
+              "desc": "block 等于 [[1,3],[7,9]]",
+              "expr": "('block' in globals() and np.array_equal(block, np.array([[1, 3], [7, 9]])))"
+            },
+            {
+              "id": "c3",
+              "desc": "a[0,0] 仍为 1，b[0,0] 为 100",
+              "expr": "('a' in globals() and 'b' in globals() and int(a[0, 0]) == 1 and int(b[0, 0]) == 100)"
+            }
+          ],
+          "hints": [
+            "花式索引行、列列表要配对：a[[0, 2], [0, 2]]。",
+            "子矩阵要用 np.ix_ 包裹两个列表。",
+            "副本必须写 b = a.copy()；直接写 b = a 改 b 会连带改 a。"
+          ]
+        }
+      ]
     },
     {
       "id": "N04",
@@ -998,27 +1059,38 @@
         "sort",
         "nan"
       ],
-      "quiz": {
-        "question": "数组 a 的形状是 (2, 3)，a.sum(axis=0) 的结果形状是什么？",
-        "options": [
-          {
-            "text": "(3,)，对每一列求和",
-            "correct": true,
-            "why": "axis=0 跨过行方向，对每一列求一个和，长度等于列数 3。"
-          },
-          {
-            "text": "(2,)，对每一行求和",
-            "correct": false,
-            "why": "对每一行求和是 axis=1，结果长度等于行数 2。"
-          },
-          {
-            "text": "一个标量，所有元素总和",
-            "correct": false,
-            "why": "不写 axis 才会把所有元素加成一个标量。"
-          }
-        ],
-        "explanation": "axis=0 沿行方向走、对每一列统计；shape (行,列) 用 axis=0 后结果长度是列数。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：按轴统计与排序",
+          "instruction": "从 import numpy as np 开始自己写完整代码：创建 3×4 的 matrix，求每列之和 col_sum、每行均值 row_mean、每行排序 sorted_rows，最后输出 col_sum。",
+          "data": "matrix = np.arange(1, 13).reshape(3, 4)\n即：\n[[ 1,  2,  3,  4],\n [ 5,  6,  7,  8],\n [ 9, 10, 11, 12]]",
+          "code": "import numpy as np\nmatrix = np.arange(1, 13).reshape(3, 4)\ncol_sum = matrix.sum(axis=0)\nrow_mean = matrix.mean(axis=1)\nsorted_rows = np.sort(matrix, axis=1)\ncol_sum",
+          "observe": "col_sum 为 [15,18,21,24]；row_mean 为 [2.5,6.5,10.5]；sorted_rows 每行从小到大。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "col_sum 等于 [15,18,21,24]",
+              "expr": "('col_sum' in globals() and np.array_equal(col_sum, np.array([15, 18, 21, 24])))"
+            },
+            {
+              "id": "c2",
+              "desc": "row_mean 等于 [2.5,6.5,10.5]",
+              "expr": "('row_mean' in globals() and np.allclose(row_mean, np.array([2.5, 6.5, 10.5])))"
+            },
+            {
+              "id": "c3",
+              "desc": "sorted_rows 形状为 (3,4) 且每行递增",
+              "expr": "('sorted_rows' in globals() and tuple(sorted_rows.shape) == (3, 4) and bool(np.all(np.diff(sorted_rows, axis=1) >= 0)))"
+            }
+          ],
+          "hints": [
+            "矩阵：np.arange(1, 13).reshape(3, 4)。",
+            "按列求和 axis=0；按行求平均 axis=1。",
+            "每行内部排序：np.sort(matrix, axis=1)。"
+          ]
+        }
+      ]
     },
     {
       "id": "P01",
@@ -1231,27 +1303,38 @@
         "inspect",
         "describe"
       ],
-      "quiz": {
-        "question": "拿到一张新表，想快速知道有多少行、多少列，应该看哪个属性？",
-        "options": [
-          {
-            "text": "df.shape",
-            "correct": true,
-            "why": "df.shape 返回 (行数, 列数)，例如 (1098, 13)。"
-          },
-          {
-            "text": "df.head()",
-            "correct": false,
-            "why": "head() 只显示前几行，不能直接给出总行列数。"
-          },
-          {
-            "text": "df.describe()",
-            "correct": false,
-            "why": "describe() 是数值列统计描述，不直接告诉总行数。"
-          }
-        ],
-        "explanation": "看行列数用 df.shape；它返回元组 (行数, 列数)，不加括号。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：读取天气表并统计缺失",
+          "instruction": "从 import pandas as pd 开始自己写完整代码：读取天气表存到 df，取前 3 行存到 result，并统计整张表缺失总数存到 total_missing，最后输出 total_missing。",
+          "data": "文件：data/chartsource/weather/weather.csv（1098 行 × 13 列）\n要求：\n1. df = pd.read_csv('data/chartsource/weather/weather.csv')\n2. result = df.head(3)\n3. total_missing = df.isna().sum().sum()",
+          "code": "import pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\nresult = df.head(3)\ntotal_missing = df.isna().sum().sum()\ntotal_missing",
+          "observe": "df 形状 (1098,13)，result 形状 (3,13)，total_missing 为 35。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "df 形状为 (1098, 13)",
+              "expr": "('df' in globals() and tuple(df.shape) == (1098, 13))"
+            },
+            {
+              "id": "c2",
+              "desc": "result 形状为 (3, 13)",
+              "expr": "('result' in globals() and tuple(result.shape) == (3, 13))"
+            },
+            {
+              "id": "c3",
+              "desc": "total_missing 等于 35",
+              "expr": "('total_missing' in globals() and int(total_missing) == 35)"
+            }
+          ],
+          "hints": [
+            "第一步：import pandas as pd。",
+            "读取：df = pd.read_csv('data/chartsource/weather/weather.csv')。",
+            "前 3 行：df.head(3)；缺失总数：df.isna().sum().sum()。"
+          ]
+        }
+      ]
     },
     {
       "id": "P02",
@@ -1458,27 +1541,33 @@
         "dataframe",
         "index"
       ],
-      "quiz": {
-        "question": "执行 s1 = pd.Series([10, 20], index=['a', 'b'])；s2 = pd.Series([1, 2], index=['b', 'c'])；s1 + s2 的结果是什么？",
-        "options": [
-          {
-            "text": "按索引对齐相加，结果为 a=NaN、b=22、c=NaN",
-            "correct": true,
-            "why": "pandas 运算会按索引自动对齐，只有两边都有的标签 b 能相加，其他位置缺失变成 NaN。"
-          },
-          {
-            "text": "按位置相加，结果为 a=11、b=22",
-            "correct": false,
-            "why": "Series 运算不是按位置，而是按索引标签对齐。"
-          },
-          {
-            "text": "直接报错",
-            "correct": false,
-            "why": "索引不完全相同不会报错，会自动对齐并产生 NaN。"
-          }
-        ],
-        "explanation": "Series 运算按 index 对齐：标签相同的位置相加，只在一侧出现的标签结果为 NaN。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：创建带索引的 DataFrame",
+          "instruction": "从 import pandas as pd 开始自己写完整代码：根据数据创建带索引 s1、s2、s3 的表 df，新增 总分 列，把结果保存到 result 并输出。",
+          "data": "姓名：['张三', '李四', '王五']\n语文：[80, 90, 75]\n数学：[85, 70, 95]\n索引：['s1', 's2', 's3']",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'姓名': ['张三', '李四', '王五'], '语文': [80, 90, 75], '数学': [85, 70, 95]}, index=['s1', 's2', 's3'])\ndf['总分'] = df['语文'] + df['数学']\nresult = df\nresult",
+          "observe": "result 有 3 行 4 列，索引 s1~s3，第一行总分为 165。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (3, 4)，包含 总分 列",
+              "expr": "('result' in globals() and tuple(result.shape) == (3, 4) and '总分' in result.columns)"
+            },
+            {
+              "id": "c2",
+              "desc": "索引是 s1、s2、s3，第一行总分 165",
+              "expr": "('result' in globals() and list(result.index) == ['s1', 's2', 's3'] and int(result.loc['s1', '总分']) == 165)"
+            }
+          ],
+          "hints": [
+            "用字典创建：pd.DataFrame({...}, index=['s1','s2','s3'])。",
+            "新增列直接写 df['总分'] = df['语文'] + df['数学']。",
+            "最后把 df 赋给 result 并输出 result。"
+          ]
+        }
+      ]
     },
     {
       "id": "P03",
@@ -1716,27 +1805,58 @@
         "iloc",
         "filter"
       ],
-      "quiz": {
-        "question": "df 的索引是默认的 0、1、2、3、4，df.loc[1:3] 和 df.iloc[1:3] 分别取几行？",
-        "options": [
-          {
-            "text": "loc 取 3 行（1、2、3），iloc 取 2 行（位置 1、2）",
-            "correct": true,
-            "why": "loc 按标签切片是闭区间，包含结束标签 3；iloc 按位置切片不包含结束位置 3。"
-          },
-          {
-            "text": "loc 取 2 行，iloc 取 3 行",
-            "correct": false,
-            "why": "正好相反：loc 闭区间，iloc 前闭后开。"
-          },
-          {
-            "text": "两者都取 2 行",
-            "correct": false,
-            "why": "loc 的结束标签是包含的，所以会多一行。"
-          }
-        ],
-        "explanation": "loc 按标签、闭区间；iloc 按位置、左闭右开。默认数字索引下两者容易混，要特别小心。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：loc 与 iloc 取值",
+          "instruction": "从 import pandas as pd 开始自己写完整代码：创建 df，用 loc 选出城市为北京且成绩>=80 的姓名、成绩两列存到 result，用 iloc 取前 2 行前 2 列存到 first2，最后输出 result。",
+          "data": "姓名：['张三', '李四', '王五', '赵六']\n城市：['北京', '上海', '北京', '广州']\n成绩：[85, 92, 78, 90]",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'姓名': ['张三', '李四', '王五', '赵六'], '城市': ['北京', '上海', '北京', '广州'], '成绩': [85, 92, 78, 90]})\nresult = df.loc[(df['城市'] == '北京') & (df['成绩'] >= 80), ['姓名', '成绩']]\nfirst2 = df.iloc[0:2, 0:2]\nresult",
+          "observe": "result 只有 1 行：张三 85；first2 是 2×2（张三、李四 的姓名和城市）。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 有 1 行且是张三 85 分",
+              "expr": "('result' in globals() and len(result) == 1 and result.iloc[0]['姓名'] == '张三' and int(result.iloc[0]['成绩']) == 85)"
+            },
+            {
+              "id": "c2",
+              "desc": "first2 形状为 (2, 2)",
+              "expr": "('first2' in globals() and tuple(first2.shape) == (2, 2))"
+            }
+          ],
+          "hints": [
+            "先建表：pd.DataFrame({'姓名': [...], '城市': [...], '成绩': [...]})。",
+            "多条件用括号和 &：df.loc[(条件1) & (条件2), ['姓名', '成绩']]。",
+            "iloc 按位置取前 2 行前 2 列：df.iloc[0:2, 0:2]。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：isin 与 between 筛选",
+          "instruction": "从 import pandas as pd 开始自己写完整代码：创建 df，用 isin 选出城市在北京或上海、且成绩在 85~92 之间的行存到 result，另外用 ~isin 选出非广州行存到 not_gz，最后输出 result。",
+          "data": "姓名：['张三', '李四', '王五', '赵六']\n城市：['北京', '上海', '北京', '广州']\n成绩：[85, 92, 78, 90]",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'姓名': ['张三', '李四', '王五', '赵六'], '城市': ['北京', '上海', '北京', '广州'], '成绩': [85, 92, 78, 90]})\nresult = df[df['城市'].isin(['北京', '上海']) & df['成绩'].between(85, 92)]\nnot_gz = df[~df['城市'].isin(['广州'])]\nresult",
+          "observe": "result 有 2 行（张三、李四）；not_gz 有 3 行（去掉赵六）。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 有 2 行，是张三和李四",
+              "expr": "('result' in globals() and len(result) == 2 and set(result['姓名']) == {'张三', '李四'})"
+            },
+            {
+              "id": "c2",
+              "desc": "not_gz 有 3 行，不含广州",
+              "expr": "('not_gz' in globals() and len(not_gz) == 3 and '广州' not in set(not_gz['城市']))"
+            }
+          ],
+          "hints": [
+            "先创建 df，列名和数据照抄题目。",
+            "多值筛选：df['城市'].isin(['北京', '上海'])；区间：df['成绩'].between(85, 92)。",
+            "取反：~df['城市'].isin(['广州'])。"
+          ]
+        }
+      ]
     },
     {
       "id": "P04",
@@ -1949,27 +2069,38 @@
         "string",
         "duplicates"
       ],
-      "quiz": {
-        "question": "df 有一列文字 '成绩文本'，其中混了 'bad'。要把这一列转成数字且把 'bad' 变成缺失值，正确写法是？",
-        "options": [
-          {
-            "text": "pd.to_numeric(df['成绩文本'], errors='coerce')",
-            "correct": true,
-            "why": "errors='coerce' 会把无法转换的值变成 NaN，不会中断运行。"
-          },
-          {
-            "text": "df['成绩文本'].astype(int)",
-            "correct": false,
-            "why": "astype(int) 遇到 'bad' 会直接报 ValueError，整段代码无法继续。"
-          },
-          {
-            "text": "pd.to_numeric(df['成绩文本'])",
-            "correct": false,
-            "why": "默认 errors='raise'，遇到 'bad' 同样会报错。"
-          }
-        ],
-        "explanation": "pd.to_numeric 配合 errors='coerce' 可以把脏文本转成数字，无法转换的变 NaN，后续再用 isna() 处理。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：字符串清洗与类型转换",
+          "instruction": "从 import pandas as pd 开始自己写完整代码：创建 df，去掉姓名前后空格，把成绩文本转成数字列 成绩数字（坏值变 NaN），最后把 姓名、成绩数字 两列存到 result 并输出。",
+          "data": "姓名：[' 张三 ', '李四', '王五']\n城市：['北京', '上海', '北京']\n成绩文本：['85', 'bad', '90']",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'姓名': [' 张三 ', '李四', '王五'], '城市': ['北京', '上海', '北京'], '成绩文本': ['85', 'bad', '90']})\ndf['姓名'] = df['姓名'].str.strip()\ndf['成绩数字'] = pd.to_numeric(df['成绩文本'], errors='coerce')\nresult = df[['姓名', '成绩数字']].copy()\nresult",
+          "observe": "result 有 3 行：姓名不再带空格；成绩数字分别是 85、NaN、90。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "姓名前后空格已去掉",
+              "expr": "('result' in globals() and list(result['姓名']) == ['张三', '李四', '王五'])"
+            },
+            {
+              "id": "c2",
+              "desc": "成绩数字第 0 行 85，第 1 行是 NaN，第 2 行 90",
+              "expr": "('result' in globals() and int(result.loc[0, '成绩数字']) == 85 and bool(pd.isna(result.loc[1, '成绩数字'])) and int(result.loc[2, '成绩数字']) == 90)"
+            },
+            {
+              "id": "c3",
+              "desc": "result 形状为 (3, 2)",
+              "expr": "('result' in globals() and tuple(result.shape) == (3, 2))"
+            }
+          ],
+          "hints": [
+            "建表后先用 df['姓名'].str.strip() 去空格。",
+            "转数字：pd.to_numeric(df['成绩文本'], errors='coerce')。",
+            "最后取两列：result = df[['姓名', '成绩数字']].copy()。"
+          ]
+        }
+      ]
     },
     {
       "id": "P05",
@@ -2183,27 +2314,38 @@
         "dropna",
         "fillna"
       ],
-      "quiz": {
-        "question": "df 某列有缺失，执行 df.fillna(df['成绩'].mean()) 但没重新赋值，结果是？",
-        "options": [
-          {
-            "text": "原表 df 不变，只是返回了一张填好缺失的新表",
-            "correct": true,
-            "why": "fillna 默认不修改原表；要保留结果需要 df = df.fillna(...) 或 inplace=True。"
-          },
-          {
-            "text": "原表 df 的缺失被自动填上了均值",
-            "correct": false,
-            "why": "pandas 大多数操作返回新对象，不会自动写回原表。"
-          },
-          {
-            "text": "直接报错",
-            "correct": false,
-            "why": "不赋值不会报错，只是丢弃了返回的新表。"
-          }
-        ],
-        "explanation": "fillna、dropna、drop、rename 等默认返回新表；不赋值就要写 inplace=True 才改原表。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：统计并填充缺失值",
+          "instruction": "从 import pandas as pd、import numpy as np 开始自己写完整代码：创建 df，先统计原始缺失总数存到 missing_before，再把 城市 缺失填成 未知、销售额 缺失填成该列均值，最后把填好的表存到 result 并输出 missing_before。",
+          "data": "城市：['北京', None, '上海']\n销售额：[100, 200, None]",
+          "code": "import pandas as pd\nimport numpy as np\ndf = pd.DataFrame({'城市': ['北京', None, '上海'], '销售额': [100, 200, None]})\nmissing_before = df.isna().sum().sum()\ndf['城市'] = df['城市'].fillna('未知')\ndf['销售额'] = df['销售额'].fillna(df['销售额'].mean())\nresult = df\nmissing_before",
+          "observe": "missing_before 为 2；result 没有缺失，第二行城市是 未知，第三行销售额是 150。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "missing_before 等于 2",
+              "expr": "('missing_before' in globals() and int(missing_before) == 2)"
+            },
+            {
+              "id": "c2",
+              "desc": "result 没有缺失值",
+              "expr": "('result' in globals() and int(result.isna().sum().sum()) == 0)"
+            },
+            {
+              "id": "c3",
+              "desc": "第二行城市是 未知，第三行销售额是 150",
+              "expr": "('result' in globals() and result.loc[1, '城市'] == '未知' and abs(float(result.loc[2, '销售额']) - 150.0) < 1e-6)"
+            }
+          ],
+          "hints": [
+            "建表：pd.DataFrame({'城市': ['北京', None, '上海'], '销售额': [100, 200, None]})。",
+            "缺失总数：df.isna().sum().sum()。",
+            "填城市用 fillna('未知')；填销售额用 df['销售额'].fillna(df['销售额'].mean())。"
+          ]
+        }
+      ]
     },
     {
       "id": "P06",
@@ -2411,31 +2553,62 @@
         "pivot",
         "merge"
       ],
-      "quiz": {
-        "question": "df.groupby('城市')['销售额'].sum() 得到的结果是什么类型？",
-        "options": [
-          {
-            "text": "Series，索引是城市，值是每个城市的销售额合计",
-            "correct": true,
-            "why": "选一列再聚合，返回带城市索引的 Series。"
-          },
-          {
-            "text": "DataFrame，含城市和销售额两列",
-            "correct": false,
-            "why": "只选一个值列时默认返回 Series；要 DataFrame 可以写 agg 或 as_index=False。"
-          },
-          {
-            "text": "原表 df 被修改，多出一列合计",
-            "correct": false,
-            "why": "groupby 不会修改原表，返回的是新的统计结果。"
-          }
-        ],
-        "explanation": "groupby 后选单列聚合得到 Series（索引为分组键）；用 agg 多列或 as_index=False 才得到 DataFrame。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：groupby 命名聚合",
+          "instruction": "从 import pandas as pd 开始自己写完整代码：创建 df，按城市分组，用 agg 命名聚合计算 总销售额 和 平均利润，reset_index() 后存到 result 并输出。",
+          "data": "城市：['北京', '上海', '北京', '上海', '广州']\n月份：['1月', '1月', '2月', '2月', '1月']\n销售额：[100, 120, 110, 130, 90]\n利润：[20, 25, 22, 28, 15]",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'城市': ['北京', '上海', '北京', '上海', '广州'], '月份': ['1月', '1月', '2月', '2月', '1月'], '销售额': [100, 120, 110, 130, 90], '利润': [20, 25, 22, 28, 15]})\nresult = df.groupby('城市').agg(总销售额=('销售额', 'sum'), 平均利润=('利润', 'mean')).reset_index()\nresult",
+          "observe": "result 有 3 行 3 列；北京 总销售额 210、平均利润 21.0。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (3, 3)，列名正确",
+              "expr": "('result' in globals() and tuple(result.shape) == (3, 3) and set(['城市', '总销售额', '平均利润']).issubset(set(result.columns)))"
+            },
+            {
+              "id": "c2",
+              "desc": "北京总销售额 210、平均利润 21.0",
+              "expr": "('result' in globals() and int(result.loc[result['城市'] == '北京', '总销售额'].iloc[0]) == 210 and abs(float(result.loc[result['城市'] == '北京', '平均利润'].iloc[0]) - 21.0) < 1e-6)"
+            }
+          ],
+          "hints": [
+            "先按题目数据创建 df。",
+            "命名聚合：df.groupby('城市').agg(总销售额=('销售额','sum'), 平均利润=('利润','mean'))。",
+            "最后接 .reset_index() 把城市变回普通列。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：pivot_table 透视表",
+          "instruction": "从 import pandas as pd 开始自己写完整代码：创建 df，做透视表以 城市 为行、月份 为列、销售额 为值、求和并用 0 填充空白，存到 result 并输出。",
+          "data": "城市：['北京', '上海', '北京', '上海', '广州']\n月份：['1月', '1月', '2月', '2月', '1月']\n销售额：[100, 120, 110, 130, 90]",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'城市': ['北京', '上海', '北京', '上海', '广州'], '月份': ['1月', '1月', '2月', '2月', '1月'], '销售额': [100, 120, 110, 130, 90]})\nresult = df.pivot_table(index='城市', columns='月份', values='销售额', aggfunc='sum', fill_value=0)\nresult",
+          "observe": "result 有 3 行 2 列：北京 1月 100、2月 110；上海 120、130；广州 90、0。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (3, 2)",
+              "expr": "('result' in globals() and tuple(result.shape) == (3, 2))"
+            },
+            {
+              "id": "c2",
+              "desc": "北京 2 月为 110，广州 2 月为 0",
+              "expr": "('result' in globals() and int(result.loc['北京', '2月']) == 110 and int(result.loc['广州', '2月']) == 0)"
+            }
+          ],
+          "hints": [
+            "先按题目数据创建 df。",
+            "透视表：df.pivot_table(index='城市', columns='月份', values='销售额', aggfunc='sum', fill_value=0)。",
+            "保存到 result 后输出 result。"
+          ]
+        }
+      ]
     },
     {
       "id": "M01",
-      "chapter": "Matplotlib 绘图",
+      "chapter": "可视化绘图",
       "title": "画布、子图与折线图",
       "goal": "会创建 figure 画布、保存和显示图像，会画单条/多条折线图、设置标题坐标轴图例刻度，并会用 subplots 和 subplot2grid 排子图。",
       "dataset": "data/chartsource/weather/weather.csv",
@@ -2554,6 +2727,14 @@
               "desc": "至少有 5 张图表（包含 4 张子图）",
               "js": "chartCount",
               "min": 5
+            },
+            {
+              "id": "c3",
+              "desc": "4 个子图按 2×2 网格排布",
+              "js": "chartGrid",
+              "rows": 2,
+              "cols": 2,
+              "min": 4
             }
           ],
           "hints": [
@@ -2584,6 +2765,32 @@
                 "line",
                 "scatter"
               ]
+            },
+            {
+              "id": "c2",
+              "desc": "3 个子图按 3×3 网格排布",
+              "js": "chartGrid",
+              "rows": 3,
+              "cols": 3,
+              "min": 3
+            },
+            {
+              "id": "c3",
+              "desc": "存在跨 2 列的子图",
+              "js": "chartGrid",
+              "rows": 3,
+              "cols": 3,
+              "min": 1,
+              "minColspan": 2
+            },
+            {
+              "id": "c4",
+              "desc": "存在跨 2 行的子图",
+              "js": "chartGrid",
+              "rows": 3,
+              "cols": 3,
+              "min": 1,
+              "minRowspan": 2
             }
           ],
           "hints": [
@@ -2625,6 +2832,45 @@
             "两次 plt.plot，每次写 label。",
             "最后 plt.title / xlabel / ylabel / legend / show。"
           ]
+        },
+        {
+          "id": "s6",
+          "type": "practice",
+          "title": "练习：上面两个各占一半，下面一个横跨整行",
+          "instruction": "用 subplot2grid((2, 2), ...) 排出 3 个子图：第 1 行左右各一个，第 2 行第 3 个子图 colspan=2 横跨两列（宽度与上面两列合起来一致），分别画柱状、折线、散点。",
+          "append": "plt.figure()\nplt.subplot2grid((2, 2), (0, 0))\nplt.bar(['A', 'B'], [1, 2])\nplt.subplot2grid((2, 2), (0, 1))\nplt.plot(['A', 'B'], [3, 4])\nplt.subplot2grid((2, 2), (1, 0), colspan=2)\nplt.scatter([1, 2], [3, 2])\nplt.tight_layout()\nplt.show()",
+          "explain": [
+            "第 1 行有两个位置：(0, 0) 左上、(0, 1) 右上，各占 1 列。",
+            "第 2 行从 (1, 0) 开始并写 colspan=2，这个子图就会横跨两列，宽度等于上面两个子图加起来。",
+            "布局信息会被保留到渲染层，图表区按真实网格摆放，而不是把所有图竖着堆下去。"
+          ],
+          "observe": "图表区出现一个 2×2 网格：上面左右两张小图，下面一张横跨整行的图，共 3 个子图。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "包含柱状、折线、散点系列",
+              "js": "chartSeries",
+              "types": [
+                "bar",
+                "line",
+                "scatter"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "2×2 网格中存在一个 colspan=2 的子图",
+              "js": "chartGrid",
+              "rows": 2,
+              "cols": 2,
+              "min": 1,
+              "minColspan": 2
+            }
+          ],
+          "hints": [
+            "左上：plt.subplot2grid((2, 2), (0, 0))；右上：plt.subplot2grid((2, 2), (0, 1))。",
+            "下方第三个：plt.subplot2grid((2, 2), (1, 0), colspan=2)。",
+            "每个子图后面紧跟着画图（bar / plot / scatter），最后 plt.tight_layout()、plt.show()。"
+          ]
         }
       ],
       "mistakes": [
@@ -2641,31 +2887,35 @@
         "plot",
         "subplots"
       ],
-      "quiz": {
-        "question": "用 plt.plot 画了两条线，分别写了 label='A组' 和 label='B组'，要显示图例还应该做什么？",
-        "options": [
-          {
-            "text": "调用 plt.legend()",
-            "correct": true,
-            "why": "plot 的 label 只是给线做标记，必须调用 plt.legend() 才会把图例画出来。"
-          },
-          {
-            "text": "再调用一次 plt.plot",
-            "correct": false,
-            "why": "再 plot 会多画一条线，不是显示图例。"
-          },
-          {
-            "text": "什么都不用做，label 会自动显示",
-            "correct": false,
-            "why": "label 不会自动显示，必须 legend()。"
-          }
-        ],
-        "explanation": "label 写在 plot 里，plt.legend() 负责把图例显示出来；两者缺一不可。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：画一条带标记的折线图",
+          "instruction": "按本站约定用 !import matplotlib.pyplot as plt 开始自己写完整代码：用下面数据画折线图，带圆点标记、标题、坐标轴名称和图例，最后 plt.show()。",
+          "data": "月份 = ['1月', '2月', '3月']\n销量 = [120, 150, 130]",
+          "code": "!import matplotlib.pyplot as plt\nmonths = ['1月', '2月', '3月']\nsales = [120, 150, 130]\nplt.figure()\nplt.plot(months, sales, marker='o', label='销量')\nplt.title('月销量')\nplt.xlabel('月份')\nplt.ylabel('销量')\nplt.legend()\nplt.show()",
+          "observe": "图表区显示一条带圆点的折线图，横轴是 1月~3月，图例为 销量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "成功绘制折线图",
+              "js": "chartSeries",
+              "types": [
+                "line"
+              ]
+            }
+          ],
+          "hints": [
+            "第一行写 !import matplotlib.pyplot as plt（模拟库需要 ! 前缀）。",
+            "画折线：plt.plot(months, sales, marker='o', label='销量')。",
+            "补上 title、xlabel、ylabel、legend 和 plt.show()。"
+          ]
+        }
+      ]
     },
     {
       "id": "M02",
-      "chapter": "Matplotlib 绘图",
+      "chapter": "可视化绘图",
       "title": "散点图、柱状图与饼图",
       "goal": "会画普通/气泡/分组散点图、分组柱状图、横向柱状图、堆叠柱状图和饼图/环形图，并会设置颜色、图例、标签。",
       "dataset": "data/chartsource/weather/weather.csv",
@@ -2898,31 +3148,58 @@
         "bar",
         "pie"
       ],
-      "quiz": {
-        "question": "要把两组柱子左右并排放在同一张图里，最关键的写法是？",
-        "options": [
-          {
-            "text": "用 np.arange 生成位置 x，两组柱子分别画在 x-width/2 和 x+width/2",
-            "correct": true,
-            "why": "通过左右偏移把两组柱子错开，width 小于一半间距就不会重叠。"
-          },
-          {
-            "text": "把两组柱子都画在 x 位置，再加 width=0.5",
-            "correct": false,
-            "why": "位置相同会互相遮挡，只能看到后画的那组。"
-          },
-          {
-            "text": "用 bottom=第一组数据",
-            "correct": false,
-            "why": "bottom 是堆叠柱状图（上下叠），不是分组并排。"
-          }
-        ],
-        "explanation": "分组柱状图靠 x 偏移实现；堆叠柱状图靠 bottom 参数实现。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：画柱状图",
+          "instruction": "用 !import matplotlib.pyplot as plt 开始自己写完整代码：用下面数据画柱状图，设置标题并显示。",
+          "data": "类别 = ['A', 'B', 'C']\n数值 = [30, 50, 20]",
+          "code": "!import matplotlib.pyplot as plt\ncategories = ['A', 'B', 'C']\nvalues = [30, 50, 20]\nplt.figure()\nplt.bar(categories, values, color='skyblue')\nplt.title('类别销量')\nplt.xlabel('类别')\nplt.ylabel('销量')\nplt.show()",
+          "observe": "图表区显示三根柱子的柱状图，类别为 A、B、C。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "成功绘制柱状图",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            }
+          ],
+          "hints": [
+            "第一行写 !import matplotlib.pyplot as plt。",
+            "柱状图用 plt.bar(categories, values)。",
+            "最后加 plt.title、xlabel、ylabel、plt.show()。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：画饼图",
+          "instruction": "用 !import matplotlib.pyplot as plt 开始自己写完整代码：用下面数据画饼图，显示城市标签和百分比，设置标题并显示。",
+          "data": "城市 = ['北京', '上海', '广州', '深圳']\n占比 = [35, 30, 20, 15]",
+          "code": "!import matplotlib.pyplot as plt\ncities = ['北京', '上海', '广州', '深圳']\nshare = [35, 30, 20, 15]\nplt.figure()\nplt.pie(share, labels=cities, autopct='%.1f%%')\nplt.title('城市占比')\nplt.axis('equal')\nplt.show()",
+          "observe": "图表区显示四块饼图，带城市标签和百分比。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "成功绘制饼图",
+              "js": "chartSeries",
+              "types": [
+                "pie"
+              ]
+            }
+          ],
+          "hints": [
+            "第一行写 !import matplotlib.pyplot as plt。",
+            "饼图用 plt.pie(share, labels=cities, autopct='%.1f%%')。",
+            "最后加 plt.title('城市占比')、plt.axis('equal')、plt.show()。"
+          ]
+        }
+      ]
     },
     {
       "id": "M03",
-      "chapter": "Matplotlib 绘图",
+      "chapter": "可视化绘图",
       "title": "直方图、堆积图、箱线图与热力图",
       "goal": "会画直方图看分布、stackplot 堆积图看趋势、箱线图看异常值、imshow 热力图看二维矩阵，并会在一张图里组合柱状和折线。",
       "dataset": "data/chartsource/weather/weather.csv",
@@ -3128,27 +3405,832 @@
         "boxplot",
         "heatmap"
       ],
-      "quiz": {
-        "question": "要用 Matplotlib 画热力图（颜色网格），应该用哪个函数？",
-        "options": [
-          {
-            "text": "plt.imshow(二维矩阵)",
-            "correct": true,
-            "why": "imshow 专用于把二维数值矩阵显示成颜色图像，配合 colorbar 显示数值条。"
-          },
-          {
-            "text": "plt.hist(二维矩阵)",
-            "correct": false,
-            "why": "hist 是直方图，用来统计一维数据的频数分布。"
-          },
-          {
-            "text": "plt.plot(二维矩阵)",
-            "correct": false,
-            "why": "plot 是折线图，不负责颜色网格。"
-          }
-        ],
-        "explanation": "热力图用 plt.imshow(二维数据, cmap='Blues')，再用 plt.colorbar() 显示颜色对应数值。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：画直方图",
+          "instruction": "用 !import matplotlib.pyplot as plt 开始自己写完整代码：用下面 7 个数据画直方图，bins=4，加标题、坐标轴名称并显示。",
+          "data": "data = [12, 15, 14, 18, 20, 16, 19]",
+          "code": "!import matplotlib.pyplot as plt\ndata = [12, 15, 14, 18, 20, 16, 19]\nplt.figure()\nplt.hist(data, bins=4, color='green', edgecolor='black')\nplt.title('成绩分布')\nplt.xlabel('分数')\nplt.ylabel('人数')\nplt.show()",
+          "observe": "图表区显示分组直方图，横轴是分数区间，纵轴是人数。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "成功绘制直方图",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            }
+          ],
+          "hints": [
+            "第一行写 !import matplotlib.pyplot as plt。",
+            "直方图用 plt.hist(data, bins=4)。",
+            "加 plt.title、xlabel、ylabel、plt.show()。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "chapter": "可视化绘图",
+      "title": "pyecharts 链式绘图入门",
+      "goal": "会用 pyecharts 的 Bar、Line、Pie 创建图表，理解 add_xaxis / add_yaxis / set_global_opts，知道 chart 变量如何被输出区渲染。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "pyecharts",
+          "plain": "Python 的 ECharts 封装库，用链式方法生成交互式网页图表。"
+        },
+        {
+          "name": "add_xaxis / add_yaxis",
+          "plain": "add_xaxis 设置横轴类目，add_yaxis 添加一组数据和系列名。"
+        },
+        {
+          "name": "set_global_opts",
+          "plain": "设置标题、坐标轴名称、图例等全局配置。"
+        },
+        {
+          "name": "chart",
+          "plain": "本站约定：pyecharts 图表最后要赋给变量 chart，运行后才会渲染到图表区。"
+        }
+      ],
+      "setup": "from pyecharts.charts import Bar, Line, Pie\nfrom pyecharts import options as opts\nimport pandas as pd",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "follow",
+          "title": "第一张 pyecharts 柱状图",
+          "instruction": "用 Bar() 创建柱状图，add_xaxis 设置三个城市，add_yaxis 设置销量，set_global_opts 设置标题，最后把图赋给 chart。",
+          "append": "bar = Bar()\nbar.add_xaxis(['北京', '上海', '广州'])\nbar.add_yaxis('销量', [120, 150, 90])\nbar.set_global_opts(title_opts=opts.TitleOpts(title='城市销量'))\nchart = bar",
+          "explain": [
+            "Bar() 创建柱状图对象；add_xaxis(列表) 定义横轴有哪些类目。",
+            "add_yaxis('系列名', 数值列表) 添加一组柱子，系列名会出现在图例和提示框里。",
+            "set_global_opts(title_opts=opts.TitleOpts(title='标题')) 设置标题；最后必须写 chart = bar，输出区才会渲染。"
+          ],
+          "observe": "图表区显示柱状图，横轴是北京、上海、广州，标题为 城市销量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "成功生成 pyecharts 柱状图",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "chart 是 pyecharts 图表对象",
+              "expr": "('chart' in globals() and hasattr(chart, 'dump_options'))"
+            }
+          ],
+          "hints": [
+            "创建：bar = Bar()。",
+            "加横轴：bar.add_xaxis(['北京', '上海', '广州'])；加数据：bar.add_yaxis('销量', [120, 150, 90])。",
+            "最后写 chart = bar，不要忘了这一步。"
+          ]
+        },
+        {
+          "id": "s2",
+          "type": "follow",
+          "title": "给柱状图加坐标轴名称与图例设置",
+          "instruction": "新建一个 Bar 对象 bar2，x 轴为 Q1~Q4、销售额为 [20,35,30,45]，设置标题、x/y 轴名称和图例位置，赋给 chart。",
+          "append": "bar2 = Bar()\nbar2.add_xaxis(['Q1', 'Q2', 'Q3', 'Q4'])\nbar2.add_yaxis('销售额', [20, 35, 30, 45])\nbar2.set_global_opts(\n    title_opts=opts.TitleOpts(title='季度销售额'),\n    xaxis_opts=opts.AxisOpts(name='季度'),\n    yaxis_opts=opts.AxisOpts(name='万元'),\n    legend_opts=opts.LegendOpts(pos_left='center')\n)\nchart = bar2",
+          "explain": [
+            "xaxis_opts=opts.AxisOpts(name='季度') 设置横轴名称；yaxis_opts 同理设置纵轴名称。",
+            "legend_opts=opts.LegendOpts(pos_left='center') 把图例放到水平居中位置。",
+            "这些配置都写在 set_global_opts 的括号里，每个参数之间用逗号隔开；最后仍然赋给 chart。"
+          ],
+          "observe": "图表区新增一张季度销售额柱状图，横轴名称 季度、纵轴名称 万元，图例居中。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "生成了柱状图系列",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "bar2 已创建并赋值给 chart",
+              "expr": "('bar2' in globals() and 'chart' in globals() and hasattr(chart, 'dump_options'))"
+            }
+          ],
+          "hints": [
+            "先写 bar2 = Bar()，再加 x 轴和 y 轴数据。",
+            "set_global_opts 里分别写 title_opts、xaxis_opts、yaxis_opts、legend_opts。",
+            "最后写 chart = bar2。"
+          ]
+        },
+        {
+          "id": "s3",
+          "type": "follow",
+          "title": "用 DataFrame 画 pyecharts 折线图",
+          "instruction": "创建 DataFrame 包含 月份 和 销量，用 Line() 画折线图，x 轴和 y 轴数据从 df 用 tolist() 取出，设置标题并赋给 chart。",
+          "append": "df = pd.DataFrame({'月份': ['1月', '2月', '3月'], '销量': [10, 15, 12]})\nline = Line()\nline.add_xaxis(df['月份'].tolist())\nline.add_yaxis('销量', df['销量'].tolist())\nline.set_global_opts(title_opts=opts.TitleOpts(title='销量趋势'))\nchart = line",
+          "explain": [
+            "Line() 是折线图；add_xaxis 接收 Python 列表，所以用 df['月份'].tolist() 把列转成列表。",
+            "add_yaxis('销量', df['销量'].tolist()) 添加折线数据系列。",
+            "把 pandas 和 pyecharts 串起来：先用 pandas 整理数据，再用 pyecharts 画图。"
+          ],
+          "observe": "图表区新增一张 1月~3月 的折线图，标题为 销量趋势。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "生成了折线图系列",
+              "js": "chartSeries",
+              "types": [
+                "line"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "df 有 3 行 2 列",
+              "expr": "('df' in globals() and tuple(df.shape) == (3, 2))"
+            }
+          ],
+          "hints": [
+            "先建表：pd.DataFrame({'月份': [...], '销量': [...]})。",
+            "x 轴：line.add_xaxis(df['月份'].tolist())。",
+            "y 轴：line.add_yaxis('销量', df['销量'].tolist())，最后 chart = line。"
+          ]
+        },
+        {
+          "id": "s4",
+          "type": "follow",
+          "title": "pyecharts 饼图 Pie",
+          "instruction": "用 Pie() 创建饼图，add 添加 (城市, 占比) 二元组列表，设置标题并赋给 chart。",
+          "append": "pie = Pie()\npie.add('', [list(z) for z in zip(['北京', '上海', '广州'], [30, 40, 30])])\npie.set_global_opts(title_opts=opts.TitleOpts(title='城市占比'))\nchart = pie",
+          "explain": [
+            "Pie() 是饼图；add(系列名, 数据列表) 添加数据，系列名可以写空字符串。",
+            "饼图数据要求是 (名称, 数值) 二元组；zip(名称列表, 数值列表) 配对后再转成列表是常用写法。",
+            "饼图同样通过 chart = pie 渲染。"
+          ],
+          "observe": "图表区新增一张饼图，三块分别是北京 30%、上海 40%、广州 30%。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "生成了饼图系列",
+              "js": "chartSeries",
+              "types": [
+                "pie"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "pie 已赋值给 chart",
+              "expr": "('pie' in globals() and 'chart' in globals() and hasattr(chart, 'dump_options'))"
+            }
+          ],
+          "hints": [
+            "创建：pie = Pie()。",
+            "数据写成二元组列表：[[ '北京', 30], ['上海', 40], ['广州', 30]]（或用 zip）。",
+            "pie.add('', 数据)；pie.set_global_opts(title_opts=opts.TitleOpts(title='城市占比'))；chart = pie。"
+          ]
+        },
+        {
+          "id": "s5",
+          "type": "practice",
+          "title": "练习：自己画一张柱状图",
+          "instruction": "用 Bar() 创建一张柱状图，横轴 A、B、C，数据 [5, 8, 6]，设置标题 练习柱状图，赋给 chart。",
+          "append": "practice = Bar()\npractice.add_xaxis(['A', 'B', 'C'])\npractice.add_yaxis('销量', [5, 8, 6])\npractice.set_global_opts(title_opts=opts.TitleOpts(title='练习柱状图'))\nchart = practice",
+          "explain": [
+            "Bar() 的固定流程：创建对象 → add_xaxis → add_yaxis → 可选 set_global_opts → 赋值给 chart。",
+            "系列名可以随意起，但数据类型必须是 Python 列表，不要传 pandas Series 或 numpy 数组。",
+            "变量名 chart 是本站约定，写错成 chart1 输出区不会自动显示。"
+          ],
+          "observe": "图表区新增一张 A、B、C 三根柱子的柱状图，标题为 练习柱状图。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "生成了柱状图系列",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "chart 是 pyecharts 图表对象",
+              "expr": "('chart' in globals() and hasattr(chart, 'dump_options'))"
+            }
+          ],
+          "hints": [
+            "创建：practice = Bar()。",
+            "practice.add_xaxis(['A', 'B', 'C'])；practice.add_yaxis('销量', [5, 8, 6])。",
+            "设置标题后写 chart = practice。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "忘记写 chart = bar，输出区找不到 chart 变量，图表区不会显示。",
+        "把 xAxis 写成 add_xaxis(['北京', ...[120,150,90]]) 混在一起；add_xaxis 只接横轴标签列表。",
+        "add_yaxis 传了 numpy 数组或 pandas Series；pyecharts 大多数版本要求传 list，先 .tolist()。",
+        "set_global_opts 里的参数不合法或漏逗号会报语法错误；逐项检查括号。",
+        "把 pyecharts 的 Bar 和 ECharts 的 option 混用：pyecharts 用方法链，option 用字典。"
+      ],
+      "practice": "用 pyecharts 的 Line 画一张 4 个季度的折线图，给折线设置圆点标记和标题。",
+      "passText": "能用 Bar、Line、Pie 各画一张图，会设置标题/坐标轴名称/图例，并记住把结果赋给 chart。",
+      "linkedTopics": [
+        "pyecharts",
+        "Bar",
+        "Line",
+        "Pie"
+      ],
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：pyecharts 柱状图",
+          "instruction": "从 from pyecharts.charts import Bar 开始自己写完整代码：用下面数据创建柱状图，变量名必须是 chart，最后输出（赋值）chart。",
+          "data": "x 轴：['A', 'B', 'C']\n销量：[10, 20, 30]",
+          "code": "from pyecharts.charts import Bar\nbar = Bar()\nbar.add_xaxis(['A', 'B', 'C'])\nbar.add_yaxis('销量', [10, 20, 30])\nchart = bar",
+          "observe": "图表区显示 pyecharts 柱状图，三根柱子分别对应 A、B、C。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "创建了一个 pyecharts 图表对象 chart",
+              "expr": "('chart' in globals() and hasattr(chart, 'dump_options'))"
+            },
+            {
+              "id": "c2",
+              "desc": "图表包含柱状系列",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            }
+          ],
+          "hints": [
+            "导入：from pyecharts.charts import Bar。",
+            "bar = Bar()；bar.add_xaxis([...])；bar.add_yaxis('销量', [...])。",
+            "最后写 chart = bar，worker 会自动读取 chart 并渲染。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：pyecharts 折线图",
+          "instruction": "从 from pyecharts.charts import Line 开始自己写完整代码：用下面数据创建折线图，变量名必须是 chart，最后赋值 chart。",
+          "data": "x 轴：['1月', '2月', '3月']\n销量：[100, 120, 90]",
+          "code": "from pyecharts.charts import Line\nline = Line()\nline.add_xaxis(['1月', '2月', '3月'])\nline.add_yaxis('销量', [100, 120, 90])\nchart = line",
+          "observe": "图表区显示 pyecharts 折线图，三个点分别对应 1月、2月、3月。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "创建了一个 pyecharts 图表对象 chart",
+              "expr": "('chart' in globals() and hasattr(chart, 'dump_options'))"
+            },
+            {
+              "id": "c2",
+              "desc": "图表包含折线系列",
+              "js": "chartSeries",
+              "types": [
+                "line"
+              ]
+            }
+          ],
+          "hints": [
+            "导入：from pyecharts.charts import Line。",
+            "line = Line()；line.add_xaxis([...])；line.add_yaxis('销量', [...])。",
+            "最后写 chart = line。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "chapter": "可视化绘图",
+      "title": "ECharts 原生 option 写法",
+      "goal": "会直接写 ECharts 的 option 字典，掌握 title、xAxis、yAxis、series、legend、tooltip 以及双 Y 轴配置。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "option",
+          "plain": "ECharts 的配置字典，包含标题、坐标轴、系列、图例等所有图表设置。"
+        },
+        {
+          "name": "series",
+          "plain": "数据系列列表，每个元素有 type（bar/line/pie/scatter）和 data。"
+        },
+        {
+          "name": "yAxisIndex",
+          "plain": "指定某个系列使用第几根 Y 轴，0 是左边第一根，1 是右边第二根。"
+        },
+        {
+          "name": "双 Y 轴",
+          "plain": "两个指标量级差很多时，分别用左右两根 Y 轴，避免小数值被压扁。"
+        }
+      ],
+      "setup": "import pandas as pd",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "follow",
+          "title": "最基础的柱状图 option",
+          "instruction": "创建 option：标题 城市销量，xAxis 类目为 北京、上海、广州，yAxis 数值轴，series 一组 bar 数据 [120,150,90]。",
+          "append": "option = {\n    'title': {'text': '城市销量'},\n    'xAxis': {'type': 'category', 'data': ['北京', '上海', '广州']},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'name': '销量', 'data': [120, 150, 90]}]\n}",
+          "explain": [
+            "option 是一个 Python 字典；title.text 是标题文字，xAxis.type='category' 表示类目轴，data 是类目列表。",
+            "yAxis.type='value' 是数值轴；series 必须是列表，每个系列的 type='bar' 表示柱状图。",
+            "ECharts 原生 option 不需要 import pyecharts；站点会自动读取 option 变量并渲染图表。"
+          ],
+          "observe": "图表区显示 ECharts 柱状图，标题 城市销量，三根柱子分别对应北京、上海、广州。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "option 是字典且 series[0].type 是 bar",
+              "expr": "('option' in globals() and isinstance(option, dict) and option.get('series') and option['series'][0].get('type') == 'bar')"
+            },
+            {
+              "id": "c2",
+              "desc": "图表包含柱状系列",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            }
+          ],
+          "hints": [
+            "option = { ... }，键和字符串都用单引号或双引号包起来。",
+            "xAxis 里写 {'type': 'category', 'data': [...]}；yAxis 里写 {'type': 'value'}。",
+            "series 是列表：[{'type': 'bar', 'name': '销量', 'data': [120, 150, 90]}]。"
+          ]
+        },
+        {
+          "id": "s2",
+          "type": "follow",
+          "title": "折线图 option 与 tooltip/legend",
+          "instruction": "重新赋值 option：标题 销量趋势，包含 tooltip（trigger=axis）、legend、xAxis 四个月份、yAxis、series 一组 line 数据 [100,120,115,140]，smooth=True。",
+          "append": "option = {\n    'title': {'text': '销量趋势'},\n    'tooltip': {'trigger': 'axis'},\n    'legend': {'data': ['销量']},\n    'xAxis': {'type': 'category', 'data': ['1月', '2月', '3月', '4月']},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'line', 'name': '销量', 'data': [100, 120, 115, 140], 'smooth': True}]\n}",
+          "explain": [
+            "tooltip.trigger='axis' 表示鼠标移到坐标轴上时显示该轴所有系列的数值；trigger='item' 适合饼图/散点图。",
+            "legend.data 写系列名称列表；如果 series 里的 name 与它对应，点击图例就能隐藏/显示该系列。",
+            "type='line' 画折线，smooth=True 让线平滑；data 是每个横轴点对应的值。"
+          ],
+          "observe": "图表区显示平滑折线图，标题 销量趋势，鼠标悬停能看到提示框，图例显示 销量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "series[0].type 是 line 且数据长度 4",
+              "expr": "('option' in globals() and option['series'][0].get('type') == 'line' and len(option['series'][0].get('data', [])) == 4)"
+            },
+            {
+              "id": "c2",
+              "desc": "图表包含折线系列",
+              "js": "chartSeries",
+              "types": [
+                "line"
+              ]
+            }
+          ],
+          "hints": [
+            "把 option 重新赋值为新字典。",
+            "折线系列：{'type': 'line', 'name': '销量', 'data': [100, 120, 115, 140], 'smooth': True}。",
+            "补上 tooltip 与 legend：'tooltip': {'trigger': 'axis'}，'legend': {'data': ['销量']}。"
+          ]
+        },
+        {
+          "id": "s3",
+          "type": "follow",
+          "title": "饼图 option",
+          "instruction": "重新赋值 option：饼图数据用 name/value 对象列表，包含 北京 35、上海 30、广州 20、深圳 15，radius='60%'。",
+          "append": "option = {\n    'title': {'text': '城市占比'},\n    'tooltip': {'trigger': 'item'},\n    'series': [{\n        'type': 'pie',\n        'name': '占比',\n        'radius': '60%',\n        'data': [\n            {'name': '北京', 'value': 35},\n            {'name': '上海', 'value': 30},\n            {'name': '广州', 'value': 20},\n            {'name': '深圳', 'value': 15}\n        ]\n    }]\n}",
+          "explain": [
+            "饼图不需要 xAxis / yAxis，只需要 series。",
+            "type='pie'，data 是对象列表，每个对象包含 name（扇区名称）和 value（数值）。",
+            "radius='60%' 控制饼图大小；也可以写成 ['40%', '60%'] 变成环形图。"
+          ],
+          "observe": "图表区显示四块饼图，图例为北京、上海、广州、深圳，鼠标悬停显示数值。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "series[0].type 是 pie，data 有 4 项",
+              "expr": "('option' in globals() and option['series'][0].get('type') == 'pie' and len(option['series'][0].get('data', [])) == 4)"
+            },
+            {
+              "id": "c2",
+              "desc": "图表包含饼图系列",
+              "js": "chartSeries",
+              "types": [
+                "pie"
+              ]
+            }
+          ],
+          "hints": [
+            "option = {'title': ..., 'tooltip': {'trigger': 'item'}, 'series': [...]}。",
+            "饼图数据：[{'name': '北京', 'value': 35}, ...]。",
+            "series 里写 {'type': 'pie', 'name': '占比', 'radius': '60%', 'data': [...]}。"
+          ]
+        },
+        {
+          "id": "s4",
+          "type": "follow",
+          "title": "双 Y 轴组合图 option",
+          "instruction": "重新赋值 option：yAxis 是包含两个对象的列表，series 里 销售额 用 bar 且 yAxisIndex=0，利润 用 line 且 yAxisIndex=1。",
+          "append": "option = {\n    'title': {'text': '销售额与利润'},\n    'tooltip': {'trigger': 'axis'},\n    'legend': {'data': ['销售额', '利润']},\n    'xAxis': {'type': 'category', 'data': ['Q1', 'Q2', 'Q3', 'Q4']},\n    'yAxis': [\n        {'type': 'value', 'name': '销售额'},\n        {'type': 'value', 'name': '利润'}\n    ],\n    'series': [\n        {'type': 'bar', 'name': '销售额', 'yAxisIndex': 0, 'data': [100, 120, 110, 130]},\n        {'type': 'line', 'name': '利润', 'yAxisIndex': 1, 'data': [20, 25, 22, 28]}\n    ]\n}",
+          "explain": [
+            "当销售额（100+）和利润（20+）数量级不同，共用一个 Y 轴时利润线会被压在最底下；双轴让两者各自用自己的刻度。",
+            "yAxis 写成列表：[左轴配置, 右轴配置]；series 里用 yAxisIndex 指定用哪根轴。",
+            "type 可以不同：销售额用柱状图看总量，利润用折线看趋势。"
+          ],
+          "observe": "图表区显示组合图：柱状图表示销售额，折线表示利润，左右两边各有一根 Y 轴。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "yAxis 是长度为 2 的列表",
+              "expr": "('option' in globals() and isinstance(option.get('yAxis'), list) and len(option['yAxis']) == 2)"
+            },
+            {
+              "id": "c2",
+              "desc": "包含柱状和折线两种系列",
+              "js": "chartSeries",
+              "types": [
+                "bar",
+                "line"
+              ]
+            },
+            {
+              "id": "c3",
+              "desc": "利润系列 yAxisIndex=1",
+              "expr": "('option' in globals() and any(s.get('name') == '利润' and s.get('yAxisIndex') == 1 for s in option.get('series', [])))"
+            }
+          ],
+          "hints": [
+            "yAxis 写成两个对象的列表，分别设置 name。",
+            "series 有两个元素：bar 的 yAxisIndex 为 0，line 的 yAxisIndex 为 1。",
+            "检查括号：'series': [ {...}, {...} ]，不要漏逗号。"
+          ]
+        },
+        {
+          "id": "s5",
+          "type": "practice",
+          "title": "练习：用 DataFrame 数据生成 option",
+          "instruction": "创建 df 包含 月份 和 销量，用 df['月份'].tolist() 和 df['销量'].tolist() 填到 option 中，画柱状图，变量名 option。",
+          "append": "df = pd.DataFrame({'月份': ['1月', '2月', '3月'], '销量': [30, 45, 40]})\noption = {\n    'title': {'text': '月度销量'},\n    'xAxis': {'type': 'category', 'data': df['月份'].tolist()},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'name': '销量', 'data': df['销量'].tolist()}]\n}",
+          "explain": [
+            "ECharts 的 option 就是普通 Python 字典，所以值可以直接来自 pandas 计算结果的 tolist()。",
+            "先把数据放进 df，再在 option 里引用 df 的列，便于后续从表里动态取数。",
+            "如果窗口里图表没更新，检查最后赋值的变量名是否是 option，并且字典格式正确。"
+          ],
+          "observe": "图表区显示 1月~3月 的月度销量柱状图。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "series 数据为 [30, 45, 40]",
+              "expr": "('option' in globals() and option['series'][0].get('data') == [30, 45, 40])"
+            },
+            {
+              "id": "c2",
+              "desc": "图表包含柱状系列",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            }
+          ],
+          "hints": [
+            "先建表：df = pd.DataFrame({'月份': [...], '销量': [...]})。",
+            "xAxis 数据：df['月份'].tolist()；series 数据：df['销量'].tolist()。",
+            "最后写 option = {...}，不要写 chart。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "series 忘记写成列表：'series': {'type':'bar', ...} 会报错，必须是 [ {...} ]。",
+        "xAxis 的 data 写了数字或字典，柱状图类目轴要写字符串列表。",
+        "饼图 series.data 写成纯数字列表 [35,30,20,15]，缺少 name，提示框看不到城市名。",
+        "双 Y 轴只写了两根 yAxis 但 series 没写 yAxisIndex，默认都挤在左边轴。",
+        "在 option 里用 Python 的 True/None 没问题，但用 NaN 会生成不合法 JSON；先填充缺失值。"
+      ],
+      "practice": "把上面柱状图的 series 改成两组柱子（销售额和成本），xAxis 不变，观察 legend 需要怎样配置。",
+      "passText": "能独立写出柱状图、折线图、饼图、双 Y 轴组合图的 ECharts option，并知道每个键的作用。",
+      "linkedTopics": [
+        "ECharts",
+        "option",
+        "series",
+        "dual-axis"
+      ],
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：ECharts option 柱状图",
+          "instruction": "不需要额外第三方库，从 import 开始（可以只写 import json 或直接写 Python 代码）自己写完整代码：创建 ECharts option，x 轴为 Q1~Q3，y 轴为数值，series 画柱状图，变量名必须是 option。",
+          "data": "x 轴：['Q1', 'Q2', 'Q3']\n销量：[20, 30, 25]",
+          "code": "option = {\n    'title': {'text': '季度销量'},\n    'xAxis': {'type': 'category', 'data': ['Q1', 'Q2', 'Q3']},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'name': '销量', 'data': [20, 30, 25]}]\n}",
+          "observe": "图表区显示 ECharts 柱状图，三根柱子分别是 Q1=20、Q2=30、Q3=25。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "option 是字典且 series[0].type 是 bar",
+              "expr": "('option' in globals() and isinstance(option, dict) and option.get('series') and option['series'][0].get('type') == 'bar')"
+            },
+            {
+              "id": "c2",
+              "desc": "series 数据为 [20, 30, 25]",
+              "expr": "('option' in globals() and option['series'][0].get('data') == [20, 30, 25])"
+            },
+            {
+              "id": "c3",
+              "desc": "图表包含柱状系列",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            }
+          ],
+          "hints": [
+            "ECharts option 就是 Python 字典，键用单引号包起来。",
+            "基本结构：{'title': {...}, 'xAxis': {'type':'category', 'data': [...]}, 'yAxis': {'type':'value'}, 'series': [{'type':'bar', 'name':'销量', 'data': [...]}]}。",
+            "变量名写 option，不要写成 chart。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：ECharts 双 Y 轴组合图",
+          "instruction": "自己写完整代码：创建 ECharts option，x 轴为 1月~3月，yAxis 是包含两个对象的列表，series 里销售额用柱状图（yAxisIndex=0）、利润用折线图（yAxisIndex=1），变量名 option。",
+          "data": "月份：['1月', '2月', '3月']\n销售额：[100, 120, 110]\n利润：[20, 25, 22]",
+          "code": "months = ['1月', '2月', '3月']\nsales = [100, 120, 110]\nprofit = [20, 25, 22]\noption = {\n    'title': {'text': '销售额与利润'},\n    'tooltip': {'trigger': 'axis'},\n    'legend': {'data': ['销售额', '利润']},\n    'xAxis': {'type': 'category', 'data': months},\n    'yAxis': [{'type': 'value', 'name': '销售额'}, {'type': 'value', 'name': '利润'}],\n    'series': [\n        {'type': 'bar', 'name': '销售额', 'yAxisIndex': 0, 'data': sales},\n        {'type': 'line', 'name': '利润', 'yAxisIndex': 1, 'data': profit}\n    ]\n}",
+          "observe": "图表区显示柱状图（销售额）和折线图（利润）的组合图，左右两根 Y 轴。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "yAxis 是长度为 2 的列表",
+              "expr": "('option' in globals() and isinstance(option.get('yAxis'), list) and len(option['yAxis']) == 2)"
+            },
+            {
+              "id": "c2",
+              "desc": "包含柱状和折线两种系列",
+              "js": "chartSeries",
+              "types": [
+                "bar",
+                "line"
+              ]
+            },
+            {
+              "id": "c3",
+              "desc": "利润系列使用 yAxisIndex=1",
+              "expr": "('option' in globals() and any(s.get('name') == '利润' and s.get('yAxisIndex') == 1 for s in option.get('series', [])))"
+            }
+          ],
+          "hints": [
+            "先定义 months、sales、profit 三个列表。",
+            "yAxis 写成列表：[{'type':'value','name':'销售额'}, {'type':'value','name':'利润'}]。",
+            "两个 series：{'type':'bar', ... 'yAxisIndex': 0} 和 {'type':'line', ... 'yAxisIndex': 1}。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "chapter": "可视化绘图",
+      "title": "seaborn 与 bokeh 入门",
+      "goal": "认识 seaborn 和 bokeh 的特点与常见写法，能用 seaborn 一行画统计图，用 bokeh 的 figure 对象画基本图。",
+      "dataset": "data/chartsource/weather/weather.csv",
+      "terms": [
+        {
+          "name": "seaborn",
+          "plain": "基于 Matplotlib 的统计绘图库，sns.barplot、scatterplot、heatmap 等一行出图，默认配色好看。"
+        },
+        {
+          "name": "bokeh",
+          "plain": "面向网页交互的可视化库，用 figure() 创建画布对象，再用 p.line / p.vbar / p.circle 添加系列。"
+        },
+        {
+          "name": "Bokeh figure 对象",
+          "plain": "bokeh 的核心画布对象，p = figure(...) 之后所有画图方法都挂在 p 上。"
+        },
+        {
+          "name": "seaborn 统计聚合",
+          "plain": "sns.barplot(data=df, x='城市', y='销量') 会自动按 x 分组并对 y 求均值画柱子。"
+        }
+      ],
+      "setup": "!import seaborn as sns\n!from bokeh.plotting import figure, show\n!from bokeh.io import output_file\nimport pandas as pd\nimport numpy as np",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "follow",
+          "title": "seaborn 柱状图：自动分组平均",
+          "instruction": "创建 df（城市、销量各 4 行），用 sns.barplot 按城市画平均销量柱状图，并用返回的 ax 设置标题。",
+          "append": "df = pd.DataFrame({\n    '城市': ['北京', '上海', '北京', '上海'],\n    '销量': [10, 20, 30, 40]\n})\nax = sns.barplot(data=df, x='城市', y='销量')\nax.set_title('城市平均销量')",
+          "explain": [
+            "sns.barplot(data=df, x='城市', y='销量') 会按 城市 分组，对 销量 求平均值当作柱高：北京 (10+30)/2=20，上海 (20+40)/2=30。",
+            "和 Matplotlib 的 plt.bar 不同：plt.bar 要自己先算好每组数值，seaborn 可以直接传 DataFrame 让它算。",
+            "返回值 ax 是坐标轴对象，可以用 ax.set_title 设置标题；seaborn 底层仍然使用 Matplotlib。"
+          ],
+          "observe": "图表区显示按城市分组的柱状图，北京一根、上海一根，标题为 城市平均销量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "生成了柱状图系列",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "df 有 4 行 2 列",
+              "expr": "('df' in globals() and tuple(df.shape) == (4, 2))"
+            }
+          ],
+          "hints": [
+            "先写 !import seaborn as sns 和 import pandas as pd（setup 里的导入已保留）。",
+            "建表：df = pd.DataFrame({'城市': [...], '销量': [...]})。",
+            "画图：ax = sns.barplot(data=df, x='城市', y='销量')；ax.set_title('城市平均销量')。"
+          ]
+        },
+        {
+          "id": "s2",
+          "type": "follow",
+          "title": "seaborn 散点图",
+          "instruction": "用 df 的 城市、销量 两列调用 sns.scatterplot，并设置标题。",
+          "append": "ax2 = sns.scatterplot(data=df, x='城市', y='销量')\nax2.set_title('城市销量散点图')",
+          "explain": [
+            "sns.scatterplot(data=df, x=..., y=...) 直接接收 DataFrame 和列名，自动取列作为 x、y。",
+            "如果 x 和 y 不是字符串列名，也可以直接传数组/列表，例如 sns.scatterplot(x=[1,2,3], y=[4,5,6])。",
+            "seaborn 默认帮我们处理了颜色和样式，适合快速探索数据关系。"
+          ],
+          "observe": "图表区新增一张散点图，散点是 4 个城市的销量值。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "生成了散点图系列",
+              "js": "chartSeries",
+              "types": [
+                "scatter"
+              ]
+            }
+          ],
+          "hints": [
+            "调用 sns.scatterplot(data=df, x='城市', y='销量')。",
+            "可以把返回值存到 ax2，再 ax2.set_title('城市销量散点图')。",
+            "检查不要误写 plt.scatter；这里用 sns.scatterplot。"
+          ]
+        },
+        {
+          "id": "s3",
+          "type": "follow",
+          "title": "seaborn 热力图",
+          "instruction": "创建 corr_df（销量、成本、人数），用 corr_df.corr() 计算相关矩阵，再调用 sns.heatmap 画热力图，annot=True、cmap='Blues'。",
+          "append": "corr_df = pd.DataFrame({\n    '销量': [10, 20, 30, 40],\n    '成本': [5, 8, 12, 15],\n    '人数': [1, 2, 2, 3]\n})\ncorr = corr_df.corr()\nax3 = sns.heatmap(corr, annot=True, cmap='Blues')\nax3.set_title('相关性热力图')",
+          "explain": [
+            "corr_df.corr() 返回相关系数矩阵（DataFrame），对角线是自己和自己，值为 1。",
+            "sns.heatmap(矩阵, annot=True, cmap='Blues') 会把矩阵每个格子画成颜色块，annot=True 在格子上显示数值。",
+            "热力图特别适合展示相关系数矩阵、混淆矩阵；cmap 可以换成 coolwarm、Reds 等。"
+          ],
+          "observe": "图表区新增 3×3 热力图，格子颜色反映相关系数大小，格子里有数值。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "生成了热力图系列",
+              "js": "chartSeries",
+              "types": [
+                "heatmap"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "corr 是 3×3 的相关系数矩阵",
+              "expr": "('corr' in globals() and tuple(corr.shape) == (3, 3))"
+            }
+          ],
+          "hints": [
+            "创建 DataFrame 时列名用 销量、成本、人数。",
+            "corr = corr_df.corr()；然后 sns.heatmap(corr, annot=True, cmap='Blues')。",
+            "热力图不需要 x、y 列名，直接传相关系数矩阵。"
+          ]
+        },
+        {
+          "id": "s4",
+          "type": "follow",
+          "title": "bokeh 折线图：figure + line + show",
+          "instruction": "用 figure(title=..., x_axis_label=..., y_axis_label=...) 创建 p，调用 p.line 画 1月~3月 的销量，最后 show(p)。",
+          "append": "months = ['1月', '2月', '3月']\nsales = [10, 15, 12]\np = figure(title='月度销量', x_axis_label='月份', y_axis_label='销量')\np.line(months, sales, legend_label='销量', color='blue')\nshow(p)",
+          "explain": [
+            "bokeh 的写法和 Matplotlib 不同：先 p = figure(...) 得到画布对象，再 p.line(x, y, legend_label=...) 往 p 上添加系列。",
+            "bokeh 用 legend_label='销量' 指定图例文字，不是 Matplotlib 的 label；图例会自动出现在画布上。",
+            "最后 show(p) 显示；在文件脚本中也常写 output_file('xxx.html') 再 show(p)，把图保存成网页。"
+          ],
+          "observe": "图表区新增一张 bokeh 折线图，标题 月度销量，横轴 月份、纵轴 销量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "生成了折线图系列",
+              "js": "chartSeries",
+              "types": [
+                "line"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "p 是 bokeh 的 figure 对象",
+              "expr": "('p' in globals() and hasattr(p, 'line'))"
+            }
+          ],
+          "hints": [
+            "创建画布：p = figure(title='月度销量', x_axis_label='月份', y_axis_label='销量')。",
+            "画线：p.line(months, sales, legend_label='销量', color='blue')。",
+            "最后 show(p)，不要写 plt.show()。"
+          ]
+        },
+        {
+          "id": "s5",
+          "type": "practice",
+          "title": "练习：bokeh 柱状图 + 散点",
+          "instruction": "创建 p2，用 p2.vbar 画柱状图（x=months, top=sales），再用 p2.circle 画同位置的圆点，最后 show(p2)。",
+          "append": "p2 = figure(title='柱状与散点', x_axis_label='月份', y_axis_label='销量')\np2.vbar(x=months, top=sales, legend_label='销量', color='orange')\np2.circle(months, sales, size=8, legend_label='数据点', color='red')\nshow(p2)",
+          "explain": [
+            "p.vbar(x=类目, top=高度) 画柱状图；p.circle(x, y, size=点大小) 画散点。",
+            "同一个 figure 对象上可以叠加多个系列，类似 Matplotlib 多次 plt.plot 画在同一张图上。",
+            "bokeh 的图例自动根据 legend_label 生成，不需要额外调用 legend()。"
+          ],
+          "observe": "图表区新增一张图，同时包含柱状图和柱顶的圆点散点。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "同时包含柱状和散点系列",
+              "js": "chartSeries",
+              "types": [
+                "bar",
+                "scatter"
+              ]
+            },
+            {
+              "id": "c2",
+              "desc": "图表数量至少 5 张",
+              "js": "chartCount",
+              "min": 5
+            }
+          ],
+          "hints": [
+            "创建 p2 = figure(title='柱状与散点')。",
+            "柱状图：p2.vbar(x=months, top=sales)；散点：p2.circle(months, sales, size=8)。",
+            "最后 show(p2)。"
+          ]
+        }
+      ],
+      "mistakes": [
+        "seaborn 需要模拟库前缀 !：写成 !import seaborn as sns；普通 import seaborn 在本站环境会找不到模块。",
+        "bokeh 也是同样：!from bokeh.plotting import figure, show。",
+        "seaborn 的 barplot 会自动对 y 求均值；如果你已经算好总和，传进去会再平均一次。",
+        "bokeh 用 legend_label 而不是 label；p.line 的 x、y 顺序不要写反。",
+        "bokeh 忘记 show(p) 或把 plt.show() 混进来；bokeh 对象不需要 pyplot。"
+      ],
+      "practice": "用 seaborn 的 sns.lineplot(data=df, x='城市', y='销量') 画折线，对比它和 Matplotlib 的 plt.plot 有什么不同。",
+      "passText": "能说出 seaborn 与 bokeh 的定位，能各写出至少一种图的代码，并分清 import 与 !import。",
+      "linkedTopics": [
+        "seaborn",
+        "bokeh",
+        "figure"
+      ],
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：seaborn 柱状图",
+          "instruction": "按本站约定用 !import seaborn as sns 开始自己写完整代码：用下面数据创建 DataFrame，再用 sns.barplot 画城市平均销量柱状图，并用返回的 ax 设置标题。",
+          "data": "城市：['北京', '上海', '北京', '上海']\n销量：[10, 20, 30, 40]",
+          "code": "!import seaborn as sns\nimport pandas as pd\ndf = pd.DataFrame({'城市': ['北京', '上海', '北京', '上海'], '销量': [10, 20, 30, 40]})\nax = sns.barplot(data=df, x='城市', y='销量')\nax.set_title('城市平均销量')",
+          "observe": "图表区显示按城市分组的柱状图，北京均值 20、上海均值 30。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "成功绘制柱状图",
+              "js": "chartSeries",
+              "types": [
+                "bar"
+              ]
+            }
+          ],
+          "hints": [
+            "模拟 seaborn 需要 ! 前缀：!import seaborn as sns。",
+            "建表：pd.DataFrame({'城市': [...], '销量': [...]})。",
+            "画图：ax = sns.barplot(data=df, x='城市', y='销量')，再 ax.set_title('城市平均销量')。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：bokeh 折线图",
+          "instruction": "按本站约定用 !from bokeh.plotting import figure, show 开始自己写完整代码：用下面数据创建 figure，画折线并 show。",
+          "data": "月份：['1月', '2月', '3月']\n销量：[10, 20, 15]",
+          "code": "!from bokeh.plotting import figure, show\nmonths = ['1月', '2月', '3月']\nsales = [10, 20, 15]\np = figure(title='月度销量', x_axis_label='月份', y_axis_label='销量')\np.line(months, sales, legend_label='销量', color='blue')\nshow(p)",
+          "observe": "图表区显示 bokeh 折线图，标题为 月度销量。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "成功绘制折线图",
+              "js": "chartSeries",
+              "types": [
+                "line"
+              ]
+            }
+          ],
+          "hints": [
+            "模拟 bokeh 需要 ! 前缀：!from bokeh.plotting import figure, show。",
+            "p = figure(title='月度销量', x_axis_label='月份', y_axis_label='销量')。",
+            "p.line(months, sales, legend_label='销量')，最后 show(p)。"
+          ]
+        }
+      ]
     },
     {
       "id": "Q01",
@@ -3344,27 +4426,33 @@
         "correlation",
         "simulation"
       ],
-      "quiz": {
-        "question": "要构造 y 与 x 强负相关的模拟数据，下面哪个公式最合适？",
-        "options": [
-          {
-            "text": "y = -2 * x + 5 + noise",
-            "correct": true,
-            "why": "斜率为 -2（负数），x 越大 y 越小，再加少量噪声保持强负相关。"
-          },
-          {
-            "text": "y = 2 * x + 5 + noise",
-            "correct": false,
-            "why": "正斜率会得到正相关，不是负相关。"
-          },
-          {
-            "text": "y = 5 + noise",
-            "correct": false,
-            "why": "x 的系数为 0，y 与 x 无关，相关系数接近 0。"
-          }
-        ],
-        "explanation": "线性关系 y = kx + b + 噪声中，k>0 正相关、k<0 负相关、k=0 不相关；噪声越大相关性越弱。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：计算相关系数",
+          "instruction": "从 import pandas as pd 开始自己写完整代码：根据数据创建 df，计算 x 与 y 的相关系数存到 corr_value，最后输出 corr_value。",
+          "data": "x：[1, 2, 3, 4, 5]\ny：[2, 4, 6, 8, 10]",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'x': [1, 2, 3, 4, 5], 'y': [2, 4, 6, 8, 10]})\ncorr_value = df['x'].corr(df['y'])\ncorr_value",
+          "observe": "corr_value 等于 1.0（完全正相关）。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "corr_value 大于 0.99",
+              "expr": "('corr_value' in globals() and float(corr_value) > 0.99)"
+            },
+            {
+              "id": "c2",
+              "desc": "df 有 5 行 2 列",
+              "expr": "('df' in globals() and tuple(df.shape) == (5, 2))"
+            }
+          ],
+          "hints": [
+            "先创建 pd.DataFrame({'x': [...], 'y': [...]})。",
+            "相关系数：df['x'].corr(df['y'])。",
+            "最后一行写 corr_value。"
+          ]
+        }
+      ]
     },
     {
       "id": "Q02",
@@ -3574,27 +4662,33 @@
         "quality",
         "outlier"
       ],
-      "quiz": {
-        "question": "用 load_wine() 得到 wine 后，想把它转成带真实列名的 DataFrame，正确写法是？",
-        "options": [
-          {
-            "text": "pd.DataFrame(wine.data, columns=wine.feature_names)",
-            "correct": true,
-            "why": "wine.data 是特征矩阵，wine.feature_names 是特征列名。"
-          },
-          {
-            "text": "pd.DataFrame(wine.target, columns=wine.target_names)",
-            "correct": false,
-            "why": "target 是标签一维数组，不是特征矩阵。"
-          },
-          {
-            "text": "pd.DataFrame(wine.data, columns=wine.target)",
-            "correct": false,
-            "why": "target 是标签值，不是列名；列名应使用 feature_names。"
-          }
-        ],
-        "explanation": "sklearn 数据集对象提供 data（特征矩阵）、target（标签）、feature_names（特征列名）、target_names（类别名）。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：加载 wine 数据集",
+          "instruction": "按本站约定用 !from sklearn.datasets import load_wine 开始自己写完整代码：加载 wine，转成带 feature_names 列名的 DataFrame 存到 result，并把 wine.target 加为 target 列。",
+          "data": "使用 load_wine() 返回的 data、feature_names、target。",
+          "code": "!from sklearn.datasets import load_wine\nimport pandas as pd\nwine = load_wine()\nresult = pd.DataFrame(wine.data, columns=wine.feature_names)\nresult['target'] = wine.target\nresult",
+          "observe": "result 形状为 (54, 6)，最后一列是 target，target 有 0、1、2 三类。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (54, 6)",
+              "expr": "('result' in globals() and tuple(result.shape) == (54, 6))"
+            },
+            {
+              "id": "c2",
+              "desc": "target 有 3 个类别",
+              "expr": "('result' in globals() and len(set(result['target'])) == 3)"
+            }
+          ],
+          "hints": [
+            "导入：!from sklearn.datasets import load_wine。",
+            "wine = load_wine()；pd.DataFrame(wine.data, columns=wine.feature_names)。",
+            "加标签：result['target'] = wine.target。"
+          ]
+        }
+      ]
     },
     {
       "id": "S01",
@@ -3792,27 +4886,33 @@
         "SimpleImputer",
         "Binarizer"
       ],
-      "quiz": {
-        "question": "用 sklearn 的 Binarizer(threshold=5) 处理数组 [[5, 6], [4, 10]]，结果是？",
-        "options": [
-          {
-            "text": "[[0, 1], [0, 1]]",
-            "correct": true,
-            "why": "大于 5 才变 1：5 不大于 5 所以是 0，6>5 是 1；4 是 0，10>5 是 1。"
-          },
-          {
-            "text": "[[1, 1], [0, 1]]",
-            "correct": false,
-            "why": "等于阈值 5 不算大于，所以 5 应该变成 0。"
-          },
-          {
-            "text": "[[0, 5], [4, 10]]",
-            "correct": false,
-            "why": "Binarizer 会把所有值都转成 0 或 1，不会保留原值。"
-          }
-        ],
-        "explanation": "Binarizer 规则是 x > threshold → 1，否则 → 0；等于阈值时属于否则。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：缺失填充与二值化",
+          "instruction": "按本站约定用 !from sklearn.preprocessing import SimpleImputer, Binarizer 开始自己写完整代码：创建 df，用均值填充 成绩 缺失，用阈值 0.6 对 出勤率 做二值化生成 出勤达标 列，最后把 df 存到 result。",
+          "data": "成绩：[80, None, 100]\n出勤率：[0.9, 0.5, 0.4]",
+          "code": "!from sklearn.preprocessing import SimpleImputer, Binarizer\nimport pandas as pd\nimport numpy as np\ndf = pd.DataFrame({'成绩': [80, None, 100], '出勤率': [0.9, 0.5, 0.4]})\nimp = SimpleImputer(strategy='mean')\ndf['成绩'] = imp.fit_transform(df[['成绩']])[:, 0]\nbi = Binarizer(threshold=0.6)\ndf['出勤达标'] = bi.fit_transform(df[['出勤率']])[:, 0]\nresult = df\nresult",
+          "observe": "result 有 3 行 3 列，成绩第 1 行被填成 90，出勤达标为 1、0、0。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "成绩没有缺失，第二行填成 90",
+              "expr": "('result' in globals() and int(result['成绩'].isna().sum()) == 0 and abs(float(result.loc[1, '成绩']) - 90.0) < 1e-6)"
+            },
+            {
+              "id": "c2",
+              "desc": "出勤达标列为 1、0、0",
+              "expr": "('result' in globals() and list(result['出勤达标']) == [1.0, 0.0, 0.0])"
+            }
+          ],
+          "hints": [
+            "模拟 sklearn 用 ! 前缀导入 SimpleImputer、Binarizer。",
+            "SimpleImputer(strategy='mean') 输入 df[['成绩']]，取 [:, 0] 写回一列。",
+            "Binarizer(threshold=0.6) 输入 df[['出勤率']]，同样取 [:, 0]。"
+          ]
+        }
+      ]
     },
     {
       "id": "S02",
@@ -4010,27 +5110,58 @@
         "StandardScaler",
         "Normalizer"
       ],
-      "quiz": {
-        "question": "MinMaxScaler、StandardScaler、Normalizer 三个缩放器，哪一个是对每一行进行缩放？",
-        "options": [
-          {
-            "text": "Normalizer",
-            "correct": true,
-            "why": "Normalizer 把每一行当作一个向量，按行求范数后缩放，使每行长度为 1。"
-          },
-          {
-            "text": "MinMaxScaler",
-            "correct": false,
-            "why": "MinMaxScaler 按列找最小最大值，把每列缩放到 [0,1]。"
-          },
-          {
-            "text": "StandardScaler",
-            "correct": false,
-            "why": "StandardScaler 按列求均值和标准差，把每列变成均值 0、标准差 1。"
-          }
-        ],
-        "explanation": "MinMax 和 Standard 都是按列统计；Normalizer 是按行缩放样本向量。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：MinMaxScaler 归一化",
+          "instruction": "按本站约定用 !from sklearn.preprocessing import MinMaxScaler 开始自己写完整代码：根据数据创建 df，对 风速、降雨量 两列做 MinMax 归一化，结果存到 result。",
+          "data": "风速：[2.0, 4.0, 6.0]\n降雨量：[0.0, 5.0, 10.0]",
+          "code": "!from sklearn.preprocessing import MinMaxScaler\nimport pandas as pd\ndf = pd.DataFrame({'风速': [2.0, 4.0, 6.0], '降雨量': [0.0, 5.0, 10.0]})\nscaler = MinMaxScaler()\nresult = scaler.fit_transform(df[['风速', '降雨量']])\nresult",
+          "observe": "result 形状为 (3, 2)，每列最小值 0、最大值 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (3, 2)",
+              "expr": "('result' in globals() and tuple(result.shape) == (3, 2))"
+            },
+            {
+              "id": "c2",
+              "desc": "每列最小 0、最大 1",
+              "expr": "('result' in globals() and __import__('numpy').allclose(result.min(axis=0), [0.0, 0.0]) and __import__('numpy').allclose(result.max(axis=0), [1.0, 1.0]))"
+            }
+          ],
+          "hints": [
+            "导入：!from sklearn.preprocessing import MinMaxScaler。",
+            "df 的数值列是 风速、降雨量，输入要写 df[['风速', '降雨量']] 二维。",
+            "result = MinMaxScaler().fit_transform(df[['风速', '降雨量']])。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：Normalizer 行归一化",
+          "instruction": "按本站约定用 !from sklearn.preprocessing import Normalizer 开始自己写完整代码：对下面矩阵做 L2 行归一化，结果存到 result。",
+          "data": "X = [[3.0, 4.0], [6.0, 8.0]]",
+          "code": "!from sklearn.preprocessing import Normalizer\nimport numpy as np\nX = np.array([[3.0, 4.0], [6.0, 8.0]])\nresult = Normalizer(norm='l2').fit_transform(X)\nresult",
+          "observe": "result 为 [[0.6,0.8],[0.6,0.8]]，每行平方和为 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 等于 [[0.6,0.8],[0.6,0.8]]",
+              "expr": "('result' in globals() and np.allclose(result, np.array([[0.6, 0.8], [0.6, 0.8]])))"
+            },
+            {
+              "id": "c2",
+              "desc": "每行 L2 长度为 1",
+              "expr": "('result' in globals() and np.allclose(np.sqrt((result ** 2).sum(axis=1)), np.ones(2)))"
+            }
+          ],
+          "hints": [
+            "导入：!from sklearn.preprocessing import Normalizer。",
+            "X 是 numpy 数组 [[3.0, 4.0], [6.0, 8.0]]。",
+            "result = Normalizer(norm='l2').fit_transform(X)。"
+          ]
+        }
+      ]
     },
     {
       "id": "S03",
@@ -4222,27 +5353,58 @@
         "LabelEncoder",
         "OneHotEncoder"
       ],
-      "quiz": {
-        "question": "对 city 列做独热编码时，下面哪句会直接报错？",
-        "options": [
-          {
-            "text": "enc.fit_transform(df['city'])",
-            "correct": true,
-            "why": "df['city'] 是一维 Series，OneHotEncoder 要求二维输入，应写 df[['city']]。"
-          },
-          {
-            "text": "enc.fit_transform(df[['city']])",
-            "correct": false,
-            "why": "df[['city']] 是二维 DataFrame，写法正确。"
-          },
-          {
-            "text": "enc.fit_transform(df[['city', 'gender']])",
-            "correct": false,
-            "why": "两列都是二维输入，OneHotEncoder 支持多列独热编码。"
-          }
-        ],
-        "explanation": "OneHotEncoder 需要二维输入；df['列'] 是一维，df[['列']] 才是二维。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：OneHotEncoder 独热编码",
+          "instruction": "按本站约定用 !from sklearn.preprocessing import OneHotEncoder 开始自己写完整代码：对城市列做独热编码，转成带列名的 DataFrame 存到 result。",
+          "data": "城市：['北京', '上海', '广州', '北京']",
+          "code": "!from sklearn.preprocessing import OneHotEncoder\nimport pandas as pd\ndf = pd.DataFrame({'城市': ['北京', '上海', '广州', '北京']})\nohe = OneHotEncoder(sparse_output=False)\nencoded = ohe.fit_transform(df[['城市']])\nresult = pd.DataFrame(encoded, columns=ohe.get_feature_names_out(['城市']))\nresult",
+          "observe": "result 有 4 行 3 列，列名以 城市_ 开头，每行恰好一个 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (4, 3)",
+              "expr": "('result' in globals() and tuple(result.shape) == (4, 3))"
+            },
+            {
+              "id": "c2",
+              "desc": "每行之和为 1，列名以 城市_ 开头",
+              "expr": "('result' in globals() and __import__('numpy').allclose(result.sum(axis=1), __import__('numpy').ones(4)) and all(str(c).startswith('城市_') for c in result.columns))"
+            }
+          ],
+          "hints": [
+            "导入：!from sklearn.preprocessing import OneHotEncoder。",
+            "输入必须是二维：df[['城市']]；参数 sparse_output=False。",
+            "列名用 ohe.get_feature_names_out(['城市'])。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：LabelEncoder 编码与还原",
+          "instruction": "按本站约定用 !from sklearn.preprocessing import LabelEncoder 开始自己写完整代码：对列表 y 做标签编码得到 codes，再还原成原文字存到 result。",
+          "data": "y = ['高', '低', '中', '高']",
+          "code": "!from sklearn.preprocessing import LabelEncoder\ny = ['高', '低', '中', '高']\nle = LabelEncoder()\ncodes = le.fit_transform(y)\nresult = le.inverse_transform(codes)\nresult",
+          "observe": "result 还原为 ['高','低','中','高']，le.classes_ 有 3 个类别。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 还原为原列表",
+              "expr": "('result' in globals() and list(result) == ['高', '低', '中', '高'])"
+            },
+            {
+              "id": "c2",
+              "desc": "codes 长度为 4 且有 3 种不同编码",
+              "expr": "('codes' in globals() and len(codes) == 4 and len(set(codes)) == 3)"
+            }
+          ],
+          "hints": [
+            "导入：!from sklearn.preprocessing import LabelEncoder。",
+            "le = LabelEncoder()；codes = le.fit_transform(y)。",
+            "还原：result = le.inverse_transform(codes)。"
+          ]
+        }
+      ]
     },
     {
       "id": "S04",
@@ -4442,27 +5604,58 @@
         "LDA",
         "dimensionality"
       ],
-      "quiz": {
-        "question": "对 3 分类数据做 LDA 降维，n_components 最大可以写多少？",
-        "options": [
-          {
-            "text": "2",
-            "correct": true,
-            "why": "LDA 最大维度 = min(特征数, 类别数 - 1)；3 类时最多降到 2 维。"
-          },
-          {
-            "text": "3",
-            "correct": false,
-            "why": "3 类时 LDA 最多只能保留 类别数-1=2 个判别方向，写 3 会报错。"
-          },
-          {
-            "text": "没有限制，想写多少写多少",
-            "correct": false,
-            "why": "LDA 受类别数和特征数共同限制，不是无限的。"
-          }
-        ],
-        "explanation": "LDA 是有监督降维，n_components ≤ min(n_features, n_classes - 1)；二分类只能降到 1 维，三分类最多 2 维。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：标准化 + PCA 降到 1 维",
+          "instruction": "按本站约定导入 StandardScaler 和 PCA，自己写完整代码：对下面 2 维数据先标准化，再用 PCA(n_components=1) 降维，结果存到 result。",
+          "data": "X = [[1.0, 2.0], [2.0, 4.0], [3.0, 6.0], [4.0, 8.0]]",
+          "code": "!from sklearn.preprocessing import StandardScaler\n!from sklearn.decomposition import PCA\nimport numpy as np\nX = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0], [4.0, 8.0]])\nX_scaled = StandardScaler().fit_transform(X)\npca = PCA(n_components=1)\nresult = pca.fit_transform(X_scaled)\nresult",
+          "observe": "result 形状为 (4, 1)，pca.explained_variance_ratio_ 长度为 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (4, 1)",
+              "expr": "('result' in globals() and tuple(result.shape) == (4, 1))"
+            },
+            {
+              "id": "c2",
+              "desc": "result 是有效的一维降维结果",
+              "expr": "('result' in globals() and __import__('numpy').isfinite(result).all() and float(__import__('numpy').std(result)) > 0)"
+            }
+          ],
+          "hints": [
+            "模拟 sklearn 用 ! 前缀导入：!from sklearn.decomposition import PCA。",
+            "先 StandardScaler().fit_transform(X)，再 PCA(n_components=1).fit_transform(X_scaled)。",
+            "PCA 降到 1 维返回 (4,1)，不需要取 [:,0]。"
+          ]
+        },
+        {
+          "id": "q2",
+          "title": "上机小测：LDA 二分类降维",
+          "instruction": "按本站约定导入 StandardScaler 和 LDA，自己写完整代码：对下面二分类数据先标准化，再用 LDA(n_components=1) 降维，结果存到 result。",
+          "data": "X = [[1.0,2.0],[1.5,1.8],[2.0,2.5],[4.0,5.0],[4.5,4.8],[5.0,5.5]]\ny = [0, 0, 0, 1, 1, 1]",
+          "code": "!from sklearn.preprocessing import StandardScaler\n!from sklearn.discriminant_analysis import LinearDiscriminantAnalysis as LDA\nimport numpy as np\nX = np.array([[1.0, 2.0], [1.5, 1.8], [2.0, 2.5], [4.0, 5.0], [4.5, 4.8], [5.0, 5.5]])\ny = np.array([0, 0, 0, 1, 1, 1])\nX_scaled = StandardScaler().fit_transform(X)\nlda = LDA(n_components=1)\nresult = lda.fit_transform(X_scaled, y)\nresult",
+          "observe": "result 形状为 (6, 1)，lda.n_components_ 为 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (6, 1)",
+              "expr": "('result' in globals() and tuple(result.shape) == (6, 1))"
+            },
+            {
+              "id": "c2",
+              "desc": "result 是有效的 6×1 降维结果",
+              "expr": "('result' in globals() and __import__('numpy').isfinite(result).all() and float(__import__('numpy').std(result)) > 0)"
+            }
+          ],
+          "hints": [
+            "导入：!from sklearn.discriminant_analysis import LinearDiscriminantAnalysis as LDA。",
+            "LDA 必须有监督：fit_transform(X_scaled, y)。",
+            "二分类只能降到 1 维，所以 n_components=1。"
+          ]
+        }
+      ]
     },
     {
       "id": "Z01",
@@ -4665,27 +5858,33 @@
         "groupby",
         "visualization"
       ],
-      "quiz": {
-        "question": "在这个综合案例里，StandardScaler 处理的是哪两列？",
-        "options": [
-          {
-            "text": "平均温和风速",
-            "correct": true,
-            "why": "案例中对 bj[['平均温','风速']] 做标准化，生成 平均温_z、风速_z 两列。"
-          },
-          {
-            "text": "日期和城市",
-            "correct": false,
-            "why": "日期是字符串、城市是类别，不能直接标准化，应该编码或提取月份。"
-          },
-          {
-            "text": "月份和平均温",
-            "correct": false,
-            "why": "月份是分组的类别标签，不需要标准化；标准化的是平均温和风速。"
-          }
-        ],
-        "explanation": "标准化的对象必须是数值特征列；本案例用平均温和风速生成对应的 _z 列。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：分组聚合月平均温",
+          "instruction": "从 import pandas as pd 开始自己写完整代码：创建 df，按月份分组求 平均温 的均值（as_index=False，保留 1 位小数），结果存到 result 并输出。",
+          "data": "城市：['北京', '上海', '北京', '上海']\n月份：['1月', '1月', '2月', '2月']\n平均温：[1.0, 5.0, 2.0, 6.0]",
+          "code": "import pandas as pd\ndf = pd.DataFrame({'城市': ['北京', '上海', '北京', '上海'], '月份': ['1月', '1月', '2月', '2月'], '平均温': [1.0, 5.0, 2.0, 6.0]})\nresult = df.groupby('月份', as_index=False)['平均温'].mean().round(1)\nresult",
+          "observe": "result 有 2 行 2 列：1月 3.0，2月 4.0。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (2, 2)",
+              "expr": "('result' in globals() and tuple(result.shape) == (2, 2))"
+            },
+            {
+              "id": "c2",
+              "desc": "1 月均值 3.0，2 月均值 4.0",
+              "expr": "('result' in globals() and abs(float(result.loc[result['月份'] == '1月', '平均温'].iloc[0]) - 3.0) < 1e-6 and abs(float(result.loc[result['月份'] == '2月', '平均温'].iloc[0]) - 4.0) < 1e-6)"
+            }
+          ],
+          "hints": [
+            "先按题目创建 df。",
+            "分组：df.groupby('月份', as_index=False)['平均温'].mean()。",
+            "最后加 .round(1) 并输出 result。"
+          ]
+        }
+      ]
     },
     {
       "id": "Z02",
@@ -4853,27 +6052,33 @@
         "pipeline",
         "PCA"
       ],
-      "quiz": {
-        "question": "结业挑战中，对上海数据做 PCA 前为什么要先用 StandardScaler？",
-        "options": [
-          {
-            "text": "因为各特征量纲不同，不标准化会让数值大的特征主导主成分",
-            "correct": true,
-            "why": "PCA 按方差找方向，量纲大的列方差也大，会不公平地占主导，所以要先标准化。"
-          },
-          {
-            "text": "因为 PCA 只能处理标准化后的数据，否则报错",
-            "correct": false,
-            "why": "PCA 可以运行，但不标准化结果会被量纲影响，不是报错的问题。"
-          },
-          {
-            "text": "因为 StandardScaler 可以把缺失值删掉",
-            "correct": false,
-            "why": "StandardScaler 不处理缺失值，缺失值要在前面 dropna/fillna 处理。"
-          }
-        ],
-        "explanation": "PCA 对量纲敏感，标准化后每个特征方差为 1，主成分才公平反映各特征的信息。"
-      }
+      "quizzes": [
+        {
+          "id": "q1",
+          "title": "上机小测：独热编码拼回天气表",
+          "instruction": "按本站约定用 !from sklearn.preprocessing import OneHotEncoder 开始自己写完整代码：读取天气表到 df，对 城市 列做独热编码并横向拼回，结果存到 result 并输出。",
+          "data": "文件：data/chartsource/weather/weather.csv（1098 行 × 13 列）\n城市列有 北京、上海、广州 三类。",
+          "code": "!from sklearn.preprocessing import OneHotEncoder\nimport pandas as pd\ndf = pd.read_csv('data/chartsource/weather/weather.csv')\nohe = OneHotEncoder(sparse_output=False)\nencoded = ohe.fit_transform(df[['城市']])\nonehot = pd.DataFrame(encoded, columns=ohe.get_feature_names_out(['城市']))\nresult = pd.concat([df, onehot], axis=1)\nresult",
+          "observe": "result 有 1098 行 16 列，新增的 3 列以 城市_ 开头，每行只有一个 1。",
+          "checks": [
+            {
+              "id": "c1",
+              "desc": "result 形状为 (1098, 16)",
+              "expr": "('result' in globals() and tuple(result.shape) == (1098, 16))"
+            },
+            {
+              "id": "c2",
+              "desc": "结果中独热编码列每行之和为 1",
+              "expr": "('result' in globals() and __import__('numpy').allclose(result[[c for c in result.columns if str(c).startswith('城市_')]].sum(axis=1), __import__('numpy').ones(len(result))))"
+            }
+          ],
+          "hints": [
+            "导入：!from sklearn.preprocessing import OneHotEncoder。",
+            "读取天气表后，输入 df[['城市']]；sparse_output=False。",
+            "转 DataFrame：pd.DataFrame(encoded, columns=ohe.get_feature_names_out(['城市']))，再 pd.concat([df, onehot], axis=1)。"
+          ]
+        }
+      ]
     }
   ]
 }
