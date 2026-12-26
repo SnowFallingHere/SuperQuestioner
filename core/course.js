@@ -225,6 +225,9 @@
         data: q.data || '',
         starter: q.starter,
         code: q.code || '',
+        html: q.html || '',
+        htmlDelta: q.htmlDelta || '',
+        htmlStarter: q.htmlStarter,
         explain: q.explain || [],
         observe: q.observe || '',
         show: q.show,
@@ -311,6 +314,27 @@
     return stepCode(lesson, idx);
   }
 
+  function stepIsHtml(step) {
+    return !!(step && typeof step.html === 'string' && step.html.trim());
+  }
+
+  // HTML 步骤的初始 index.html：已完成显示本步答案；未完成沿用上一步的 index.html；小测从骨架开始
+  function initialHtmlFor(lesson, idx) {
+    var steps = allSteps(lesson);
+    var step = steps[idx];
+    if (!step || !stepIsHtml(step)) return '';
+    if (stepType(step) === 'codequiz') {
+      return (typeof step.htmlStarter === 'string' && step.htmlStarter.trim())
+        ? step.htmlStarter
+        : (window.dtHtmlSkeleton ? window.dtHtmlSkeleton() : '');
+    }
+    if (isStepDone(lesson.id, step.id)) return step.html;
+    for (var i = idx - 1; i >= 0; i--) {
+      if (stepIsHtml(steps[i])) return steps[i].html;
+    }
+    return window.dtHtmlSkeleton ? window.dtHtmlSkeleton() : '';
+  }
+
   function isStepDone(lessonId, stepId) {
     return !!(CP() && CP().isStepDone(lessonId, stepId));
   }
@@ -368,6 +392,19 @@
     } catch (e) { return ''; }
   }
 
+  // 按点路径读取 ECharts option 里的值，如 series.0.smooth、yAxis.1.name
+  function optionAt(obj, path) {
+    var parts = String(path || '').split('.');
+    var cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur == null) return undefined;
+      var k = parts[i];
+      if (Array.isArray(cur) && /^\d+$/.test(k)) cur = cur[Number(k)];
+      else cur = cur[k];
+    }
+    return cur;
+  }
+
   function evaluateChecks(payload) {
     var step = currentStep();
     if (!step) return { all: false, results: [] };
@@ -396,6 +433,22 @@
         var expect = c.types || [];
         passed = expect.every(function(t) { return types.indexOf(t) >= 0; });
         if (!passed) detail = '当前图表系列：' + (types.join(', ') || '无') + '；需要包含：' + expect.join(', ');
+      } else if (c.js === 'chartOpt') {
+        var opts = chartsOf(payload);
+        passed = opts.some(function(opt) {
+          var v = optionAt(opt, c.path);
+          if (c.equals !== undefined) {
+            try { return JSON.stringify(v) === JSON.stringify(c.equals); } catch (e) { return false; }
+          }
+          if (c.minLen != null) return !!(v && v.length >= c.minLen);
+          if (c.includes !== undefined) {
+            if (Array.isArray(v)) return v.indexOf(c.includes) >= 0;
+            if (typeof v === 'string') return v.indexOf(String(c.includes)) >= 0;
+            return false;
+          }
+          return !!v;
+        });
+        if (!passed) detail = 'index.html 里的 option.' + (c.path || '') + ' 还不符合：' + (c.desc || '');
       } else if (c.js === 'chartCount') {
         var n = chartsOf(payload).length;
         passed = n >= (c.min == null ? 1 : c.min);
@@ -679,6 +732,8 @@
     var isCodeQuiz = t === 'codequiz';
     var stepDone = isStepDone(lesson.id, step.id);
     var delta = (isCodingStep(step) && !isCodeQuiz) ? deltaCode(step) : '';
+    var isHtmlStep = stepIsHtml(step);
+    var deltaHtml = (isCodingStep(step) && !isCodeQuiz && isHtmlStep) ? (step.htmlDelta || step.html) : '';
     var fullCode = isCodeQuiz ? '' : stepCode(lesson, DC.stepIdx);
     var explain = (step.explain || []).filter(Boolean);
     var gloss = (isCodingStep(step) && !isCodeQuiz) ? glossaryFor(delta) : [];
@@ -712,7 +767,9 @@
         (step.title ? '<h3 class="coach-step-title">' + esc(step.title) + '</h3>' : '') +
         (t === 'quiz' ? renderQuiz(step) :
           '<div class="coach-instruction">' + esc(step.instruction || '') + '</div>' +
-          (isCodeQuiz ? '<div class="coach-quiz-hint">上机小测：从 import 开始自己写完整代码；编辑器已清空，写完后点「运行并检查」。</div>' : '') +
+          (isCodeQuiz ? '<div class="coach-quiz-hint">' + (isHtmlStep
+            ? '上机小测：solution.py 从 import 开始自己写（算出 result）；index.html 已给出骨架和取数助手 col()，把 option 填好并保留 chart.setOption(option)，写完点「运行并检查」。'
+            : '上机小测：从 import 开始自己写完整代码；编辑器已清空，写完后点「运行并检查」。') + '</div>' : '') +
           (isCodeQuiz && step.data ? '<div class="coach-code-block coach-quiz-data"><div class="coach-code-label">题目数据</div><pre class="coach-code-pre">' + esc(step.data) + '</pre></div>' : '') +
           (explain.length ? '<div class="coach-explain">' + explain.map(function(e) { return '<div class="coach-explain-line">' + inlineFmt(e) + '</div>'; }).join('') + '</div>' : '') +
           (gloss.length ? '<div class="coach-keypoints"><div class="coach-keypoints-title">这一行在做什么</div>' +
@@ -724,6 +781,13 @@
               '<button class="dt-mini-btn" onclick="DataCourse.fillCode()">不会输入？填入本步代码</button>' +
               (fullCode && fullCode !== delta ? '<details class="coach-full-code"><summary>查看完整代码</summary><pre>' + esc(fullCode) + '</pre></details>' : '') +
             '</div>' +
+          '</div>' : '') +
+          (deltaHtml ? '<div class="coach-code-block">' +
+            '<div class="coach-code-label">本步要写的 index.html（切到编辑器 index.html 标签）</div>' +
+            '<pre class="coach-code-pre">' + esc(deltaHtml) + '</pre>' +
+            (delta ? '' : '<div class="coach-code-actions">' +
+              '<button class="dt-mini-btn" onclick="DataCourse.fillCode()">不会输入？填入本步代码</button>' +
+            '</div>') +
           '</div>' : '') +
           (step.observe ? '<div class="coach-observe"><b>' + (isCodeQuiz ? '验收标准' : '运行后，你应该看到') + '</b><p>' + esc(step.observe) + '</p></div>' : '') +
           '<div class="coach-checks">' + renderChecks(step) + '</div>' +
@@ -805,7 +869,8 @@
     var step = steps[idx];
     DC.drawer = autoDrawerFor(step);
     var code = initialCodeFor(lesson, idx);
-    if (window.dtLoadCourseCode) window.dtLoadCourseCode(code);
+    var html = initialHtmlFor(lesson, idx);
+    if (window.dtLoadCourseCode) window.dtLoadCourseCode(code, html, stepIsHtml(step));
     if (CP()) CP().setCurrent(lesson.id, step ? step.id : null);
     render();
   }
@@ -815,7 +880,8 @@
     var steps = allSteps(DC.lesson);
     var step = steps[DC.stepIdx];
     var code = initialCodeFor(DC.lesson, DC.stepIdx);
-    if (window.dtLoadCourseCode) window.dtLoadCourseCode(code);
+    var html = initialHtmlFor(DC.lesson, DC.stepIdx);
+    if (window.dtLoadCourseCode) window.dtLoadCourseCode(code, html, stepIsHtml(step));
     if (CP()) CP().setCurrent(DC.lesson.id, step ? step.id : null);
   }
 
@@ -841,7 +907,9 @@
     ta._courseDraftBound = true;
     ta.addEventListener('input', function() {
       if (DC.active && !DC.home && DC.lesson && CP()) {
-        CP().setDraft(DC.lesson.id, ta.value);
+        // index.html 标签的草稿单独存，避免覆盖 solution.py 的草稿
+        if (window.DT && window.DT.fileTab === 'html') CP().setDraft(DC.lesson.id + '::html', ta.value);
+        else CP().setDraft(DC.lesson.id, ta.value);
       }
     });
   }
@@ -960,6 +1028,8 @@
       DC.lastError = String(payload.error);
     } else if (payload && payload.ok === false) {
       DC.lastError = '运行失败';
+    } else if (window.DT && window.DT.htmlWarn) {
+      DC.lastError = String(window.DT.htmlWarn);
     }
     var res = evaluateChecks(payload);
     DC.checkResults = res.results;
@@ -968,7 +1038,9 @@
     }
     // 自动切换最相关的输出视图与抽屉
     var charts = chartsOf(payload);
-    var expectsChart = (step.checks || []).some(function(c) { return c.js === 'chartSeries' || c.js === 'chartCount'; });
+    var expectsChart = (step.checks || []).some(function(c) {
+      return c.js === 'chartSeries' || c.js === 'chartCount' || c.js === 'chartGrid' || c.js === 'chartOpt';
+    });
     if (charts.length && expectsChart) {
       if (window.dtSwitchOut) window.dtSwitchOut('chart');
     } else if (window.dtSwitchOut) {
@@ -990,7 +1062,8 @@
     var step = currentStep();
     if (!step || stepType(step) === 'codequiz') return;
     var code = stepCode(DC.lesson, DC.stepIdx);
-    if (window.dtLoadCourseCode) window.dtLoadCourseCode(code);
+    var isHtml = stepIsHtml(step);
+    if (window.dtLoadCourseCode) window.dtLoadCourseCode(code, isHtml ? step.html : '', isHtml);
     if (CP()) CP().setDraft(DC.lesson.id, code);
     DC.checkResults = null;
     DC.lastError = '';
@@ -1002,7 +1075,14 @@
     var step = currentStep();
     if (!step || stepType(step) !== 'codequiz') return;
     var starter = typeof step.starter === 'string' ? step.starter : '';
-    if (window.dtLoadCourseCode) window.dtLoadCourseCode(starter);
+    var isHtml = stepIsHtml(step);
+    var htmlStarter = '';
+    if (isHtml) {
+      htmlStarter = (typeof step.htmlStarter === 'string' && step.htmlStarter.trim())
+        ? step.htmlStarter
+        : (window.dtHtmlSkeleton ? window.dtHtmlSkeleton() : '');
+    }
+    if (window.dtLoadCourseCode) window.dtLoadCourseCode(starter, htmlStarter, isHtml);
     if (CP()) CP().setDraft(DC.lesson.id, starter);
     DC.checkResults = null;
     DC.lastError = '';

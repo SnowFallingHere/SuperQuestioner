@@ -3700,13 +3700,21 @@
     {
       "id": "M05",
       "chapter": "可视化绘图",
-      "title": "ECharts 原生 option 写法",
-      "goal": "会直接写 ECharts 的 option 字典，掌握 title、xAxis、yAxis、series、legend、tooltip 以及双 Y 轴配置。",
+      "title": "ECharts 原生 option（index.html 写法）",
+      "goal": "会在 solution.py 里用 pandas 算出 result，再在 index.html 里用 ECharts 的 option 字典绘图，掌握 title、xAxis、yAxis、series、legend、tooltip 以及双 Y 轴配置。",
       "dataset": "data/chartsource/weather/weather.csv",
       "terms": [
         {
+          "name": "index.html",
+          "plain": "ECharts 题的网页文件：Python 负责算数据，页面的 <script> 里用 JavaScript 写 option 字典描述图表。"
+        },
+        {
+          "name": "window.RESULT",
+          "plain": "Python 里叫 result 的 DataFrame 会注入到网页，作为 window.RESULT（{ columns, rows }），HTML 里从它取数。"
+        },
+        {
           "name": "option",
-          "plain": "ECharts 的配置字典，包含标题、坐标轴、系列、图例等所有图表设置。"
+          "plain": "ECharts 的配置字典，写在 index.html 的 <script> 里，包含标题、坐标轴、系列、图例等所有图表设置。"
         },
         {
           "name": "series",
@@ -3726,108 +3734,152 @@
         {
           "id": "s1",
           "type": "follow",
-          "title": "最基础的柱状图 option",
-          "instruction": "创建 option：标题 城市销量，xAxis 类目为 北京、上海、广州，yAxis 数值轴，series 一组 bar 数据 [120,150,90]。",
-          "append": "option = {\n    'title': {'text': '城市销量'},\n    'xAxis': {'type': 'category', 'data': ['北京', '上海', '广州']},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'name': '销量', 'data': [120, 150, 90]}]\n}",
+          "title": "柱状图：solution.py 准备 result + index.html 写 option",
+          "instruction": "solution.py 里创建 result（城市、销量两列）：北京 120、上海 150、广州 90；切到 index.html 标签，在 option 里写：标题 城市销量、xAxis 类目 col('城市')、yAxis 数值轴、series 一组 bar 数据 col('销量')。",
+          "append": "result = pd.DataFrame({\n    '城市': ['北京', '上海', '广州'],\n    '销量': [120, 150, 90]\n})",
+          "html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>图表</title>\n  <script src=\"https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js\"></script>\n</head>\n<body>\n  <div id=\"chart\" style=\"width: 800px; height: 480px;\"></div>\n  <script>\n    // Python 侧算好的 result 已注入为 window.RESULT：{ columns: [...], rows: [[...], ...] }\n    const cols = window.RESULT.columns;\n    const rows = window.RESULT.rows;\n    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);\n\n    const chart = echarts.init(document.getElementById('chart'));\n    const option = {\n      title: { text: '城市销量' },\n      xAxis: { type: 'category', data: col('城市') },\n      yAxis: { type: 'value' },\n      series: [{ type: 'bar', name: '销量', data: col('销量') }]\n    };\n    chart.setOption(option);\n    window.addEventListener('resize', () => chart.resize());\n  </script>\n</body>\n</html>\n",
+          "htmlDelta": "const option = {\n  title: { text: '城市销量' },\n  xAxis: { type: 'category', data: col('城市') },\n  yAxis: { type: 'value' },\n  series: [{ type: 'bar', name: '销量', data: col('销量') }]\n};",
           "explain": [
-            "option 是一个 Python 字典；title.text 是标题文字，xAxis.type='category' 表示类目轴，data 是类目列表。",
-            "yAxis.type='value' 是数值轴；series 必须是列表，每个系列的 type='bar' 表示柱状图。",
-            "ECharts 原生 option 不需要 import pyecharts；站点会自动读取 option 变量并渲染图表。"
+            "新版写法分两个文件：solution.py 只负责用 pandas 算出 result 表；index.html 负责画图。",
+            "站点会把 result 的列和行注入到网页里，变成 window.RESULT；骨架里的 col('城市') 是按列名取出一列数据的小工具。",
+            "option 是 ECharts 的配置字典：title.text 是标题，xAxis.type='category' 表示类目轴，yAxis.type='value' 表示数值轴。",
+            "series 必须是列表，type: 'bar' 表示柱状图；最后一定要保留 chart.setOption(option)，图表才会渲染出来。"
           ],
           "observe": "图表区显示 ECharts 柱状图，标题 城市销量，三根柱子分别对应北京、上海、广州。",
           "checks": [
             {
               "id": "c1",
-              "desc": "option 是字典且 series[0].type 是 bar",
-              "expr": "('option' in globals() and isinstance(option, dict) and option.get('series') and option['series'][0].get('type') == 'bar')"
+              "desc": "solution.py 里 result 是包含 城市、销量 两列且数值正确的 DataFrame",
+              "expr": "('result' in globals() and isinstance(result, pd.DataFrame) and list(result.columns) == ['城市', '销量'] and result['销量'].tolist() == [120, 150, 90])"
             },
             {
               "id": "c2",
-              "desc": "图表包含柱状系列",
+              "desc": "index.html 生成了柱状图系列",
               "js": "chartSeries",
               "types": [
                 "bar"
               ]
+            },
+            {
+              "id": "c3",
+              "desc": "图表标题为 城市销量",
+              "js": "chartOpt",
+              "path": "title.text",
+              "equals": "城市销量"
             }
           ],
           "hints": [
-            "option = { ... }，键和字符串都用单引号或双引号包起来。",
-            "xAxis 里写 {'type': 'category', 'data': [...]}；yAxis 里写 {'type': 'value'}。",
-            "series 是列表：[{'type': 'bar', 'name': '销量', 'data': [120, 150, 90]}]。"
+            "solution.py：result = pd.DataFrame({'城市': ['北京', '上海', '广州'], '销量': [120, 150, 90]})。",
+            "点编辑器上方的 index.html 标签，找到 const option = { ... };，在里面写 title / xAxis / yAxis / series。",
+            "xAxis 的 data 用 col('城市')，series 的 data 用 col('销量')；改完点「运行并检查」。"
           ]
         },
         {
           "id": "s2",
           "type": "follow",
-          "title": "折线图 option 与 tooltip/legend",
-          "instruction": "重新赋值 option：标题 销量趋势，包含 tooltip（trigger=axis）、legend、xAxis 四个月份、yAxis、series 一组 line 数据 [100,120,115,140]，smooth=True。",
-          "append": "option = {\n    'title': {'text': '销量趋势'},\n    'tooltip': {'trigger': 'axis'},\n    'legend': {'data': ['销量']},\n    'xAxis': {'type': 'category', 'data': ['1月', '2月', '3月', '4月']},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'line', 'name': '销量', 'data': [100, 120, 115, 140], 'smooth': True}]\n}",
+          "title": "折线图 option 与 tooltip / legend",
+          "instruction": "solution.py 里重新赋值 result（月份、销量两列，四个月）；切到 index.html，重新写 option：标题 销量趋势，包含 tooltip（trigger: 'axis'）、legend（data: ['销量']）、xAxis 四个月份、yAxis、series 一组 line 数据且 smooth: true。",
+          "append": "result = pd.DataFrame({\n    '月份': ['1月', '2月', '3月', '4月'],\n    '销量': [100, 120, 115, 140]\n})",
+          "html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>图表</title>\n  <script src=\"https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js\"></script>\n</head>\n<body>\n  <div id=\"chart\" style=\"width: 800px; height: 480px;\"></div>\n  <script>\n    // Python 侧算好的 result 已注入为 window.RESULT：{ columns: [...], rows: [[...], ...] }\n    const cols = window.RESULT.columns;\n    const rows = window.RESULT.rows;\n    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);\n\n    const chart = echarts.init(document.getElementById('chart'));\n    const option = {\n      title: { text: '销量趋势' },\n      tooltip: { trigger: 'axis' },\n      legend: { data: ['销量'] },\n      xAxis: { type: 'category', data: col('月份') },\n      yAxis: { type: 'value' },\n      series: [{ type: 'line', name: '销量', data: col('销量'), smooth: true }]\n    };\n    chart.setOption(option);\n    window.addEventListener('resize', () => chart.resize());\n  </script>\n</body>\n</html>\n",
+          "htmlDelta": "const option = {\n  title: { text: '销量趋势' },\n  tooltip: { trigger: 'axis' },\n  legend: { data: ['销量'] },\n  xAxis: { type: 'category', data: col('月份') },\n  yAxis: { type: 'value' },\n  series: [{ type: 'line', name: '销量', data: col('销量'), smooth: true }]\n};",
           "explain": [
             "tooltip.trigger='axis' 表示鼠标移到坐标轴上时显示该轴所有系列的数值；trigger='item' 适合饼图/散点图。",
             "legend.data 写系列名称列表；如果 series 里的 name 与它对应，点击图例就能隐藏/显示该系列。",
-            "type='line' 画折线，smooth=True 让线平滑；data 是每个横轴点对应的值。"
+            "type='line' 画折线，smooth: true 让线平滑。注意 index.html 里是 JavaScript：布尔值写小写 true/false，Python 里才写 True/False。"
           ],
           "observe": "图表区显示平滑折线图，标题 销量趋势，鼠标悬停能看到提示框，图例显示 销量。",
           "checks": [
             {
               "id": "c1",
-              "desc": "series[0].type 是 line 且数据长度 4",
-              "expr": "('option' in globals() and option['series'][0].get('type') == 'line' and len(option['series'][0].get('data', [])) == 4)"
+              "desc": "result 是 月份、销量 两列且数值正确的 DataFrame",
+              "expr": "('result' in globals() and isinstance(result, pd.DataFrame) and list(result.columns) == ['月份', '销量'] and result['销量'].tolist() == [100, 120, 115, 140])"
             },
             {
               "id": "c2",
-              "desc": "图表包含折线系列",
+              "desc": "index.html 生成了折线图系列",
               "js": "chartSeries",
               "types": [
                 "line"
               ]
+            },
+            {
+              "id": "c3",
+              "desc": "折线开启了平滑（smooth: true）",
+              "js": "chartOpt",
+              "path": "series.0.smooth",
+              "equals": true
+            },
+            {
+              "id": "c4",
+              "desc": "tooltip 用 axis 触发",
+              "js": "chartOpt",
+              "path": "tooltip.trigger",
+              "equals": "axis"
             }
           ],
           "hints": [
-            "把 option 重新赋值为新字典。",
-            "折线系列：{'type': 'line', 'name': '销量', 'data': [100, 120, 115, 140], 'smooth': True}。",
-            "补上 tooltip 与 legend：'tooltip': {'trigger': 'axis'}，'legend': {'data': ['销量']}。"
+            "solution.py：result = pd.DataFrame({'月份': ['1月', '2月', '3月', '4月'], '销量': [100, 120, 115, 140]})。",
+            "index.html：'tooltip': 写成 tooltip: { trigger: 'axis' }，legend: { data: ['销量'] }。",
+            "折线系列：{ type: 'line', name: '销量', data: col('销量'), smooth: true }。"
           ]
         },
         {
           "id": "s3",
           "type": "follow",
-          "title": "饼图 option",
-          "instruction": "重新赋值 option：饼图数据用 name/value 对象列表，包含 北京 35、上海 30、广州 20、深圳 15，radius='60%'。",
-          "append": "option = {\n    'title': {'text': '城市占比'},\n    'tooltip': {'trigger': 'item'},\n    'series': [{\n        'type': 'pie',\n        'name': '占比',\n        'radius': '60%',\n        'data': [\n            {'name': '北京', 'value': 35},\n            {'name': '上海', 'value': 30},\n            {'name': '广州', 'value': 20},\n            {'name': '深圳', 'value': 15}\n        ]\n    }]\n}",
+          "title": "饼图 option：rows.map 拼 name/value",
+          "instruction": "solution.py 里 result 换成 城市、占比 两列（北京 35、上海 30、广州 20、深圳 15）；index.html 里写饼图 option：数据用 rows.map 拼成 { name, value } 对象列表，radius: '60%'，tooltip.trigger: 'item'。",
+          "append": "result = pd.DataFrame({\n    '城市': ['北京', '上海', '广州', '深圳'],\n    '占比': [35, 30, 20, 15]\n})",
+          "html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>图表</title>\n  <script src=\"https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js\"></script>\n</head>\n<body>\n  <div id=\"chart\" style=\"width: 800px; height: 480px;\"></div>\n  <script>\n    // Python 侧算好的 result 已注入为 window.RESULT：{ columns: [...], rows: [[...], ...] }\n    const cols = window.RESULT.columns;\n    const rows = window.RESULT.rows;\n    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);\n\n    const chart = echarts.init(document.getElementById('chart'));\n    const option = {\n      title: { text: '城市占比' },\n      tooltip: { trigger: 'item' },\n      legend: { orient: 'vertical', left: 'left' },\n      series: [{\n        type: 'pie',\n        name: '占比',\n        radius: '60%',\n        data: rows.map((r) => ({ name: r[cols.indexOf('城市')], value: r[cols.indexOf('占比')] }))\n      }]\n    };\n    chart.setOption(option);\n    window.addEventListener('resize', () => chart.resize());\n  </script>\n</body>\n</html>\n",
+          "htmlDelta": "const option = {\n  title: { text: '城市占比' },\n  tooltip: { trigger: 'item' },\n  legend: { orient: 'vertical', left: 'left' },\n  series: [{\n    type: 'pie',\n    name: '占比',\n    radius: '60%',\n    data: rows.map((r) => ({ name: r[cols.indexOf('城市')], value: r[cols.indexOf('占比')] }))\n  }]\n};",
           "explain": [
             "饼图不需要 xAxis / yAxis，只需要 series。",
-            "type='pie'，data 是对象列表，每个对象包含 name（扇区名称）和 value（数值）。",
-            "radius='60%' 控制饼图大小；也可以写成 ['40%', '60%'] 变成环形图。"
+            "type: 'pie' 时 data 是对象列表，每个对象包含 name（扇区名称）和 value（数值）；这里用 rows.map 把每一行拼成 { name, value }。",
+            "radius: '60%' 控制饼图大小；也可以写成 ['40%', '60%'] 变成环形图。"
           ],
           "observe": "图表区显示四块饼图，图例为北京、上海、广州、深圳，鼠标悬停显示数值。",
           "checks": [
             {
               "id": "c1",
-              "desc": "series[0].type 是 pie，data 有 4 项",
-              "expr": "('option' in globals() and option['series'][0].get('type') == 'pie' and len(option['series'][0].get('data', [])) == 4)"
+              "desc": "result 是 城市、占比 两列且数值正确的 DataFrame",
+              "expr": "('result' in globals() and isinstance(result, pd.DataFrame) and list(result.columns) == ['城市', '占比'] and result['占比'].tolist() == [35, 30, 20, 15])"
             },
             {
               "id": "c2",
-              "desc": "图表包含饼图系列",
+              "desc": "index.html 生成了饼图系列",
               "js": "chartSeries",
               "types": [
                 "pie"
               ]
+            },
+            {
+              "id": "c3",
+              "desc": "饼图数据是 { name, value } 对象列表",
+              "js": "chartOpt",
+              "path": "series.0.data.0.name",
+              "equals": "北京"
+            },
+            {
+              "id": "c4",
+              "desc": "饼图半径为 60%",
+              "js": "chartOpt",
+              "path": "series.0.radius",
+              "equals": "60%"
             }
           ],
           "hints": [
-            "option = {'title': ..., 'tooltip': {'trigger': 'item'}, 'series': [...]}。",
-            "饼图数据：[{'name': '北京', 'value': 35}, ...]。",
-            "series 里写 {'type': 'pie', 'name': '占比', 'radius': '60%', 'data': [...]}。"
+            "solution.py：result = pd.DataFrame({'城市': ['北京', '上海', '广州', '深圳'], '占比': [35, 30, 20, 15]})。",
+            "index.html：option 只需要 title / tooltip / legend / series，不要写 xAxis / yAxis。",
+            "饼图 data：rows.map((r) => ({ name: r[cols.indexOf('城市')], value: r[cols.indexOf('占比')] }))。"
           ]
         },
         {
           "id": "s4",
           "type": "follow",
           "title": "双 Y 轴组合图 option",
-          "instruction": "重新赋值 option：yAxis 是包含两个对象的列表，series 里 销售额 用 bar 且 yAxisIndex=0，利润 用 line 且 yAxisIndex=1。",
-          "append": "option = {\n    'title': {'text': '销售额与利润'},\n    'tooltip': {'trigger': 'axis'},\n    'legend': {'data': ['销售额', '利润']},\n    'xAxis': {'type': 'category', 'data': ['Q1', 'Q2', 'Q3', 'Q4']},\n    'yAxis': [\n        {'type': 'value', 'name': '销售额'},\n        {'type': 'value', 'name': '利润'}\n    ],\n    'series': [\n        {'type': 'bar', 'name': '销售额', 'yAxisIndex': 0, 'data': [100, 120, 110, 130]},\n        {'type': 'line', 'name': '利润', 'yAxisIndex': 1, 'data': [20, 25, 22, 28]}\n    ]\n}",
+          "instruction": "solution.py 里 result 换成 季度、销售额、利润 三列；index.html 里写双 Y 轴 option：yAxis 是包含两个对象的列表，series 里销售额用 bar 且 yAxisIndex: 0，利润用 line 且 yAxisIndex: 1。",
+          "append": "result = pd.DataFrame({\n    '季度': ['Q1', 'Q2', 'Q3', 'Q4'],\n    '销售额': [100, 120, 110, 130],\n    '利润': [20, 25, 22, 28]\n})",
+          "html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>图表</title>\n  <script src=\"https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js\"></script>\n</head>\n<body>\n  <div id=\"chart\" style=\"width: 800px; height: 480px;\"></div>\n  <script>\n    // Python 侧算好的 result 已注入为 window.RESULT：{ columns: [...], rows: [[...], ...] }\n    const cols = window.RESULT.columns;\n    const rows = window.RESULT.rows;\n    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);\n\n    const chart = echarts.init(document.getElementById('chart'));\n    const option = {\n      title: { text: '销售额与利润' },\n      tooltip: { trigger: 'axis' },\n      legend: { data: ['销售额', '利润'] },\n      xAxis: { type: 'category', data: col('季度') },\n      yAxis: [\n        { type: 'value', name: '销售额' },\n        { type: 'value', name: '利润' }\n      ],\n      series: [\n        { type: 'bar', name: '销售额', yAxisIndex: 0, data: col('销售额') },\n        { type: 'line', name: '利润', yAxisIndex: 1, data: col('利润') }\n      ]\n    };\n    chart.setOption(option);\n    window.addEventListener('resize', () => chart.resize());\n  </script>\n</body>\n</html>\n",
+          "htmlDelta": "const option = {\n  title: { text: '销售额与利润' },\n  tooltip: { trigger: 'axis' },\n  legend: { data: ['销售额', '利润'] },\n  xAxis: { type: 'category', data: col('季度') },\n  yAxis: [\n    { type: 'value', name: '销售额' },\n    { type: 'value', name: '利润' }\n  ],\n  series: [\n    { type: 'bar', name: '销售额', yAxisIndex: 0, data: col('销售额') },\n    { type: 'line', name: '利润', yAxisIndex: 1, data: col('利润') }\n  ]\n};",
           "explain": [
             "当销售额（100+）和利润（20+）数量级不同，共用一个 Y 轴时利润线会被压在最底下；双轴让两者各自用自己的刻度。",
             "yAxis 写成列表：[左轴配置, 右轴配置]；series 里用 yAxisIndex 指定用哪根轴。",
@@ -3837,8 +3889,8 @@
           "checks": [
             {
               "id": "c1",
-              "desc": "yAxis 是长度为 2 的列表",
-              "expr": "('option' in globals() and isinstance(option.get('yAxis'), list) and len(option['yAxis']) == 2)"
+              "desc": "result 是 季度、销售额、利润 三列且数值正确的 DataFrame",
+              "expr": "('result' in globals() and isinstance(result, pd.DataFrame) and list(result.columns) == ['季度', '销售额', '利润'] and result['销售额'].tolist() == [100, 120, 110, 130] and result['利润'].tolist() == [20, 25, 22, 28])"
             },
             {
               "id": "c2",
@@ -3851,61 +3903,85 @@
             },
             {
               "id": "c3",
-              "desc": "利润系列 yAxisIndex=1",
-              "expr": "('option' in globals() and any(s.get('name') == '利润' and s.get('yAxisIndex') == 1 for s in option.get('series', [])))"
+              "desc": "yAxis 是包含两根轴的列表",
+              "js": "chartOpt",
+              "path": "yAxis",
+              "minLen": 2
+            },
+            {
+              "id": "c4",
+              "desc": "利润系列使用右侧第二根 Y 轴（yAxisIndex: 1）",
+              "js": "chartOpt",
+              "path": "series.1.yAxisIndex",
+              "equals": 1
             }
           ],
           "hints": [
-            "yAxis 写成两个对象的列表，分别设置 name。",
-            "series 有两个元素：bar 的 yAxisIndex 为 0，line 的 yAxisIndex 为 1。",
-            "检查括号：'series': [ {...}, {...} ]，不要漏逗号。"
+            "solution.py：result = pd.DataFrame({'季度': [...], '销售额': [...], '利润': [...]})。",
+            "index.html：yAxis 写成 [{ type: 'value', name: '销售额' }, { type: 'value', name: '利润' }]。",
+            "series 有两个元素：bar 的 yAxisIndex 为 0，line 的 yAxisIndex 为 1；检查括号和逗号。"
           ]
         },
         {
           "id": "s5",
           "type": "practice",
-          "title": "练习：用 DataFrame 数据生成 option",
-          "instruction": "创建 df 包含 月份 和 销量，用 df['月份'].tolist() 和 df['销量'].tolist() 填到 option 中，画柱状图，变量名 option。",
-          "append": "df = pd.DataFrame({'月份': ['1月', '2月', '3月'], '销量': [30, 45, 40]})\noption = {\n    'title': {'text': '月度销量'},\n    'xAxis': {'type': 'category', 'data': df['月份'].tolist()},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'name': '销量', 'data': df['销量'].tolist()}]\n}",
+          "title": "练习：从 DataFrame 到 index.html 柱状图",
+          "instruction": "创建 result 包含 月份、销量 两列（1月 30、2月 45、3月 40）；切到 index.html，在 option 里用 col('月份') 和 col('销量') 画柱状图，变量名照旧。",
+          "append": "result = pd.DataFrame({\n    '月份': ['1月', '2月', '3月'],\n    '销量': [30, 45, 40]\n})",
+          "html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>图表</title>\n  <script src=\"https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js\"></script>\n</head>\n<body>\n  <div id=\"chart\" style=\"width: 800px; height: 480px;\"></div>\n  <script>\n    // Python 侧算好的 result 已注入为 window.RESULT：{ columns: [...], rows: [[...], ...] }\n    const cols = window.RESULT.columns;\n    const rows = window.RESULT.rows;\n    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);\n\n    const chart = echarts.init(document.getElementById('chart'));\n    const option = {\n      title: { text: '月度销量' },\n      xAxis: { type: 'category', data: col('月份') },\n      yAxis: { type: 'value' },\n      series: [{ type: 'bar', name: '销量', data: col('销量') }]\n    };\n    chart.setOption(option);\n    window.addEventListener('resize', () => chart.resize());\n  </script>\n</body>\n</html>\n",
+          "htmlDelta": "const option = {\n  title: { text: '月度销量' },\n  xAxis: { type: 'category', data: col('月份') },\n  yAxis: { type: 'value' },\n  series: [{ type: 'bar', name: '销量', data: col('销量') }]\n};",
           "explain": [
-            "ECharts 的 option 就是普通 Python 字典，所以值可以直接来自 pandas 计算结果的 tolist()。",
-            "先把数据放进 df，再在 option 里引用 df 的列，便于后续从表里动态取数。",
-            "如果窗口里图表没更新，检查最后赋值的变量名是否是 option，并且字典格式正确。"
+            "两个文件的桥梁是 window.RESULT：solution.py 算出的 result 表会自动变成网页里的 { columns, rows }。",
+            "col('月份') / col('销量') 是骨架里写好的取列助手，等价于用列名去 window.RESULT 里取一列。",
+            "如果窗口里图表没更新，检查是否还保留了 chart.setOption(option)，以及 option 里的键是否写对。"
           ],
           "observe": "图表区显示 1月~3月 的月度销量柱状图。",
           "checks": [
             {
               "id": "c1",
-              "desc": "series 数据为 [30, 45, 40]",
-              "expr": "('option' in globals() and option['series'][0].get('data') == [30, 45, 40])"
+              "desc": "result 是 月份、销量 两列且数值正确的 DataFrame",
+              "expr": "('result' in globals() and isinstance(result, pd.DataFrame) and list(result.columns) == ['月份', '销量'] and result['销量'].tolist() == [30, 45, 40])"
             },
             {
               "id": "c2",
-              "desc": "图表包含柱状系列",
+              "desc": "index.html 生成了柱状图系列",
               "js": "chartSeries",
               "types": [
                 "bar"
               ]
+            },
+            {
+              "id": "c3",
+              "desc": "柱子数据为 [30, 45, 40]",
+              "js": "chartOpt",
+              "path": "series.0.data",
+              "equals": [
+                30,
+                45,
+                40
+              ]
             }
           ],
           "hints": [
-            "先建表：df = pd.DataFrame({'月份': [...], '销量': [...]})。",
-            "xAxis 数据：df['月份'].tolist()；series 数据：df['销量'].tolist()。",
-            "最后写 option = {...}，不要写 chart。"
+            "solution.py：result = pd.DataFrame({'月份': ['1月', '2月', '3月'], '销量': [30, 45, 40]})。",
+            "index.html：xAxis 的 data 用 col('月份')，series 的 data 用 col('销量')。",
+            "最后写 option = {...} 的对应位置后，保留 chart.setOption(option)。"
           ]
         }
       ],
       "mistakes": [
-        "series 忘记写成列表：'series': {'type':'bar', ...} 会报错，必须是 [ {...} ]。",
-        "xAxis 的 data 写了数字或字典，柱状图类目轴要写字符串列表。",
-        "饼图 series.data 写成纯数字列表 [35,30,20,15]，缺少 name，提示框看不到城市名。",
+        "还把 option 写在 solution.py 里：新版写法中 option 属于 index.html，Python 只负责算出 result。",
+        "index.html 里是 JavaScript：布尔值写小写 true/false，写成 Python 的 True/False 会报语法错误。",
+        "xAxis.data 里直接写死数字：类目轴应该用 col('城市') 从 window.RESULT 取字符串列表。",
+        "饼图 series.data 写成纯数字列表：要用 rows.map 拼成 { name, value } 对象列表。",
         "双 Y 轴只写了两根 yAxis 但 series 没写 yAxisIndex，默认都挤在左边轴。",
-        "在 option 里用 Python 的 True/None 没问题，但用 NaN 会生成不合法 JSON；先填充缺失值。"
+        "忘了保留 chart.setOption(option)：页面不会渲染图表。"
       ],
-      "practice": "把上面柱状图的 series 改成两组柱子（销售额和成本），xAxis 不变，观察 legend 需要怎样配置。",
-      "passText": "能独立写出柱状图、折线图、饼图、双 Y 轴组合图的 ECharts option，并知道每个键的作用。",
+      "practice": "把 s1 柱状图的 series 改成两组柱子（销售额和成本），xAxis 不变，在 option 里加 legend，观察图例点击怎样控制两组柱子。",
+      "passText": "能用 solution.py 准备 result，并在 index.html 里独立写出柱状图、折线图、饼图、双 Y 轴组合图的 ECharts option，知道每个键的作用。",
       "linkedTopics": [
         "ECharts",
+        "index.html",
         "option",
         "series",
         "dual-axis"
@@ -3914,48 +3990,58 @@
         {
           "id": "q1",
           "title": "上机小测：ECharts option 柱状图",
-          "instruction": "不需要额外第三方库，从 import 开始（可以只写 import json 或直接写 Python 代码）自己写完整代码：创建 ECharts option，x 轴为 Q1~Q3，y 轴为数值，series 画柱状图，变量名必须是 option。",
+          "instruction": "从现在开始自己写完整代码：solution.py 从 import pandas as pd 开始，创建包含 季度、销量 两列的 result；切到 index.html，在骨架的 option 里写柱状图（xAxis 类目、yAxis 数值轴、series 一组 bar），保留 chart.setOption(option)。",
           "data": "x 轴：['Q1', 'Q2', 'Q3']\n销量：[20, 30, 25]",
-          "code": "option = {\n    'title': {'text': '季度销量'},\n    'xAxis': {'type': 'category', 'data': ['Q1', 'Q2', 'Q3']},\n    'yAxis': {'type': 'value'},\n    'series': [{'type': 'bar', 'name': '销量', 'data': [20, 30, 25]}]\n}",
+          "starter": "",
+          "code": "import pandas as pd\n\nresult = pd.DataFrame({\n    '季度': ['Q1', 'Q2', 'Q3'],\n    '销量': [20, 30, 25]\n})",
+          "html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>图表</title>\n  <script src=\"https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js\"></script>\n</head>\n<body>\n  <div id=\"chart\" style=\"width: 800px; height: 480px;\"></div>\n  <script>\n    // Python 侧算好的 result 已注入为 window.RESULT：{ columns: [...], rows: [[...], ...] }\n    const cols = window.RESULT.columns;\n    const rows = window.RESULT.rows;\n    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);\n\n    const chart = echarts.init(document.getElementById('chart'));\n    const option = {\n      title: { text: '季度销量' },\n      xAxis: { type: 'category', data: col('季度') },\n      yAxis: { type: 'value' },\n      series: [{ type: 'bar', name: '销量', data: col('销量') }]\n    };\n    chart.setOption(option);\n    window.addEventListener('resize', () => chart.resize());\n  </script>\n</body>\n</html>\n",
           "observe": "图表区显示 ECharts 柱状图，三根柱子分别是 Q1=20、Q2=30、Q3=25。",
           "checks": [
             {
               "id": "c1",
-              "desc": "option 是字典且 series[0].type 是 bar",
-              "expr": "('option' in globals() and isinstance(option, dict) and option.get('series') and option['series'][0].get('type') == 'bar')"
+              "desc": "result 是 季度、销量 两列且数值正确的 DataFrame",
+              "expr": "('result' in globals() and isinstance(result, pd.DataFrame) and list(result.columns) == ['季度', '销量'] and result['销量'].tolist() == [20, 30, 25])"
             },
             {
               "id": "c2",
-              "desc": "series 数据为 [20, 30, 25]",
-              "expr": "('option' in globals() and option['series'][0].get('data') == [20, 30, 25])"
-            },
-            {
-              "id": "c3",
-              "desc": "图表包含柱状系列",
+              "desc": "index.html 生成了柱状图系列",
               "js": "chartSeries",
               "types": [
                 "bar"
               ]
+            },
+            {
+              "id": "c3",
+              "desc": "柱子数据为 [20, 30, 25]",
+              "js": "chartOpt",
+              "path": "series.0.data",
+              "equals": [
+                20,
+                30,
+                25
+              ]
             }
           ],
           "hints": [
-            "ECharts option 就是 Python 字典，键用单引号包起来。",
-            "基本结构：{'title': {...}, 'xAxis': {'type':'category', 'data': [...]}, 'yAxis': {'type':'value'}, 'series': [{'type':'bar', 'name':'销量', 'data': [...]}]}。",
-            "变量名写 option，不要写成 chart。"
+            "solution.py：先 import pandas as pd，再写 result = pd.DataFrame({'季度': ['Q1', 'Q2', 'Q3'], '销量': [20, 30, 25]})。",
+            "切到 index.html，在 const option = { } 里写 title / xAxis / yAxis / series：xAxis 用 col('季度')，series 用 col('销量')。",
+            "保留 chart.setOption(option)；运行后若没图表，按检查项里的提示改 option。"
           ]
         },
         {
           "id": "q2",
           "title": "上机小测：ECharts 双 Y 轴组合图",
-          "instruction": "自己写完整代码：创建 ECharts option，x 轴为 1月~3月，yAxis 是包含两个对象的列表，series 里销售额用柱状图（yAxisIndex=0）、利润用折线图（yAxisIndex=1），变量名 option。",
+          "instruction": "自己写完整代码：solution.py 从 import pandas as pd 开始，创建 result 包含 月份、销售额、利润 三列；切到 index.html 写双 Y 轴组合图：销售额用 bar、利润用 line，yAxis 是包含两个对象的列表，销售额 yAxisIndex: 0、利润 yAxisIndex: 1。",
           "data": "月份：['1月', '2月', '3月']\n销售额：[100, 120, 110]\n利润：[20, 25, 22]",
-          "code": "months = ['1月', '2月', '3月']\nsales = [100, 120, 110]\nprofit = [20, 25, 22]\noption = {\n    'title': {'text': '销售额与利润'},\n    'tooltip': {'trigger': 'axis'},\n    'legend': {'data': ['销售额', '利润']},\n    'xAxis': {'type': 'category', 'data': months},\n    'yAxis': [{'type': 'value', 'name': '销售额'}, {'type': 'value', 'name': '利润'}],\n    'series': [\n        {'type': 'bar', 'name': '销售额', 'yAxisIndex': 0, 'data': sales},\n        {'type': 'line', 'name': '利润', 'yAxisIndex': 1, 'data': profit}\n    ]\n}",
+          "starter": "",
+          "code": "import pandas as pd\n\nresult = pd.DataFrame({\n    '月份': ['1月', '2月', '3月'],\n    '销售额': [100, 120, 110],\n    '利润': [20, 25, 22]\n})",
+          "html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>图表</title>\n  <script src=\"https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js\"></script>\n</head>\n<body>\n  <div id=\"chart\" style=\"width: 800px; height: 480px;\"></div>\n  <script>\n    // Python 侧算好的 result 已注入为 window.RESULT：{ columns: [...], rows: [[...], ...] }\n    const cols = window.RESULT.columns;\n    const rows = window.RESULT.rows;\n    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);\n\n    const chart = echarts.init(document.getElementById('chart'));\n    const option = {\n      title: { text: '销售额与利润' },\n      tooltip: { trigger: 'axis' },\n      legend: { data: ['销售额', '利润'] },\n      xAxis: { type: 'category', data: col('月份') },\n      yAxis: [\n        { type: 'value', name: '销售额' },\n        { type: 'value', name: '利润' }\n      ],\n      series: [\n        { type: 'bar', name: '销售额', yAxisIndex: 0, data: col('销售额') },\n        { type: 'line', name: '利润', yAxisIndex: 1, data: col('利润') }\n      ]\n    };\n    chart.setOption(option);\n    window.addEventListener('resize', () => chart.resize());\n  </script>\n</body>\n</html>\n",
           "observe": "图表区显示柱状图（销售额）和折线图（利润）的组合图，左右两根 Y 轴。",
           "checks": [
             {
               "id": "c1",
-              "desc": "yAxis 是长度为 2 的列表",
-              "expr": "('option' in globals() and isinstance(option.get('yAxis'), list) and len(option['yAxis']) == 2)"
+              "desc": "result 是 月份、销售额、利润 三列且数值正确的 DataFrame",
+              "expr": "('result' in globals() and isinstance(result, pd.DataFrame) and list(result.columns) == ['月份', '销售额', '利润'] and result['销售额'].tolist() == [100, 120, 110] and result['利润'].tolist() == [20, 25, 22])"
             },
             {
               "id": "c2",
@@ -3968,14 +4054,23 @@
             },
             {
               "id": "c3",
-              "desc": "利润系列使用 yAxisIndex=1",
-              "expr": "('option' in globals() and any(s.get('name') == '利润' and s.get('yAxisIndex') == 1 for s in option.get('series', [])))"
+              "desc": "yAxis 是包含两根轴的列表",
+              "js": "chartOpt",
+              "path": "yAxis",
+              "minLen": 2
+            },
+            {
+              "id": "c4",
+              "desc": "利润系列使用右侧第二根 Y 轴（yAxisIndex: 1）",
+              "js": "chartOpt",
+              "path": "series.1.yAxisIndex",
+              "equals": 1
             }
           ],
           "hints": [
-            "先定义 months、sales、profit 三个列表。",
-            "yAxis 写成列表：[{'type':'value','name':'销售额'}, {'type':'value','name':'利润'}]。",
-            "两个 series：{'type':'bar', ... 'yAxisIndex': 0} 和 {'type':'line', ... 'yAxisIndex': 1}。"
+            "solution.py：三列分别是 月份、销售额、利润，值参考题目数据。",
+            "index.html：yAxis 写成 [{ type: 'value', name: '销售额' }, { type: 'value', name: '利润' }]。",
+            "series 两个元素：bar 的 yAxisIndex 为 0，line 的 yAxisIndex 为 1；xAxis.data 用 col('月份')。"
           ]
         }
       ]

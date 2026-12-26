@@ -45,6 +45,7 @@
     fileBuf: { py: '', html: '' },
     htmlMode: false,
     htmlReadonly: false,
+    labDual: false,
     htmlSolution: '',
     htmlWarn: ''
   };
@@ -331,6 +332,7 @@
     DT.failCount = 0;
     DT.solved = false;
     DT.fileTab = 'py';
+    DT.labDual = false;
     DT.htmlMode = false;
     DT.htmlReadonly = false;
     applyFileTabUI();
@@ -1331,7 +1333,8 @@
     var seen = {};
     vars.forEach(function(v) { seen[v.name] = 1; });
     var pending = [];
-    scanEditorVarInfos($('dt-code') ? $('dt-code').value : '').forEach(function(v) {
+    var scanSrc = isHtmlTab() ? '' : ($('dt-code') ? $('dt-code').value : '');
+    scanEditorVarInfos(scanSrc).forEach(function(v) {
       if (seen[v.name]) return;
       seen[v.name] = 1;
       pending.push({ name: v.name, type: v.type || '', columns: v.columns || null, pending: true });
@@ -1390,6 +1393,7 @@
 
   // 自动清理：编辑器代码中已不存在的变量，从变量面板与运行环境中同步移除
   function reconcileRuntimeVars() {
+    if (isHtmlTab()) return;
     var vars = (DT.completions && DT.completions.vars) || [];
     if (!vars.length) return;
     var code = $('dt-code') ? $('dt-code').value : '';
@@ -1682,7 +1686,15 @@
     L.push('');
     L.push('# ……写你的处理步骤（筛选 / 分组 / 排序 / 汇总）……');
     L.push('result = ...  # 最终表格（变量名必须是 result）');
-    if (needChart) {
+    // 双文件模式（随机实战 ECharts 题 / 教材 HTML 步骤 / 实验室）：图写在 index.html 里，不在 Python 写 option
+    var htmlChart = chartVar === 'option' && !!DT.htmlMode;
+    if (htmlChart) {
+      L.push('');
+      L.push('# 画图：切到 index.html 标签（Ctrl+B 一键填入参考模板）');
+      L.push('# 数据来自 window.RESULT = { columns, rows }');
+      L.push("# const col = (name) => rows.map((r) => r[cols.indexOf(name)]);");
+      L.push("# const option = { title, tooltip, legend, xAxis, yAxis, series: [{ type: 'bar', data: col('列名') }] };");
+    } else if (needChart) {
       L.push('');
       if (chartVar === 'chart') {
         L.push('# 用 pyecharts 生成图表（变量名必须是 chart）');
@@ -1694,6 +1706,26 @@
       }
     }
     return L.join('\n');
+  }
+
+  // Ctrl+B：把当前编辑器的参考结构一键填入（index.html 填 HTML 模板，solution.py 填参考结构）
+  function dtFillRefTemplate() {
+    var ta = $('dt-code');
+    if (!ta) return;
+    var tpl = isHtmlTab() ? htmlRefTemplate() : ghostTemplateText();
+    ta.value = tpl;
+    if (DT.mode === 'random' || DT.mode === 'lab') {
+      if (!DT.fileBuf) DT.fileBuf = { py: '', html: '' };
+      if (DT.fileTab === 'html') DT.fileBuf.html = tpl;
+      else DT.fileBuf.py = tpl;
+    }
+    DT.hlKey = null;
+    syncGutter();
+    hideComplete();
+    refreshHighlight();
+    setSaveState(false);
+    if (DT.saveTimer) clearTimeout(DT.saveTimer);
+    DT.saveTimer = setTimeout(persistDraft, 600);
   }
 
   function selectedEditorWord() {
@@ -1752,6 +1784,23 @@
     if (!ta || !pre) return;
     if (isHtmlTab()) {
       // HTML 文件：用轻量 HTML/JS 高亮（叠在 textarea 下层，靠 hl-on 让 textarea 文字透明）
+      // 空 / 还是骨架且未聚焦时，显示灰色参考结构（可照着敲；Ctrl+B 一键填入模板）
+      var htmlQuizStep = !!(window.DataCourse && DataCourse.isCodeQuizStep && DataCourse.isCodeQuizStep());
+      var showHtmlGhost = (!ta.value || isSkeletonHtml(ta.value)) &&
+        document.activeElement !== ta && !htmlQuizStep;
+      if (showHtmlGhost) {
+        var hgt = htmlRefTemplate();
+        var hgkey = 'html-ghost\u0000' + hgt + '\u0003' + ta.clientWidth;
+        if (hgkey !== DT.hlKey) {
+          DT.hlKey = hgkey;
+          DT.fnRects = [];
+          DT.blankRects = [];
+          pre.innerHTML = '<span class="dt-ghost-text">' + esc(hgt) + '</span> ';
+          if (ta.parentNode) ta.parentNode.classList.add('hl-on', 'dt-ghost-on');
+        }
+        syncHlScroll(ta, pre);
+        return;
+      }
       if (ta.parentNode) ta.parentNode.classList.remove('dt-ghost-on');
       if (!ta.value) {
         if (ta.parentNode) ta.parentNode.classList.remove('hl-on');
@@ -2152,6 +2201,11 @@
   function persistDraft() {
     var key = DT.mode === 'lab' ? '__lab__' : (DT.questions[DT.idx] ? DT.questions[DT.idx].id : null);
     if (!key) return;
+    if (DT.mode === 'lab' && DT.fileTab === 'html') {
+      // 教材 HTML 步骤的草稿由 CourseProgress 管，不写进实验室草稿
+      if (!DT.labDual) return;
+      key = '__lab__::html';
+    }
     try { localStorage.setItem(DT.draftPrefix + key, $('dt-code').value); } catch (e) {}
     setSaveState(true);
   }
@@ -2178,6 +2232,8 @@
     ta.addEventListener('input', function() {
       syncGutter();
       renderVars();
+      // 实验室：solution.py 里 import pyecharts 时自动收起 index.html 标签，删掉后恢复
+      if (DT.mode === 'lab' && DT.labDual && DT.fileTab === 'py') applyFileTabUI();
       if (DT.varReconcileTimer) clearTimeout(DT.varReconcileTimer);
       DT.varReconcileTimer = setTimeout(reconcileRuntimeVars, 250);
       setSaveState(false);
@@ -2226,6 +2282,13 @@
       if ((e.ctrlKey || e.metaKey) && (e.key === ' ' || e.code === 'Space')) {
         e.preventDefault();
         maybeComplete(true);
+        return;
+      }
+      // Ctrl+B：一键输入当前编辑器的参考结构模板
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'B' || e.code === 'KeyB')) {
+        e.preventDefault();
+        hideComplete();
+        dtFillRefTemplate();
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -2281,6 +2344,27 @@
         }
       }
     });
+    // Ctrl+B 全局兜底：焦点不在编辑器时（比如刚点完 index.html 标签）也能一键填入模板
+    if (!DT.keybBound) {
+      DT.keybBound = true;
+      document.addEventListener('keydown', function(e) {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        if (e.key !== 'b' && e.key !== 'B' && e.code !== 'KeyB') return;
+        var page = $('page-datatask');
+        if (!page || page.classList.contains('hidden')) return;
+        if (window.DataCourse && DataCourse.active && DataCourse.home) return;
+        var ta2 = $('dt-code');
+        if (!ta2 || !ta2.offsetParent) return;
+        var ae = document.activeElement;
+        if (ae === ta2) return; // 编辑器内的 keydown 已经处理
+        if (ae && ae !== document.body &&
+            (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return;
+        e.preventDefault();
+        hideComplete();
+        dtFillRefTemplate();
+        try { ta2.focus({ preventScroll: true }); } catch (err) { try { ta2.focus(); } catch (e2) {} }
+      });
+    }
     refreshHighlight();
   }
 
@@ -2306,7 +2390,7 @@
   var ECHARTS_CDN = 'https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js';
 
   function isHtmlTab() {
-    return DT.mode === 'random' && DT.fileTab === 'html';
+    return (DT.mode === 'random' || DT.mode === 'lab') && DT.fileTab === 'html';
   }
 
   // ECharts 题 index.html 的最小骨架（数据来自 Python 算好的 result）
@@ -2344,6 +2428,43 @@
     return String(html || '').trim() === htmlSkeleton().trim();
   }
 
+  // index.html 参考结构：空 / 还是骨架且未聚焦时灰色显示（可照着敲），Ctrl+B 一键填入
+  function htmlRefTemplate() {
+    return [
+      '<!DOCTYPE html>',
+      '<html lang="zh-CN">',
+      '<head>',
+      '  <meta charset="UTF-8">',
+      '  <title>图表</title>',
+      '  <script src="' + ECHARTS_CDN + '"><\/script>',
+      '</head>',
+      '<body>',
+      '  <div id="chart" style="width: 800px; height: 480px;"></div>',
+      '  <script>',
+      '    // 参考结构（点击或开始输入后消失；Ctrl+B 一键填入模板）',
+      '    // solution.py 里名为 result 的 DataFrame 会注入成 window.RESULT = { columns, rows }',
+      '    const cols = window.RESULT.columns;',
+      '    const rows = window.RESULT.rows;',
+      "    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);",
+      '',
+      "    const chart = echarts.init(document.getElementById('chart'));",
+      '    const option = {',
+      "      title: { text: '标题' },",
+      "      tooltip: { trigger: 'axis' },          // 饼图 / 散点用 'item'",
+      "      legend: { data: ['系列名'] },",
+      "      xAxis: { type: 'category', data: col('分类列') },  // 饼图不需要 xAxis / yAxis",
+      "      yAxis: { type: 'value' },              // 双 Y 轴写成 [{ type: 'value' }, { type: 'value' }]",
+      "      series: [{ type: 'bar', name: '系列名', data: col('数值列') }]  // line / pie / scatter",
+      '    };',
+      '    chart.setOption(option);',
+      "    window.addEventListener('resize', () => chart.resize());",
+      '  <\/script>',
+      '</body>',
+      '</html>',
+      ''
+    ].join('\n');
+  }
+
   // pyecharts 最终生成的网页代码（只读对照）
   function htmlFromOption(option) {
     var opt = '{}';
@@ -2371,12 +2492,43 @@
     ].join('\n');
   }
 
+  // 实验室自由模式：默认双文件（solution.py + index.html）；solution.py 里 import pyecharts 时收起 index.html
+  function codeImportsPyecharts(code) {
+    return /(^|\n)[ \t]*(import\s+pyecharts|from\s+pyecharts)/.test(String(code || ''));
+  }
+
+  function labPySource() {
+    var ta = $('dt-code');
+    if (DT.fileTab === 'py' && ta) return ta.value || '';
+    return (DT.fileBuf && DT.fileBuf.py) || '';
+  }
+
+  function syncLabHtmlMode() {
+    if (DT.mode !== 'lab' || !DT.labDual) return;
+    if (window.DataCourse && DataCourse.active) return;
+    var want = !codeImportsPyecharts(labPySource());
+    if (DT.htmlMode === want) return;
+    var ta = $('dt-code');
+    if (!want && DT.fileTab === 'html' && ta) {
+      DT.fileBuf.html = ta.value;
+      DT.fileTab = 'py';
+      ta.value = DT.fileBuf.py || '';
+      DT.hlKey = null;
+      syncGutter();
+      hideComplete();
+      refreshHighlight();
+      setSaveState(true);
+    }
+    DT.htmlMode = want;
+  }
+
   function applyFileTabUI() {
+    syncLabHtmlMode();
     var ta = $('dt-code');
     var tabPy = $('dt-ftab-py');
     var tabHtml = $('dt-ftab-html');
     var lang = $('dt-lang');
-    var hasHtml = DT.mode === 'random' && (DT.htmlMode || DT.htmlReadonly);
+    var hasHtml = (DT.mode === 'random' || DT.mode === 'lab') && (DT.htmlMode || DT.htmlReadonly);
     if (tabPy) {
       tabPy.classList.remove('hidden');
       tabPy.classList.toggle('active', !hasHtml || DT.fileTab === 'py');
@@ -2394,7 +2546,7 @@
   }
 
   window.dtSwitchFile = function(tab) {
-    if (DT.mode !== 'random') return;
+    if (DT.mode !== 'random' && DT.mode !== 'lab') return;
     var hasHtml = DT.htmlMode || DT.htmlReadonly;
     if (tab === 'html' && !hasHtml) return;
     if (tab === DT.fileTab) return;
@@ -2417,6 +2569,7 @@
     var spec = (built && built.spec) || {};
     var isChart = !!(meta.allowed && meta.allowed.length);
     DT.fileTab = 'py';
+    DT.labDual = false;
     DT.fileBuf = { py: '', html: '' };
     // 散点（relation）题仍在 Python 里交付 option，不启用 index.html 模式
     var isScatterPy = spec.intent === 'relation';
@@ -2933,12 +3086,15 @@
 
   function dtRun() {
     if (DT.running) return;
+    // 实验室自由模式：先按 solution.py 是否 import pyecharts 决定要不要 index.html（可能切回 py 标签，需在取 code 前）
+    if (DT.mode === 'lab' && DT.labDual) applyFileTabUI();
     var isFree = DT.mode === 'random' || DT.mode === 'lab';
     var q = isFree ? null : DT.questions[DT.idx];
     if (!isFree && !q) return;
     var code = $('dt-code').value;
     var pyCode = code;
-    if (DT.mode === 'random') {
+    var dualFile = DT.mode === 'random' || (DT.mode === 'lab' && (DT.htmlMode || DT.htmlReadonly));
+    if (dualFile) {
       if (DT.fileTab === 'html') DT.fileBuf.html = code;
       else DT.fileBuf.py = code;
       pyCode = DT.fileBuf.py || '';
@@ -2952,7 +3108,7 @@
         $('dt-out-table').innerHTML = '<div class="dt-empty">还没有代码</div>';
         window.dtSwitchOut('table');
       }
-      setRunState((DT.mode === 'random' && DT.htmlMode) ? '✗ 先在 solution.py 里算出 result' : '✗ 还没有代码', 'fail');
+      setRunState((dualFile && DT.htmlMode) ? '✗ 先在 solution.py 里算出 result' : '✗ 还没有代码', 'fail');
       return;
     }
     if (DT.saveTimer) { clearTimeout(DT.saveTimer); persistDraft(); }
@@ -2968,7 +3124,7 @@
     ensureWorker().then(function() {
       DT.onResult = function(payload) {
         if (DT.timer) { clearTimeout(DT.timer); DT.timer = null; }
-        if (DT.mode === 'random' && payload && payload.ok && (DT.htmlMode || DT.htmlReadonly)) {
+        if ((DT.mode === 'random' || DT.mode === 'lab') && payload && payload.ok && (DT.htmlMode || DT.htmlReadonly)) {
           var htmlDraft = (DT.fileBuf.html || '').trim();
           if (DT.htmlMode && htmlDraft && !isSkeletonHtml(htmlDraft)) {
             setRunState('渲染 index.html…', 'running');
@@ -2989,10 +3145,13 @@
               setRunning(false);
               hideProgress();
               renderResult(payload);
+              if (window.DataCourse && DataCourse.active) DataCourse.onResult(payload);
             });
             return;
           }
-          if (DT.htmlMode && !DT.htmlWarn) {
+          // 实验室自由模式里 index.html 是可选的（骨架不算错）；随机实战 / 教材 HTML 步骤才要求写好
+          var htmlRequired = DT.mode === 'random' || (window.DataCourse && DataCourse.active);
+          if (DT.htmlMode && !DT.htmlWarn && htmlRequired) {
             DT.htmlWarn = 'index.html 还没写好：请在 index.html 里把 option 填好，并调用 chart.setOption(option)（数据从 window.RESULT 取）';
           }
           if (DT.htmlReadonly) {
@@ -3504,6 +3663,11 @@
       autoOutTab(lHasT, lCharts.length > 0 && DT.realtime);
       if (lCharts.length && DT.realtime) renderCharts(lCharts);
       else if (DT.realtime) clearChart();
+      // 教材 HTML 步骤：index.html 没写好时把原因显示出来
+      if (DT.htmlWarn) {
+        $('dt-error').classList.remove('hidden');
+        $('dt-error').textContent = DT.htmlWarn;
+      }
       return;
     }
 
@@ -4104,6 +4268,13 @@
     DT.failCount = 0;
     DT.solved = false;
     resetStepTeach();
+    // 实验室默认双文件：solution.py 算 result，index.html 写 ECharts option；
+    // 若 solution.py 里 import 了 pyecharts，则自动收起 index.html（沿用 pyecharts 单文件写法）
+    DT.labDual = true;
+    DT.fileTab = 'py';
+    DT.htmlReadonly = false;
+    DT.htmlSolution = '';
+    DT.htmlWarn = '';
 
     var page = $('page-datatask');
     if (page) { page.classList.remove('dt-random-mode'); page.classList.add('dt-lab-mode'); }
@@ -4117,6 +4288,7 @@
     DT.currentFiles = allLabFiles();
     $('dt-goal').innerHTML =
       '<p>自由编写 pandas / numpy / pyecharts 代码，右侧运行后即可查看表格与图表。</p>' +
+      '<p>默认两个文件：<code>solution.py</code> 里算好 <code>result</code>，再到 <code>index.html</code> 用 ECharts option 画图（数据从 <code>window.RESULT</code> 取）；如果 solution.py 里 import 了 pyecharts，index.html 标签会自动收起。</p>' +
       '<p><button class="dt-primary-btn dt-course-entry-btn" onclick="window.DataCourse && DataCourse.open()">进入系统教材 →</button></p>' +
       '<p>从顶部「示例（可选）」进入示例题，或直接开始写代码。</p>' +
       '<details class="dt-lab-more">' +
@@ -4140,7 +4312,12 @@
 
     var code = '';
     try { code = localStorage.getItem(DT.draftPrefix + '__lab__') || ''; } catch (e) {}
+    var htmlCode = '';
+    try { htmlCode = localStorage.getItem(DT.draftPrefix + '__lab__::html') || ''; } catch (e) {}
+    DT.fileBuf = { py: code, html: htmlCode || htmlSkeleton() };
+    DT.htmlMode = !codeImportsPyecharts(code);
     $('dt-code').value = code;
+    applyFileTabUI();
     syncGutter();
     setSaveState(true);
     setRunState('');
@@ -4197,10 +4374,7 @@
     document.body.classList.add('dt-open');
     if (typeof window.show === 'function') window.show('page-datatask');
     if (!DT.editorReady) { initEditor(); DT.editorReady = true; }
-    DT.fileTab = 'py';
-    DT.htmlMode = false;
-    DT.htmlReadonly = false;
-    applyFileTabUI();
+    // renderLabHome 里统一设置 labDual / fileTab / htmlMode / fileBuf / 标签 UI
     renderLabHome();
   }
 
@@ -4269,16 +4443,24 @@
   };
 
   // 系统教材：切换步骤代码时重置编辑器与运行结果
-  window.dtLoadCourseCode = function(code) {
+  // htmlMode 为真时启用 solution.py + index.html 双文件（ECharts 题在 HTML 里写 option）
+  window.dtLoadCourseCode = function(code, htmlCode, htmlMode) {
     if (DT.running) return;
     var ta = $('dt-code');
     if (!ta) return;
     DT.mode = 'lab';
     DT.fileTab = 'py';
-    DT.htmlMode = false;
+    DT.labDual = false;
+    DT.htmlMode = !!htmlMode;
     DT.htmlReadonly = false;
+    DT.htmlSolution = '';
+    DT.htmlWarn = '';
+    DT.fileBuf = {
+      py: code == null ? '' : String(code),
+      html: htmlMode ? (htmlCode == null ? htmlSkeleton() : String(htmlCode)) : ''
+    };
     applyFileTabUI();
-    ta.value = code == null ? '' : String(code);
+    ta.value = DT.fileBuf.py;
     DT.hlKey = null;
     DT.lastPayload = null;
     DT.execCount = 0;
@@ -4308,6 +4490,12 @@
   };
 
   window.dtRun = dtRun;
+
+  // Ctrl+B / 「模板」按钮：把当前编辑器的参考结构填入
+  window.dtFillRefTemplate = dtFillRefTemplate;
+
+  // 教材 HTML 题：给课程层取 index.html 最小骨架
+  window.dtHtmlSkeleton = htmlSkeleton;
 
   window.dtToggleRealtime = function(on) {
     DT.realtime = !!on;
