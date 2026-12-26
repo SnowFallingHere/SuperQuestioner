@@ -572,12 +572,24 @@
       'tick_params', 'minorticks_on', 'minorticks_off', 'ticklabel_format', 'text', 'annotate', 'savefig'],
     sns: ['barplot', 'lineplot', 'scatterplot', 'histplot', 'countplot', 'heatmap', 'boxplot',
       'set_theme', 'set_style', 'set_context', 'set_palette', 'despine', 'color_palette'],
-    opts: ['TitleOpts', 'AxisOpts', 'LegendOpts', 'TooltipOpts', 'VisualMapOpts', 'DataZoomOpts', 'ItemStyleOpts', 'LabelOpts'],
+    opts: ['TitleOpts', 'AxisOpts', 'LegendOpts', 'TooltipOpts', 'VisualMapOpts', 'DataZoomOpts',
+      'ItemStyleOpts', 'LabelOpts', 'TextStyleOpts', 'SplitLineOpts', 'AxisLineOpts',
+      'MarkPointOpts', 'MarkLineOpts', 'ToolboxOpts', 'GridOpts', 'InitOpts'],
     pio: ['output_file', 'output_notebook', 'show', 'save'],
     bokeh: ['plotting', 'io']
   };
+  // pyecharts 图表对象（Bar/Line/Pie…）的方法与属性
+  var PYE_CHART_METHODS = ['add', 'add_js_funcs', 'add_xaxis', 'add_yaxis', 'dump_options',
+    'dump_options_with_quotes', 'render', 'render_embed', 'reuse', 'set_colors', 'set_global_opts',
+    'set_series_opts', 'chart_id', 'height', 'options', 'renderer', 'theme', 'width'];
+  var PYE_CHART_ATTRS = { chart_id: 1, height: 1, options: 1, renderer: 1, theme: 1, width: 1 };
+  function isPyechartsType(type) {
+    return /^(bar|line|pie|scatter|effectscatter|radar|funnel|gauge|boxplot|heatmap|sunburst|sankey|graph|parallel|tree|calendar|candlestick|liquid|wordcloud|pictorialbar)$/i
+      .test(String(type || ''));
+  }
   function methodListFor(type) {
     var t = String(type || '').toLowerCase();
+    if (isPyechartsType(t)) return PYE_CHART_METHODS;
     if (t === 'list' || t === 'tuple') return LIST_METHODS;
     if (t === 'dict') return DICT_METHODS;
     if (t === 'str') return STR_METHODS;
@@ -591,6 +603,7 @@
   var MODULE_CHILD = { plotting: 1, io: 1 };
   function isAttrMember(type, name) {
     var t = String(type || '').toLowerCase();
+    if (isPyechartsType(t)) return !!PYE_CHART_ATTRS[name];
     if (t === 'ndarray' || t === 'array') return !!NP_ATTRS[name];
     if (t === 'list' || t === 'tuple' || t === 'dict' || t === 'str') return false;
     return !!DF_ATTRS[name];
@@ -757,6 +770,61 @@
     to_csv: { sig: '(path, index…)', pos: [{ name: 'path', type: 'str' }], kw: { index: 'bool', encoding: 'str' } }
   };
 
+  // pyecharts 图表方法参数提示
+  var PYE_CHART_SPECS = {
+    add_xaxis: { sig: '(xaxis_data…)', pos: [{ name: 'xaxis_data', type: 'list' }], kw: {} },
+    add_yaxis: {
+      sig: '(series_name, y_axis…)',
+      pos: [{ name: 'series_name', type: 'str' }, { name: 'y_axis', type: 'list' }],
+      kw: { color: 'str', stack: 'str', is_selected: 'bool', label_opts: 'opts.LabelOpts', itemstyle_opts: 'opts.ItemStyleOpts' }
+    },
+    add: {
+      sig: '(series_name, data_pair…)',
+      pos: [{ name: 'series_name', type: 'str' }, { name: 'data_pair', type: 'list[tuple]' }],
+      kw: { color: 'str', radius: 'list[str]', rosetype: 'str', center: 'list[str]', is_clockwise: 'bool', label_opts: 'opts.LabelOpts' }
+    },
+    set_global_opts: {
+      sig: '(title_opts, xaxis_opts, yaxis_opts, legend_opts, tooltip_opts, datazoom_opts…)',
+      pos: [],
+      kw: { title_opts: 'opts.TitleOpts', xaxis_opts: 'opts.AxisOpts', yaxis_opts: 'opts.AxisOpts',
+        legend_opts: 'opts.LegendOpts', tooltip_opts: 'opts.TooltipOpts',
+        datazoom_opts: 'list[opts.DataZoomOpts]', visualmap_opts: 'opts.VisualMapOpts',
+        toolbox_opts: 'opts.ToolboxOpts', grid_opts: 'opts.GridOpts' }
+    },
+    set_series_opts: {
+      sig: '(label_opts, itemstyle_opts…)',
+      pos: [],
+      kw: { label_opts: 'opts.LabelOpts', itemstyle_opts: 'opts.ItemStyleOpts',
+        markpoint_opts: 'opts.MarkPointOpts', markline_opts: 'opts.MarkLineOpts' }
+    },
+    set_colors: { sig: '(colors…)', pos: [{ name: 'colors', type: 'list[str]' }], kw: {} },
+    render: { sig: '(path…)', pos: [{ name: 'path', type: 'str' }], kw: {} }
+  };
+  // pyecharts 配置项构造（opts.TitleOpts / opts.AxisOpts …）
+  var PYE_OPT_SPECS = {
+    TitleOpts: { sig: '(title, subtitle…)', pos: [{ name: 'title', type: 'str' }, { name: 'subtitle', type: 'str' }], kw: { title: 'str', subtitle: 'str', pos_left: 'str', pos_top: 'str', pos_right: 'str', pos_bottom: 'str', title_textstyle_opts: 'opts.TextStyleOpts' } },
+    AxisOpts: { sig: '(name…)', pos: [{ name: 'name', type: 'str' }], kw: { name: 'str', type_: 'str', is_show: 'bool', is_inverse: 'bool', min_: 'number', max_: 'number', axislabel_opts: 'opts.LabelOpts', splitline_opts: 'opts.SplitLineOpts', axisline_opts: 'opts.AxisLineOpts', name_location: 'str' } },
+    LegendOpts: { sig: '(is_show, pos_left…)', pos: [], kw: { is_show: 'bool', pos_left: 'str', pos_top: 'str', pos_right: 'str', pos_bottom: 'str', orient: 'str' } },
+    TooltipOpts: { sig: '(trigger…)', pos: [], kw: { trigger: 'str', formatter: 'str', axis_pointer_type: 'str' } },
+    DataZoomOpts: { sig: '(type_…)', pos: [], kw: { type_: 'str', range_start: 'int', range_end: 'int', xaxis_index: 'list[int]', yaxis_index: 'list[int]' } },
+    ItemStyleOpts: { sig: '(color…)', pos: [], kw: { color: 'str', opacity: 'float', border_color: 'str', border_width: 'number' } },
+    LabelOpts: { sig: '(is_show, position…)', pos: [], kw: { is_show: 'bool', position: 'str', formatter: 'str', color: 'str', font_size: 'int' } },
+    TextStyleOpts: { sig: '(color, font_size…)', pos: [], kw: { color: 'str', font_size: 'int', font_weight: 'str', font_family: 'str' } },
+    SplitLineOpts: { sig: '(is_show…)', pos: [], kw: { is_show: 'bool', linestyle_opts: 'opts.LineStyleOpts' } },
+    AxisLineOpts: { sig: '(is_show…)', pos: [], kw: { is_show: 'bool', linestyle_opts: 'opts.LineStyleOpts' } },
+    VisualMapOpts: { sig: '(min_, max_…)', pos: [], kw: { min_: 'number', max_: 'number', is_calculable: 'bool', orient: 'str', pos_left: 'str', pos_bottom: 'str' } },
+    ToolboxOpts: { sig: '(is_show, feature…)', pos: [], kw: { is_show: 'bool', feature: 'dict' } },
+    GridOpts: { sig: '(pos_left, pos_right…)', pos: [], kw: { pos_left: 'str', pos_right: 'str', pos_top: 'str', pos_bottom: 'str' } },
+    InitOpts: { sig: '(width, height…)', pos: [], kw: { width: 'str', height: 'str', chart_id: 'str', theme: 'str', bg_color: 'str' } },
+    MarkPointOpts: { sig: '(data…)', pos: [], kw: { data: 'list[dict]' } },
+    MarkLineOpts: { sig: '(data…)', pos: [], kw: { data: 'list[dict]' } }
+  };
+  var PYE_CTOR_SPECS = {};
+  ['Bar', 'Line', 'Pie', 'Scatter', 'EffectScatter', 'Radar', 'Funnel', 'Gauge', 'Boxplot',
+    'HeatMap', 'Sunburst', 'Sankey', 'Graph', 'Parallel', 'Tree', 'Calendar'].forEach(function(c) {
+    PYE_CTOR_SPECS[c] = { sig: '(init_opts…)', pos: [{ name: 'init_opts', type: 'opts.InitOpts' }], kw: { init_opts: 'opts.InitOpts' } };
+  });
+
   function splitTopLevelArgs(text) {
     var parts = [];
     var cur = '';
@@ -795,15 +863,26 @@
     if (openIdx < 0) return null;
     var head = before.slice(0, openIdx);
     var m = head.match(/([A-Za-z_]\w*(?:\s*\[[^\]]*\])*(?:\s*\.\s*[A-Za-z_]\w*)+)\s*$/);
-    if (!m) return null;
-    var expr = m[1].replace(/\s+/g, '');
-    var fn = expr.split('.').pop();
-    var obj = expr.split('.')[0];
+    var expr, fn, obj = '';
     var spec;
-    if (obj === 'np') spec = NP_CALL_SPECS[fn];
-    else if (obj === 'pd') spec = PD_CALL_SPECS[fn];
-    else if (PLT_CALL_SPECS[fn]) spec = PLT_CALL_SPECS[fn];
-    else spec = OBJ_CALL_SPECS[fn];
+    if (m) {
+      expr = m[1].replace(/\s+/g, '');
+      fn = expr.split('.').pop();
+      obj = expr.split('.')[0];
+      if (obj === 'np') spec = NP_CALL_SPECS[fn];
+      else if (obj === 'pd') spec = PD_CALL_SPECS[fn];
+      else if (obj === 'opts') spec = PYE_OPT_SPECS[fn];
+      else if (PLT_CALL_SPECS[fn]) spec = PLT_CALL_SPECS[fn];
+      else if (PYE_CHART_SPECS[fn]) spec = PYE_CHART_SPECS[fn];
+      else spec = OBJ_CALL_SPECS[fn] || PYE_OPT_SPECS[fn];
+    } else {
+      // 无点号的构造调用：Bar( / TitleOpts(
+      var cm = head.match(/([A-Za-z_]\w*)\s*$/);
+      if (!cm) return null;
+      fn = cm[1];
+      expr = fn;
+      spec = PYE_CTOR_SPECS[fn] || PYE_OPT_SPECS[fn];
+    }
     if (!spec) return null;
     var inner = before.slice(openIdx + 1);
     var parts = splitTopLevelArgs(inner);
@@ -870,6 +949,102 @@
   function startsWithCI(text, prefix) {
     return String(text).toLowerCase().indexOf(String(prefix).toLowerCase()) === 0;
   }
+  function startsWithCS(text, prefix) {
+    return String(text).indexOf(String(prefix)) === 0;
+  }
+
+  // import 补全：模块路径 → 子模块；模块路径 → from ... import 可导入的符号
+  var IMPORT_SUBMODULES = {
+    '': ['pandas', 'numpy', 'matplotlib', 'pyecharts', 'seaborn', 'sklearn',
+      'os', 'sys', 'math', 'json', 're', 'time', 'random', 'datetime',
+      'collections', 'itertools', 'functools', 'statistics', 'pprint', 'base64'],
+    pandas: ['plotting', 'io', 'errors', 'api', 'core', 'util', 'testing'],
+    numpy: ['random', 'linalg', 'fft', 'testing', 'ma', 'polynomial', 'typing'],
+    matplotlib: ['pyplot', 'ticker', 'patches', 'colors', 'cm', 'dates', 'font_manager',
+      'gridspec', 'lines', 'axes', 'figure', 'legend', 'scale', 'style', 'transforms', 'widgets'],
+    pyecharts: ['charts', 'options', 'commons', 'render', 'globals', 'components', 'types', 'exceptions', 'datasets', 'faker'],
+    seaborn: ['plotting', 'regression', 'matrix', 'categorical', 'distributions', 'relational'],
+    sklearn: ['preprocessing', 'model_selection', 'metrics', 'linear_model', 'tree',
+      'cluster', 'decomposition', 'pipeline', 'ensemble', 'impute'],
+    'pyecharts.commons': ['utils'],
+    os: ['path']
+  };
+  var IMPORT_SYMBOLS = {
+    pandas: ['DataFrame', 'Series', 'concat', 'merge', 'read_csv', 'read_json', 'read_excel',
+      'to_datetime', 'to_numeric', 'date_range', 'pivot_table', 'crosstab', 'cut',
+      'get_dummies', 'melt', 'isna', 'notna', 'unique'],
+    numpy: ['array', 'arange', 'linspace', 'zeros', 'ones', 'full', 'mean', 'median', 'sum',
+      'min', 'max', 'std', 'var', 'where', 'unique', 'sort', 'round', 'abs', 'sqrt', 'isnan',
+      'nansum', 'nanmean', 'percentile', 'concatenate', 'clip', 'floor', 'ceil', 'random', 'linalg'],
+    matplotlib: ['pyplot', 'ticker', 'patches', 'colors', 'cm'],
+    'matplotlib.pyplot': ['plot', 'bar', 'barh', 'scatter', 'pie', 'hist', 'boxplot', 'imshow',
+      'stackplot', 'figure', 'subplots', 'subplot', 'title', 'xlabel', 'ylabel', 'legend',
+      'tight_layout', 'show', 'axis', 'grid', 'xlim', 'ylim', 'xticks', 'yticks', 'tick_params',
+      'minorticks_on', 'minorticks_off', 'ticklabel_format', 'text', 'annotate', 'savefig'],
+    pyecharts: ['charts', 'options', 'commons', 'render', 'globals'],
+    'pyecharts.charts': ['Bar', 'Line', 'Pie', 'Scatter', 'EffectScatter', 'Radar', 'Funnel',
+      'Gauge', 'Boxplot', 'HeatMap', 'Sunburst', 'Sankey', 'Graph', 'Parallel', 'Tree',
+      'Calendar', 'Liquid', 'WordCloud', 'PictorialBar'],
+    'pyecharts.options': ['TitleOpts', 'AxisOpts', 'LegendOpts', 'TooltipOpts', 'VisualMapOpts',
+      'DataZoomOpts', 'ItemStyleOpts', 'LabelOpts', 'TextStyleOpts', 'SplitLineOpts',
+      'AxisLineOpts', 'MarkPointOpts', 'MarkLineOpts', 'MarkAreaOpts', 'ToolboxOpts',
+      'GridOpts', 'InitOpts', 'LineStyleOpts', 'AreaStyleOpts', 'GraphicGroup', 'GraphicOpts'],
+    'pyecharts.commons': ['utils', 'JupyterMixin'],
+    'pyecharts.commons.utils': ['JsCode'],
+    seaborn: ['barplot', 'lineplot', 'scatterplot', 'histplot', 'countplot', 'heatmap', 'boxplot',
+      'set_theme', 'set_style', 'set_context', 'set_palette', 'despine', 'color_palette'],
+    sklearn: ['preprocessing', 'model_selection', 'metrics', 'linear_model'],
+    'sklearn.preprocessing': ['StandardScaler', 'MinMaxScaler', 'MaxAbsScaler', 'Normalizer',
+      'LabelEncoder', 'OneHotEncoder', 'PolynomialFeatures'],
+    'sklearn.model_selection': ['train_test_split', 'cross_val_score', 'KFold', 'GridSearchCV'],
+    'sklearn.metrics': ['accuracy_score', 'mean_squared_error', 'r2_score', 'confusion_matrix',
+      'classification_report'],
+    'sklearn.linear_model': ['LinearRegression', 'LogisticRegression', 'Ridge', 'Lasso'],
+    os: ['path', 'listdir', 'getcwd', 'makedirs', 'environ'],
+    'os.path': ['join', 'exists', 'basename', 'dirname', 'splitext', 'abspath'],
+    sys: ['path', 'version', 'argv'],
+    math: ['sqrt', 'ceil', 'floor', 'pi', 'log', 'exp', 'pow', 'fabs'],
+    json: ['loads', 'dumps', 'load', 'dump'],
+    re: ['match', 'search', 'findall', 'sub', 'split', 'compile'],
+    time: ['time', 'sleep', 'strftime', 'localtime'],
+    random: ['random', 'randint', 'choice', 'shuffle', 'sample', 'seed', 'uniform'],
+    datetime: ['datetime', 'date', 'time', 'timedelta', 'timezone'],
+    collections: ['Counter', 'defaultdict', 'OrderedDict', 'deque', 'namedtuple'],
+    itertools: ['chain', 'combinations', 'permutations', 'product', 'groupby', 'islice'],
+    functools: ['reduce', 'lru_cache', 'partial'],
+    statistics: ['mean', 'median', 'mode', 'stdev', 'variance'],
+    pprint: ['pprint'],
+    base64: ['b64encode', 'b64decode']
+  };
+
+  // 光标在 import / from ... import 语句里时，返回模块路径或符号补全上下文
+  function importContext(line, pos) {
+    var m;
+    // from pkg.sub import sym1, sym|prefix
+    if ((m = line.match(/^\s*from\s+([\w.]+)\s+import\s+(.*)$/))) {
+      var tail = m[2];
+      if (/[^\w\s,]/.test(tail)) return null;
+      var tm = tail.match(/(?:^|,)\s*([A-Za-z_]\w*)?$/);
+      if (!tm) return null;
+      var sp = tm[1] || '';
+      return { kind: 'import-sym', module: m[1], prefix: sp, start: pos - sp.length, end: pos };
+    }
+    // from pkg.sub|prefix
+    if ((m = line.match(/^\s*from\s+([\w.]*)$/))) {
+      return importModContext(m[1], pos, true);
+    }
+    // import pkg.sub|prefix
+    if ((m = line.match(/^\s*import\s+([\w.]*)$/))) {
+      return importModContext(m[1], pos, false);
+    }
+    return null;
+  }
+  function importModContext(full, pos, isFrom) {
+    var dot = full.lastIndexOf('.');
+    var parent = dot >= 0 ? full.slice(0, dot) : '';
+    var prefix = dot >= 0 ? full.slice(dot + 1) : full;
+    return { kind: 'import-mod', parent: parent, prefix: prefix, isFrom: !!isFrom, start: pos - prefix.length, end: pos };
+  }
 
   // 模块候选排序：read_* → 常用构造/转换 → 其余
   function apiRank(name) {
@@ -884,6 +1059,17 @@
     var list = (DT.completions && DT.completions.vars) || [];
     for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i];
     return null;
+  }
+
+  // 光标前是否真的 import 了该模块别名（未导入时不给 pd. / plt. / opts. 等补全）
+  function moduleImportedAt(name, pos) {
+    var code = $('dt-code') ? $('dt-code').value : '';
+    if (typeof pos === 'number') code = code.slice(0, pos);
+    var arr = scanEditorVarInfos(code);
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].name === name) return arr[i].type === 'module';
+    }
+    return false;
   }
 
   function columnsOf(name) {
@@ -1172,6 +1358,10 @@
     var lsi = lineStartOf(value, pos);
     var line = value.slice(lsi, pos);
 
+    var impCtx = importContext(line, pos);
+    if (impCtx && /^[\w.]/.test(value.charAt(pos))) impCtx = null;
+    if (impCtx) return impCtx;
+
     var quote = openQuoteAt(line);
     if (quote) {
       var qStartInLine = line.lastIndexOf(quote);
@@ -1217,6 +1407,23 @@
     var items = [];
     if (!ctx) return items;
     var i;
+    if (ctx.kind === 'import-mod') {
+      var mods = ctx.parent ? (IMPORT_SUBMODULES[ctx.parent] || []) : IMPORT_SUBMODULES[''];
+      mods.forEach(function(m) {
+        if (startsWithCS(m, ctx.prefix) && m !== ctx.prefix) {
+          items.push({ label: m, insert: m, type: 'module' });
+        }
+      });
+      return items;
+    }
+    if (ctx.kind === 'import-sym') {
+      (IMPORT_SYMBOLS[ctx.module] || []).forEach(function(s) {
+        if (startsWithCS(s, ctx.prefix) && s !== ctx.prefix) {
+          items.push({ label: s, insert: s, type: /^[A-Z]/.test(s) ? 'class' : 'fn' });
+        }
+      });
+      return items;
+    }
     if (ctx.kind === 'html-tag') {
       HTML_TAG_LIST.forEach(function(t) {
         if (startsWithCI(t, ctx.prefix)) items.push({ label: t, insert: t, type: 'tag' });
@@ -1270,7 +1477,8 @@
       return items;
     }
     if (ctx.kind === 'member') {
-      if (ctx.varName === 'pd' || ctx.varName === 'np') {
+      var modImported = moduleImportedAt(ctx.varName, ctx.end);
+      if ((ctx.varName === 'pd' || ctx.varName === 'np') && modImported) {
         var mods = moduleList(ctx.varName).filter(function(m) { return startsWithCI(m, ctx.prefix); });
         mods.sort(function(a, b) {
           var d = apiRank(a) - apiRank(b);
@@ -1279,7 +1487,7 @@
         mods.forEach(function(m) { items.push({ label: m, insert: m, type: 'api', paren: true }); });
         return items;
       }
-      if (MODULE_STATIC[ctx.varName]) {
+      if (MODULE_STATIC[ctx.varName] && modImported) {
         MODULE_STATIC[ctx.varName].forEach(function(m) {
           if (startsWithCI(m, ctx.prefix)) {
             items.push({ label: m, insert: m, type: 'api', paren: !MODULE_CHILD[m] });
@@ -1317,9 +1525,21 @@
     var vars = (DT.completions && DT.completions.vars) || [];
     var seenVar = {};
     var inCall = !!ctx.call;
+    var editorCode = $('dt-code') ? $('dt-code').value : '';
+    var scanUpTo = (typeof ctx.end === 'number') ? ctx.end : editorCode.length;
+    var codeBefore = editorCode.slice(0, scanUpTo);
+    var curLine = codeBefore.slice(codeBefore.lastIndexOf('\n') + 1);
+    var selfM = curLine.match(/^\s*([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*(?::[^=]+)?=(?!=)/);
+    var selfVar = selfM ? selfM[1] : '';
+    var importedMods = {};
+    scanEditorVarInfos(codeBefore).forEach(function(v) {
+      if (v.type === 'module') importedMods[v.name] = 1;
+    });
     for (i = 0; i < vars.length; i++) {
       var vv = vars[i];
       var vt = String(vv.type || '');
+      if (selfVar && vv.name === selfVar) continue;
+      if (vt === 'module' && !importedMods[vv.name]) continue;
       if (inCall && (vt === 'module' || vt === 'function')) continue;
       // 在 plt.plot(...) / df.merge(...) 等参数里：表本身（df）和它的列（df['列名'] + dtype）都作为候选
       if (inCall && vt === 'DataFrame') {
@@ -1340,14 +1560,13 @@
         seenVar[vv.name] = 1;
         var tag = completionTypeTag(vv.type);
         if (inCall && (vt === 'ndarray' || vt === 'Series') && vv.dtype) tag = String(vv.dtype);
-        items.push({ label: vv.name, insert: vv.name, type: tag });
+        items.push({ label: vv.name, insert: vv.name, type: tag, paren: vt === 'function' || vt === 'class' });
       }
     }
     // 只扫描光标之前已写完的定义（当前行只看到光标之前），避免新名字还没定义就被当成候选
-    var editorCode = $('dt-code') ? $('dt-code').value : '';
-    var scanUpTo = (typeof ctx.end === 'number') ? ctx.end : editorCode.length;
-    scanEditorVarInfos(editorCode.slice(0, scanUpTo)).forEach(function(v) {
+    scanEditorVarInfos(codeBefore).forEach(function(v) {
       if (seenVar[v.name]) return;
+      if (selfVar && v.name === selfVar) return;
       if (inCall && (v.type === 'function' || v.type === 'module')) return;
       if (inCall && v.type === 'DataFrame' && v.columns && v.columns.length) {
         seenVar[v.name] = 1;
@@ -1380,7 +1599,9 @@
     }
     if (!inCall) {
       ['pd', 'np'].forEach(function(m) {
-        if (!seenVar[m] && startsWithCI(m, ctx.prefix) && m !== ctx.prefix) items.push({ label: m, insert: m, type: 'module' });
+        if (!seenVar[m] && importedMods[m] && startsWithCI(m, ctx.prefix) && m !== ctx.prefix) {
+          items.push({ label: m, insert: m, type: 'module' });
+        }
       });
       KEYWORDS.forEach(function(k) {
         if (ctx.prefix && startsWithCI(k, ctx.prefix) && k !== ctx.prefix) {
@@ -1478,6 +1699,14 @@
   // plt / pandas / numpy 参数补全提示：完整签名（当前参数高亮） / 当前参数要求 / 全部可用变量与 dtype
   function compCallHintHtml(ctx) {
     if (!ctx) return '';
+    if (ctx.kind === 'import-mod') {
+      var impPath = ((ctx.isFrom ? 'from ' : 'import ') + (ctx.parent ? ctx.parent + '.' : '')) + '…';
+      return '<div class="dt-comp-hint"><div class="dt-comp-sig">' + esc(impPath) + '</div></div>';
+    }
+    if (ctx.kind === 'import-sym') {
+      return '<div class="dt-comp-hint"><div class="dt-comp-sig">' +
+        esc('from ' + ctx.module + ' import …') + '</div></div>';
+    }
     if (ctx.kind === 'echarts-key') {
       var ks = ECHARTS_KEY_MAP[ctx.key] || [];
       if (!ks.length) return '';
@@ -1647,6 +1876,8 @@
   function inferVarType(rhs) {
     var s = String(rhs || '').trim();
     if (!s) return '';
+    var pyeCls = s.match(/^([A-Z][A-Za-z]*)\s*\(/);
+    if (pyeCls && isPyechartsType(pyeCls[1])) return pyeCls[1];
     if (/^(?:pd\.|pandas\.)?DataFrame\s*\(/.test(s)) return 'DataFrame';
     if (/^(?:pd\.|pandas\.)?read_(?:csv|excel|json|table|sql)?\s*\(/.test(s)) return 'DataFrame';
     if (/^(?:pd\.)?concat\s*\(/.test(s) || /^(?:pd\.)?merge\s*\(/.test(s)) return 'DataFrame';
@@ -1745,13 +1976,21 @@
           var alias = (seg.length > 1 ? seg[1] : mod.split('.')[0]).trim();
           if (/^[A-Za-z_]\w*$/.test(alias)) add(alias, 'module');
         });
-      } else if ((m = line.match(/^from\s+\S+\s+import\s+(.+)$/))) {
-        m[1].replace(/[()]/g, '').split(',').forEach(function(part) {
+      } else if ((m = line.match(/^from\s+(\S+)\s+import\s+(.+)$/))) {
+        var fromMod = m[1];
+        var subMods = IMPORT_SUBMODULES[fromMod] || [];
+        m[2].replace(/[()]/g, '').split(',').forEach(function(part) {
           part = part.trim();
           if (!part) return;
           var seg = part.split(/\s+as\s+/);
+          var orig = seg[0].trim();
           var nm = seg[seg.length - 1].trim();
-          if (/^[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*$/.test(nm)) add(nm, /^[A-Z]/.test(nm) ? 'class' : '');
+          if (!/^[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*$/.test(nm)) return;
+          var t;
+          if (subMods.indexOf(orig) >= 0 || IMPORT_SUBMODULES[''].indexOf(orig) >= 0) t = 'module';
+          else if (/^[A-Z]/.test(orig)) t = 'class';
+          else t = 'function';
+          add(nm, t);
         });
       }
       // 赋值（支持 a = ...、a, b = ...、a: int = ...）
@@ -1760,6 +1999,15 @@
         var annM = line.match(/^\s*([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\s*:\s*([^=]+)=/);
         var type = (annM && inferAnnotation(annM[2])) || inferVarType(rhs);
         var cols = inferColumnsFromDataFrame(rhs);
+        // 别名赋值 / 链式调用返回自身：chart = bar、chart = bar.set_global_opts(...)
+        var alias = rhs.match(/^([A-Za-z_]\w*)\s*$/);
+        if (alias && byName[alias[1]]) {
+          if (!type) type = byName[alias[1]].type || '';
+          if (!cols) cols = byName[alias[1]].columns || null;
+        } else if (!type) {
+          var chainM = rhs.match(/^([A-Za-z_]\w*)\s*\.\s*(?:add_xaxis|add_yaxis|set_global_opts|set_series_opts|set_colors|add|add_js_funcs)\s*\(/);
+          if (chainM && byName[chainM[1]]) type = byName[chainM[1]].type || '';
+        }
         m[1].split(',').forEach(function(n) {
           n = n.trim().split(':')[0].trim();
           if (!n || n.indexOf('[') >= 0 || n.indexOf('.') >= 0) return;
