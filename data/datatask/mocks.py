@@ -806,11 +806,54 @@ class _MockAxes:
     def set_xticks(self, ticks, labels=None, **kwargs):
         self._fig.xticks = _to_list(ticks)
         self._fig.xticklabels = _to_list(labels) if labels is not None else None
+        if kwargs.get("rotation") is not None:
+            try:
+                self._fig.xtick_rotation = float(kwargs.get("rotation"))
+            except Exception:
+                pass
         return self
 
     def set_yticks(self, ticks, labels=None, **kwargs):
         self._fig.yticks = _to_list(ticks)
         self._fig.yticklabels = _to_list(labels) if labels is not None else None
+        if kwargs.get("rotation") is not None:
+            try:
+                self._fig.ytick_rotation = float(kwargs.get("rotation"))
+            except Exception:
+                pass
+        return self
+
+    def set_xticklabels(self, labels, **kwargs):
+        self._fig.xticklabels = [str(x) for x in _to_list(labels)]
+        return self
+
+    def set_yticklabels(self, labels, **kwargs):
+        self._fig.yticklabels = [str(x) for x in _to_list(labels)]
+        return self
+
+    def tick_params(self, *args, **kwargs):
+        # 模拟 matplotlib 坐标轴默认已有刻度线；记录常用的 labelrotation / length
+        ax = kwargs.get("axis", "both")
+        if kwargs.get("labelrotation") is not None:
+            try:
+                rot = float(kwargs.get("labelrotation"))
+                if ax in ("x", "both"):
+                    self._fig.xtick_rotation = rot
+                if ax in ("y", "both"):
+                    self._fig.ytick_rotation = rot
+            except Exception:
+                pass
+        if kwargs.get("length") is not None:
+            try:
+                self._fig.tick_length = int(kwargs.get("length"))
+            except Exception:
+                pass
+        return self
+
+    def minorticks_on(self, *args, **kwargs):
+        return self
+
+    def minorticks_off(self, *args, **kwargs):
         return self
 
     def set_xlim(self, left=None, right=None, **kwargs):
@@ -839,6 +882,9 @@ class _MockFigure:
         self.yticks = None
         self.xticklabels = None
         self.yticklabels = None
+        self.xtick_rotation = None
+        self.ytick_rotation = None
+        self.tick_length = None
         self.layout = None
         self.axes = _MockAxes(self)
 
@@ -1259,6 +1305,11 @@ def _mpl_xticks(ticks=None, labels=None, **kwargs):
     if ticks is not None:
         fig.xticks = _to_list(ticks)
         fig.xticklabels = _to_list(labels) if labels is not None else None
+    if kwargs.get("rotation") is not None:
+        try:
+            fig.xtick_rotation = float(kwargs.get("rotation"))
+        except Exception:
+            pass
 
 
 def _mpl_yticks(ticks=None, labels=None, **kwargs):
@@ -1266,6 +1317,28 @@ def _mpl_yticks(ticks=None, labels=None, **kwargs):
     if ticks is not None:
         fig.yticks = _to_list(ticks)
         fig.yticklabels = _to_list(labels) if labels is not None else None
+    if kwargs.get("rotation") is not None:
+        try:
+            fig.ytick_rotation = float(kwargs.get("rotation"))
+        except Exception:
+            pass
+
+
+def _mpl_tick_params(*args, **kwargs):
+    fig = _mpl_current_figure()
+    fig.axes.tick_params(*args, **kwargs)
+
+
+def _mpl_minorticks_on(*args, **kwargs):
+    return None
+
+
+def _mpl_minorticks_off(*args, **kwargs):
+    return None
+
+
+def _mpl_ticklabel_format(*args, **kwargs):
+    return None
 
 
 def _mpl_xlim(left=None, right=None, **kwargs):
@@ -1304,7 +1377,8 @@ _MPL_SUPPORTED = [
     "figure", "subplots", "subplot", "subplot2grid", "plot", "bar", "barh",
     "scatter", "pie", "hist", "stackplot", "boxplot", "imshow",
     "title", "xlabel", "ylabel", "legend", "grid", "xticks", "yticks",
-    "xlim", "ylim", "tight_layout", "show", "savefig", "colorbar", "close"
+    "xlim", "ylim", "tight_layout", "show", "savefig", "colorbar", "close",
+    "tick_params", "minorticks_on", "minorticks_off", "ticklabel_format"
 ]
 _MPL_FUNCS = {
     "figure": _mpl_figure, "subplots": _mpl_subplots, "subplot": _mpl_subplot,
@@ -1317,6 +1391,8 @@ _MPL_FUNCS = {
     "xlim": _mpl_xlim, "ylim": _mpl_ylim, "tight_layout": _mpl_tight_layout,
     "show": _mpl_show, "savefig": _mpl_savefig, "axis": _mpl_axis,
     "colorbar": _mpl_colorbar, "close": _mpl_close,
+    "tick_params": _mpl_tick_params, "minorticks_on": _mpl_minorticks_on,
+    "minorticks_off": _mpl_minorticks_off, "ticklabel_format": _mpl_ticklabel_format,
 }
 
 _mpl_root = types.ModuleType("matplotlib")
@@ -1491,8 +1567,59 @@ def _mpl_fig_to_option_raw(fig):
     return opt
 
 
+def _mpl_apply_axis_ticks(opt, fig):
+    """模拟 matplotlib 坐标轴刻度：显式打开刻度线（ECharts 5 数值轴默认隐藏刻度/轴线），
+    并把 plt.xticks / plt.yticks 设置的标签、旋转角度落到坐标轴上。"""
+    if not isinstance(opt, dict):
+        return opt
+    for ax_name in ("xAxis", "yAxis"):
+        ax = opt.get(ax_name)
+        if not isinstance(ax, dict):
+            continue
+        tick = ax.get("axisTick")
+        if not isinstance(tick, dict):
+            tick = {}
+            ax["axisTick"] = tick
+        tick.setdefault("show", True)
+        if getattr(fig, "tick_length", None):
+            tick["length"] = int(fig.tick_length)
+        if ax.get("type") in ("value", "log", "time"):
+            line = ax.get("axisLine")
+            if not isinstance(line, dict):
+                ax["axisLine"] = {"show": True}
+            else:
+                line.setdefault("show", True)
+    xa = opt.get("xAxis")
+    if isinstance(xa, dict):
+        labels = getattr(fig, "xticklabels", None)
+        if labels and isinstance(xa.get("data"), list) and len(xa["data"]) == len(labels):
+            xa["data"] = [str(v) for v in labels]
+        rot = getattr(fig, "xtick_rotation", None)
+        if rot is not None:
+            lab = xa.get("axisLabel")
+            if not isinstance(lab, dict):
+                lab = {}
+                xa["axisLabel"] = lab
+            lab.setdefault("rotate", rot)
+    ya = opt.get("yAxis")
+    if isinstance(ya, dict):
+        labels = getattr(fig, "yticklabels", None)
+        if labels and isinstance(ya.get("data"), list) and len(ya["data"]) == len(labels):
+            ya["data"] = [str(v) for v in labels]
+        rot = getattr(fig, "ytick_rotation", None)
+        if rot is not None:
+            lab = ya.get("axisLabel")
+            if not isinstance(lab, dict):
+                lab = {}
+                ya["axisLabel"] = lab
+            lab.setdefault("rotate", rot)
+    return opt
+
+
 def _mpl_fig_to_option(fig):
     opt = _mpl_fig_to_option_raw(fig)
+    if isinstance(opt, dict):
+        _mpl_apply_axis_ticks(opt, fig)
     if isinstance(opt, dict) and getattr(fig, "layout", None):
         opt["__layout"] = dict(fig.layout)
     return opt

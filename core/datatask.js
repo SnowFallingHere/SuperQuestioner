@@ -568,7 +568,8 @@
   var MODULE_STATIC = {
     plt: ['figure', 'plot', 'bar', 'barh', 'scatter', 'pie', 'hist', 'boxplot', 'imshow',
       'subplot', 'subplots', 'subplot2grid', 'title', 'xlabel', 'ylabel', 'legend',
-      'tight_layout', 'show', 'axis', 'grid', 'xlim', 'ylim', 'xticks', 'yticks', 'text', 'annotate', 'savefig'],
+      'tight_layout', 'show', 'axis', 'grid', 'xlim', 'ylim', 'xticks', 'yticks',
+      'tick_params', 'minorticks_on', 'minorticks_off', 'ticklabel_format', 'text', 'annotate', 'savefig'],
     sns: ['barplot', 'lineplot', 'scatterplot', 'histplot', 'countplot', 'heatmap', 'boxplot',
       'set_theme', 'set_style', 'set_context', 'set_palette', 'despine', 'color_palette'],
     opts: ['TitleOpts', 'AxisOpts', 'LegendOpts', 'TooltipOpts', 'VisualMapOpts', 'DataZoomOpts', 'ItemStyleOpts', 'LabelOpts'],
@@ -609,6 +610,223 @@
   var BUILTINS = ['str', 'int', 'float', 'bool', 'list', 'dict', 'tuple', 'set',
     'type', 'isinstance', 'enumerate', 'zip', 'map', 'filter', 'sorted', 'reversed',
     'min', 'max', 'sum', 'abs', 'round', 'open', 'format'];
+
+  // plt 绘图函数参数提示（补全时告诉：函数签名 / 当前参数要求 / 可用变量与 dtype）
+  var PLT_CALL_SPECS = {
+    plot: {
+      sig: '(x, y, marker, linestyle, color, label…)',
+      pos: [{ name: 'x', type: 'list' }, { name: 'y', type: 'list' }],
+      kw: { color: 'str', linewidth: 'number', linestyle: 'str', ls: 'str', marker: 'str',
+        markersize: 'number', ms: 'number', label: 'str', alpha: 'float' }
+    },
+    bar: {
+      sig: '(x, height, width, color, label…)',
+      pos: [{ name: 'x', type: 'list' }, { name: 'height', type: 'list' }],
+      kw: { width: 'number', color: 'str', label: 'str', bottom: 'list', alpha: 'float' }
+    },
+    barh: {
+      sig: '(y, width, height, color, label…)',
+      pos: [{ name: 'y', type: 'list' }, { name: 'width', type: 'list' }],
+      kw: { height: 'number', color: 'str', label: 'str', left: 'list', alpha: 'float' }
+    },
+    scatter: {
+      sig: '(x, y, s, c, alpha, label…)',
+      pos: [{ name: 'x', type: 'list' }, { name: 'y', type: 'list' }],
+      kw: { s: 'number | list', size: 'number | list', c: 'str | list', color: 'str',
+        alpha: 'float', label: 'str', marker: 'str' }
+    },
+    pie: {
+      sig: '(x, labels, colors, autopct…)',
+      pos: [{ name: 'x', type: 'list' }],
+      kw: { labels: 'list[str]', colors: 'list', autopct: 'str', explode: 'list',
+        startangle: 'number', radius: 'number' }
+    },
+    hist: {
+      sig: '(x, bins, color, alpha, label…)',
+      pos: [{ name: 'x', type: 'list' }, { name: 'bins', type: 'int | list' }],
+      kw: { bins: 'int | list', range: 'tuple', color: 'str', alpha: 'float', label: 'str', density: 'bool' }
+    },
+    boxplot: {
+      sig: '(x, labels…)',
+      pos: [{ name: 'x', type: 'list[list]' }, { name: 'labels', type: 'list[str]' }],
+      kw: { labels: 'list[str]', patch_artist: 'bool' }
+    },
+    imshow: {
+      sig: '(X, cmap, interpolation…)',
+      pos: [{ name: 'X', type: 'list[list]' }],
+      kw: { cmap: 'str', aspect: 'str', interpolation: 'str' }
+    },
+    stackplot: {
+      sig: '(x, y…)',
+      pos: [{ name: 'x', type: 'list' }, { name: 'y', type: 'list' }],
+      kw: { labels: 'list[str]', colors: 'list' }
+    }
+  };
+
+  // numpy 函数的参数提示
+  var NP_CALL_SPECS = {
+    array: { sig: '(object, dtype…)', pos: [{ name: 'object', type: 'list' }, { name: 'dtype', type: 'str' }], kw: { dtype: 'str', ndmin: 'int' } },
+    arange: { sig: '(start, stop, step…)', pos: [{ name: 'start', type: 'int' }, { name: 'stop', type: 'int' }, { name: 'step', type: 'int' }], kw: { dtype: 'str' } },
+    linspace: { sig: '(start, stop, num…)', pos: [{ name: 'start', type: 'float' }, { name: 'stop', type: 'float' }, { name: 'num', type: 'int' }], kw: { num: 'int', endpoint: 'bool' } },
+    zeros: { sig: '(shape…)', pos: [{ name: 'shape', type: 'tuple | int' }], kw: { dtype: 'str' } },
+    ones: { sig: '(shape…)', pos: [{ name: 'shape', type: 'tuple | int' }], kw: { dtype: 'str' } },
+    full: { sig: '(shape, fill_value…)', pos: [{ name: 'shape', type: 'tuple | int' }, { name: 'fill_value', type: 'number' }], kw: { dtype: 'str' } },
+    mean: { sig: '(a, axis…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'axis', type: 'int | None' }], kw: { axis: 'int | None', keepdims: 'bool' } },
+    sum: { sig: '(a, axis…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'axis', type: 'int | None' }], kw: { axis: 'int | None' } },
+    min: { sig: '(a, axis…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'axis', type: 'int | None' }], kw: { axis: 'int | None' } },
+    max: { sig: '(a, axis…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'axis', type: 'int | None' }], kw: { axis: 'int | None' } },
+    std: { sig: '(a, axis…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'axis', type: 'int | None' }], kw: { axis: 'int | None' } },
+    where: { sig: '(condition, x, y…)', pos: [{ name: 'condition', type: 'list | ndarray' }, { name: 'x', type: 'list | number' }, { name: 'y', type: 'list | number' }], kw: {} },
+    unique: { sig: '(ar, return_counts…)', pos: [{ name: 'ar', type: 'list | ndarray' }], kw: { return_counts: 'bool' } },
+    sort: { sig: '(a, axis…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'axis', type: 'int' }], kw: { axis: 'int' } },
+    round: { sig: '(a, decimals…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'decimals', type: 'int' }], kw: { decimals: 'int' } },
+    concatenate: { sig: '(arrays, axis…)', pos: [{ name: 'arrays', type: 'list' }, { name: 'axis', type: 'int' }], kw: { axis: 'int' } },
+    abs: { sig: '(a…)', pos: [{ name: 'a', type: 'list | ndarray' }], kw: {} },
+    sqrt: { sig: '(a…)', pos: [{ name: 'a', type: 'list | ndarray' }], kw: {} },
+    isnan: { sig: '(a…)', pos: [{ name: 'a', type: 'list | ndarray' }], kw: {} },
+    nansum: { sig: '(a, axis…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'axis', type: 'int | None' }], kw: { axis: 'int | None' } },
+    nanmean: { sig: '(a, axis…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'axis', type: 'int | None' }], kw: { axis: 'int | None' } },
+    percentile: { sig: '(a, q…)', pos: [{ name: 'a', type: 'list | ndarray' }, { name: 'q', type: 'number' }], kw: { axis: 'int | None' } }
+  };
+
+  // pandas 模块函数的参数提示
+  var PD_CALL_SPECS = {
+    read_csv: { sig: '(filepath, sep, usecols…)', pos: [{ name: 'filepath', type: 'str' }, { name: 'sep', type: 'str' }], kw: { sep: 'str', encoding: 'str', usecols: 'list', nrows: 'int', index_col: 'int | str' } },
+    read_json: { sig: '(filepath…)', pos: [{ name: 'filepath', type: 'str' }], kw: { encoding: 'str' } },
+    DataFrame: { sig: '(data, columns, index…)', pos: [{ name: 'data', type: 'dict | list' }, { name: 'columns', type: 'list' }, { name: 'index', type: 'list' }], kw: { columns: 'list', index: 'list' } },
+    Series: { sig: '(data, index, name…)', pos: [{ name: 'data', type: 'list' }, { name: 'index', type: 'list' }], kw: { index: 'list', name: 'str', dtype: 'str' } },
+    concat: { sig: '(objs, axis, ignore_index…)', pos: [{ name: 'objs', type: 'list[DataFrame]' }, { name: 'axis', type: 'int' }], kw: { axis: 'int', ignore_index: 'bool' } },
+    merge: { sig: '(left, right, on, how…)', pos: [{ name: 'left', type: 'DataFrame' }, { name: 'right', type: 'DataFrame' }], kw: { on: 'str | list', how: 'str', left_on: 'str', right_on: 'str' } },
+    pivot_table: { sig: '(data, values, index, columns, aggfunc…)', pos: [{ name: 'data', type: 'DataFrame' }], kw: { values: 'str', index: 'str', columns: 'str', aggfunc: 'str' } },
+    crosstab: { sig: '(index, columns…)', pos: [{ name: 'index', type: 'Series | list' }, { name: 'columns', type: 'Series | list' }], kw: {} },
+    to_datetime: { sig: '(arg, format…)', pos: [{ name: 'arg', type: 'str | list' }], kw: { format: 'str' } },
+    to_numeric: { sig: '(arg, errors…)', pos: [{ name: 'arg', type: 'list | Series' }], kw: { errors: 'str' } },
+    cut: { sig: '(x, bins, labels…)', pos: [{ name: 'x', type: 'list | Series' }, { name: 'bins', type: 'int | list' }], kw: { labels: 'list', right: 'bool' } },
+    get_dummies: { sig: '(data, columns…)', pos: [{ name: 'data', type: 'DataFrame | Series' }], kw: { columns: 'list', prefix: 'str | list', dtype: 'int' } },
+    date_range: { sig: '(start, end, periods…)', pos: [{ name: 'start', type: 'str' }, { name: 'end', type: 'str' }], kw: { periods: 'int', freq: 'str' } },
+    melt: { sig: '(frame, id_vars, value_vars…)', pos: [{ name: 'frame', type: 'DataFrame' }], kw: { id_vars: 'str | list', value_vars: 'str | list' } }
+  };
+
+  // DataFrame / Series / 字符串方法的参数提示
+  var OBJ_CALL_SPECS = {
+    groupby: { sig: '(by, as_index…)', pos: [{ name: 'by', type: 'str | list' }], kw: { as_index: 'bool', sort: 'bool' } },
+    sort_values: { sig: '(by, ascending…)', pos: [{ name: 'by', type: 'str | list' }], kw: { ascending: 'bool | list', inplace: 'bool' } },
+    rename: { sig: '(columns, index, inplace…)', pos: [{ name: 'columns', type: 'dict' }], kw: { columns: 'dict', index: 'dict', inplace: 'bool' } },
+    drop: { sig: '(columns, index, inplace…)', pos: [{ name: 'columns', type: 'str | list' }], kw: { columns: 'str | list', index: 'str | list', inplace: 'bool' } },
+    fillna: { sig: '(value, method…)', pos: [{ name: 'value', type: 'scalar | dict' }], kw: { value: 'scalar | dict', method: 'str', inplace: 'bool' } },
+    dropna: { sig: '(axis, subset…)', pos: [{ name: 'axis', type: 'int | str' }], kw: { axis: 'int | str', subset: 'str | list', inplace: 'bool' } },
+    drop_duplicates: { sig: '(subset, keep…)', pos: [{ name: 'subset', type: 'str | list' }], kw: { subset: 'str | list', keep: 'str' } },
+    agg: { sig: '(func…)', pos: [{ name: 'func', type: 'str | list | dict' }], kw: {} },
+    apply: { sig: '(func, axis…)', pos: [{ name: 'func', type: 'function | str' }], kw: { axis: 'int | str' } },
+    reset_index: { sig: '(drop…)', pos: [{ name: 'drop', type: 'bool' }], kw: { drop: 'bool' } },
+    set_index: { sig: '(keys, drop…)', pos: [{ name: 'keys', type: 'str | list' }], kw: { drop: 'bool', inplace: 'bool' } },
+    query: { sig: '(expr…)', pos: [{ name: 'expr', type: 'str' }], kw: { inplace: 'bool' } },
+    head: { sig: '(n…)', pos: [{ name: 'n', type: 'int' }], kw: {} },
+    tail: { sig: '(n…)', pos: [{ name: 'n', type: 'int' }], kw: {} },
+    astype: { sig: '(dtype…)', pos: [{ name: 'dtype', type: 'str | dict' }], kw: {} },
+    isin: { sig: '(values…)', pos: [{ name: 'values', type: 'list' }], kw: {} },
+    between: { sig: '(left, right…)', pos: [{ name: 'left', type: 'number' }, { name: 'right', type: 'number' }], kw: { inclusive: 'str' } },
+    replace: { sig: '(to_replace, value…)', pos: [{ name: 'to_replace', type: 'str | scalar' }, { name: 'value', type: 'str | scalar' }], kw: {} },
+    value_counts: { sig: '(normalize, ascending…)', pos: [{ name: 'normalize', type: 'bool' }], kw: { normalize: 'bool', ascending: 'bool' } },
+    nlargest: { sig: '(n, columns…)', pos: [{ name: 'n', type: 'int' }, { name: 'columns', type: 'str' }], kw: {} },
+    nsmallest: { sig: '(n, columns…)', pos: [{ name: 'n', type: 'int' }, { name: 'columns', type: 'str' }], kw: {} },
+    round: { sig: '(decimals…)', pos: [{ name: 'decimals', type: 'int' }], kw: {} },
+    map: { sig: '(arg…)', pos: [{ name: 'arg', type: 'dict | function' }], kw: {} },
+    merge: { sig: '(right, on, how…)', pos: [{ name: 'right', type: 'DataFrame' }], kw: { on: 'str | list', how: 'str' } },
+    pivot_table: { sig: '(values, index, columns, aggfunc…)', pos: [{ name: 'values', type: 'str' }], kw: { values: 'str', index: 'str', columns: 'str', aggfunc: 'str' } },
+    count: { sig: '(axis…)', pos: [{ name: 'axis', type: 'int | str' }], kw: { axis: 'int | str', numeric_only: 'bool' } },
+    sum: { sig: '(axis…)', pos: [{ name: 'axis', type: 'int | str' }], kw: { axis: 'int | str', numeric_only: 'bool' } },
+    mean: { sig: '(axis…)', pos: [{ name: 'axis', type: 'int | str' }], kw: { axis: 'int | str', numeric_only: 'bool' } },
+    min: { sig: '(axis…)', pos: [{ name: 'axis', type: 'int | str' }], kw: { axis: 'int | str', numeric_only: 'bool' } },
+    max: { sig: '(axis…)', pos: [{ name: 'axis', type: 'int | str' }], kw: { axis: 'int | str', numeric_only: 'bool' } },
+    std: { sig: '(axis…)', pos: [{ name: 'axis', type: 'int | str' }], kw: { axis: 'int | str', numeric_only: 'bool' } },
+    corr: { sig: '(method…)', pos: [{ name: 'method', type: 'str' }], kw: {} },
+    strip: { sig: '(to_strip…)', pos: [{ name: 'to_strip', type: 'str' }], kw: {} },
+    contains: { sig: '(pat…)', pos: [{ name: 'pat', type: 'str' }], kw: { case: 'bool', regex: 'bool', na: 'bool' } },
+    slice: { sig: '(start, stop…)', pos: [{ name: 'start', type: 'int' }, { name: 'stop', type: 'int' }], kw: {} },
+    to_csv: { sig: '(path, index…)', pos: [{ name: 'path', type: 'str' }], kw: { index: 'bool', encoding: 'str' } }
+  };
+
+  function splitTopLevelArgs(text) {
+    var parts = [];
+    var cur = '';
+    var depth = 0;
+    var quote = '';
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (quote) {
+        cur += c;
+        if (c === quote && text.charAt(i - 1) !== '\\') quote = '';
+        continue;
+      }
+      if (c === '"' || c === "'") { quote = c; cur += c; continue; }
+      if (c === '[' || c === '(' || c === '{') { depth++; cur += c; continue; }
+      if (c === ']' || c === ')' || c === '}') { if (depth > 0) depth--; cur += c; continue; }
+      if (c === ',' && depth === 0) { parts.push(cur); cur = ''; continue; }
+      cur += c;
+    }
+    parts.push(cur);
+    return parts;
+  }
+
+  // 光标在 plt.plot(...) / ax.bar(...) / df.groupby(...) / np.mean(...) / pd.read_csv(...) 参数里时，返回调用与参数信息
+  function pltCallContext(value, pos) {
+    var before = String(value || '').slice(0, pos);
+    var depth = 0;
+    var openIdx = -1;
+    for (var i = before.length - 1; i >= 0; i--) {
+      var c = before.charAt(i);
+      if (c === ')') depth++;
+      else if (c === '(') {
+        if (depth === 0) { openIdx = i; break; }
+        depth--;
+      }
+    }
+    if (openIdx < 0) return null;
+    var head = before.slice(0, openIdx);
+    var m = head.match(/([A-Za-z_]\w*(?:\s*\[[^\]]*\])*(?:\s*\.\s*[A-Za-z_]\w*)+)\s*$/);
+    if (!m) return null;
+    var expr = m[1].replace(/\s+/g, '');
+    var fn = expr.split('.').pop();
+    var obj = expr.split('.')[0];
+    var spec;
+    if (obj === 'np') spec = NP_CALL_SPECS[fn];
+    else if (obj === 'pd') spec = PD_CALL_SPECS[fn];
+    else if (PLT_CALL_SPECS[fn]) spec = PLT_CALL_SPECS[fn];
+    else spec = OBJ_CALL_SPECS[fn];
+    if (!spec) return null;
+    var inner = before.slice(openIdx + 1);
+    var parts = splitTopLevelArgs(inner);
+    var cur = parts.length ? parts[parts.length - 1] : '';
+    var argIndex = parts.length - 1;
+    var argName = '';
+    var required = '';
+    var km = cur.match(/^\s*([A-Za-z_]\w*)\s*=/);
+    if (km) {
+      argName = km[1];
+      required = spec.kw[argName] || '';
+    } else {
+      // 正在敲关键字参数名（如 ma → marker）时，不当成位置参数提示
+      var typedName = cur.trim();
+      var kwTyping = false;
+      if (typedName && /^[A-Za-z_]\w*$/.test(typedName)) {
+        var kwKeys = Object.keys(spec.kw || {});
+        for (var ki = 0; ki < kwKeys.length; ki++) {
+          if (startsWithCI(kwKeys[ki], typedName)) { kwTyping = true; break; }
+        }
+      }
+      if (!kwTyping) {
+        var p = spec.pos[argIndex];
+        if (!p && fn === 'plot' && argIndex >= 1) p = { name: 'y', type: 'list' };
+        if (!p && fn === 'stackplot' && argIndex >= 1) p = { name: 'y', type: 'list' };
+        if (p) { argName = p.name; required = p.type; }
+      }
+    }
+    return {
+      expr: expr, fn: fn, sig: spec.sig, spec: spec, argName: argName, required: required,
+      argIndex: argIndex
+    };
+  }
 
   function startsWithCI(text, prefix) {
     return String(text).toLowerCase().indexOf(String(prefix).toLowerCase()) === 0;
@@ -686,6 +904,46 @@
     window: ['RESULT', 'addEventListener'],
     console: ['log', 'error', 'warn']
   };
+  // index.html 里写 ECharts option 时的对象键提示
+  var ECHARTS_KEY_MAP = {
+    option: ['title', 'tooltip', 'legend', 'xAxis', 'yAxis', 'series', 'grid', 'dataZoom'],
+    title: ['text', 'subtext', 'left', 'top'],
+    tooltip: ['trigger', 'formatter'],
+    legend: ['data', 'orient', 'left', 'top'],
+    xAxis: ['type', 'data', 'name', 'axisLabel', 'axisTick', 'axisLine', 'splitLine', 'min', 'max', 'boundaryGap'],
+    yAxis: ['type', 'data', 'name', 'axisLabel', 'axisTick', 'axisLine', 'splitLine', 'min', 'max', 'boundaryGap'],
+    series: ['type', 'name', 'data', 'smooth', 'yAxisIndex', 'stack', 'radius', 'itemStyle', 'label', 'barWidth'],
+    grid: ['left', 'right', 'top', 'bottom', 'containLabel'],
+    dataZoom: ['type', 'xAxisIndex', 'start', 'end'],
+    axisLabel: ['rotate', 'interval', 'color', 'formatter'],
+    axisTick: ['show', 'length', 'interval', 'inside', 'alignWithLabel'],
+    axisLine: ['show', 'lineStyle'],
+    splitLine: ['show', 'lineStyle'],
+    itemStyle: ['color']
+  };
+
+  // 光标是否在 ECharts option 的某个对象 {} 里：返回键名与可用的键列表
+  function echartsObjectContext(before, prefix) {
+    var s = String(before || '');
+    var lb = s.lastIndexOf('{');
+    if (lb < 0) return null;
+    var rb = s.lastIndexOf('}');
+    if (rb > lb) return null;
+    var head = s.slice(0, lb).replace(/\s+$/, '');
+    var key = '';
+    var m = head.match(/([A-Za-z_$][\w$]*)\s*:\s*\[\s*$/);
+    if (m) key = m[1];
+    if (!key) {
+      m = head.match(/([A-Za-z_$][\w$]*)\s*:\s*$/);
+      if (m) key = m[1];
+    }
+    if (!key) {
+      m = head.match(/([A-Za-z_$][\w$]*)\s*=\s*\[?\s*$/);
+      if (m) key = m[1];
+    }
+    if (!key || !ECHARTS_KEY_MAP[key]) return null;
+    return { kind: 'echarts-key', key: key, prefix: prefix || '', start: 0, end: 0 };
+  }
   var JS_KW_WORDS = {
     const: 1, let: 1, var: 1, function: 1, return: 1, if: 1, else: 1, for: 1, while: 1,
     new: 1, true: 1, false: 1, null: 1, undefined: 1, window: 1, document: 1, this: 1
@@ -830,6 +1088,12 @@
         return { kind: 'html-member', varName: mem[1], prefix: mprefix, start: pos - mprefix.length, end: pos };
       }
       var w = line.match(/([A-Za-z_$][\w$]*)$/);
+      var ectx = echartsObjectContext(before, w ? w[1] : '');
+      if (ectx) {
+        ectx.start = w ? pos - w[1].length : pos;
+        ectx.end = pos;
+        return ectx;
+      }
       if (w) return { kind: 'html-js-word', prefix: w[1], start: pos - w[1].length, end: pos };
       return null;
     }
@@ -886,6 +1150,13 @@
           };
         }
       }
+      // 只有读/写文件类参数（pd.read_csv(" / df.to_csv(' 等）才弹数据表路径；
+      // plt.plot(..., marker=' 这类字符串参数不弹
+      var qcall = pltCallContext(value, pos);
+      if (qcall) {
+        var fpathLike = /^(filepath|path|file)$/.test(qcall.argName || '');
+        if (!fpathLike) return null;
+      }
       return { kind: 'path', prefix: typed, quote: quote, start: lsi + qStartInLine + 1, end: pos };
     }
 
@@ -893,11 +1164,17 @@
     if (member) {
       return { kind: 'member', varName: member[1], prefix: member[2], start: pos - member[2].length, end: pos };
     }
+    var call = pltCallContext(value, pos);
     var word = line.match(/([A-Za-z_\u4e00-\u9fa5]\w*)$/);
-    if (word) return { kind: 'word', prefix: word[1], start: pos - word[1].length, end: pos };
+    if (word) {
+      var wctx = { kind: 'word', prefix: word[1], start: pos - word[1].length, end: pos };
+      if (call) wctx.call = call;
+      return wctx;
+    }
     if (/[.\[]$/.test(line)) {
       return { kind: 'member-empty', varName: '', prefix: '', start: pos, end: pos };
     }
+    if (call) return { kind: 'word', prefix: '', start: pos, end: pos, call: call };
     return null;
   }
 
@@ -920,6 +1197,12 @@
     if (ctx.kind === 'html-member') {
       (HTML_MEMBER_MAP[ctx.varName] || []).forEach(function(m) {
         if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'api' });
+      });
+      return items;
+    }
+    if (ctx.kind === 'echarts-key') {
+      (ECHARTS_KEY_MAP[ctx.key] || []).forEach(function(k) {
+        if (startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k + ': ', type: 'key' });
       });
       return items;
     }
@@ -993,34 +1276,78 @@
     // word / member-empty：变量、模块、关键字
     var vars = (DT.completions && DT.completions.vars) || [];
     var seenVar = {};
+    var inCall = !!ctx.call;
     for (i = 0; i < vars.length; i++) {
-      if (startsWithCI(vars[i].name, ctx.prefix)) {
-        seenVar[vars[i].name] = 1;
-        items.push({
-          label: vars[i].name,
-          insert: vars[i].name,
-          type: completionTypeTag(vars[i].type)
+      var vv = vars[i];
+      var vt = String(vv.type || '');
+      if (inCall && (vt === 'module' || vt === 'function')) continue;
+      // 在 plt.plot(...) / df.merge(...) 等参数里：表本身（df）和它的列（df['列名'] + dtype）都作为候选
+      if (inCall && vt === 'DataFrame') {
+        seenVar[vv.name] = 1;
+        if (startsWithCI(vv.name, ctx.prefix)) {
+          items.push({ label: vv.name, insert: vv.name, type: 'DataFrame' });
+        }
+        var vdt = vv.dtypes || {};
+        (vv.columns || []).forEach(function(c) {
+          var ins = vv.name + "['" + c + "']";
+          if (startsWithCI(ins, ctx.prefix) || startsWithCI(c, ctx.prefix)) {
+            items.push({ label: ins, insert: ins, type: String(vdt[c] || 'DataFrame') });
+          }
         });
+        continue;
+      }
+      if (startsWithCI(vv.name, ctx.prefix)) {
+        seenVar[vv.name] = 1;
+        var tag = completionTypeTag(vv.type);
+        if (inCall && (vt === 'ndarray' || vt === 'Series') && vv.dtype) tag = String(vv.dtype);
+        items.push({ label: vv.name, insert: vv.name, type: tag });
       }
     }
     // 编辑器里已经定义（包括函数内部/参数）但尚未运行的变量也进入补全候选
     var editorCode = $('dt-code') ? $('dt-code').value : '';
     scanEditorVarInfos(editorCode).forEach(function(v) {
       if (seenVar[v.name]) return;
+      if (inCall && (v.type === 'function' || v.type === 'module')) return;
+      if (inCall && v.type === 'DataFrame' && v.columns && v.columns.length) {
+        seenVar[v.name] = 1;
+        if (startsWithCI(v.name, ctx.prefix)) {
+          items.push({ label: v.name, insert: v.name, type: 'DataFrame' });
+        }
+        v.columns.forEach(function(c) {
+          var ins = v.name + "['" + c + "']";
+          if (startsWithCI(ins, ctx.prefix) || startsWithCI(c, ctx.prefix)) {
+            items.push({ label: ins, insert: ins, type: 'DataFrame' });
+          }
+        });
+        return;
+      }
       if (startsWithCI(v.name, ctx.prefix)) {
         seenVar[v.name] = 1;
         items.push({ label: v.name, insert: v.name, type: completionTypeTag(v.type) });
       }
     });
-    ['pd', 'np'].forEach(function(m) {
-      if (!seenVar[m] && startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'module' });
-    });
-    KEYWORDS.forEach(function(k) {
-      if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'kw' });
-    });
-    BUILTINS.forEach(function(k) {
-      if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'type' });
-    });
+    // 绘图函数参数里：补全该函数的关键字参数名（marker= / color= / label= …）
+    if (inCall && ctx.call && ctx.prefix) {
+      var cspec = ctx.call.spec || PLT_CALL_SPECS[ctx.call.fn];
+      if (cspec && cspec.kw) {
+        Object.keys(cspec.kw).forEach(function(k) {
+          if (startsWithCI(k, ctx.prefix)) {
+            items.push({ label: k, insert: k + '=', type: 'kw' });
+          }
+        });
+      }
+    }
+    if (!inCall) {
+      ['pd', 'np'].forEach(function(m) {
+        if (!seenVar[m] && startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'module' });
+      });
+      KEYWORDS.forEach(function(k) {
+        if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'kw' });
+      });
+      BUILTINS.forEach(function(k) {
+        if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'type' });
+      });
+    }
     return items;
   }
 
@@ -1048,6 +1375,68 @@
     };
   }
 
+  function callCandidateVars() {
+    // 参数补全提示里的“可用变量 + dtype”：df['销量'] int64 · arr int64 · sales list
+    var out = [];
+    var seen = {};
+    function push(s) {
+      if (!s || seen[s]) return;
+      seen[s] = 1;
+      out.push(s);
+    }
+    var vars = (DT.completions && DT.completions.vars) || [];
+    var names = {};
+    vars.forEach(function(v) {
+      if (!v || !v.name) return;
+      names[v.name] = 1;
+      var t = String(v.type || '');
+      if (t === 'DataFrame') {
+        push(v.name + ' DataFrame');
+        var dts = v.dtypes || {};
+        (v.columns || []).forEach(function(c) {
+          push(v.name + "['" + c + "'] " + (dts[c] || ''));
+        });
+        return;
+      }
+      if (t === 'ndarray' || t === 'Series') { push(v.name + ' ' + (v.dtype || t)); return; }
+      if (t === 'list' || t === 'tuple' || t === 'dict') { push(v.name + ' ' + t); return; }
+      if (t === 'int' || t === 'float' || t === 'str' || t === 'bool') { push(v.name + ' ' + t); }
+    });
+    var editorCode = $('dt-code') ? $('dt-code').value : '';
+    scanEditorVarInfos(editorCode).forEach(function(v) {
+      if (!v || !v.name || names[v.name]) return;
+      var t = String(v.type || '');
+      if (t === 'DataFrame' && v.columns && v.columns.length) {
+        push(v.name + ' DataFrame');
+        v.columns.forEach(function(c) { push(v.name + "['" + c + "']"); });
+        return;
+      }
+      if (t) push(v.name + ' ' + t);
+    });
+    return out.slice(0, 8).join(' · ');
+  }
+
+  // plt 绘图函数参数补全提示：函数签名 / 当前参数要求 / 可用变量与 dtype
+  function compCallHintHtml(ctx) {
+    if (!ctx) return '';
+    if (ctx.kind === 'echarts-key') {
+      var ks = ECHARTS_KEY_MAP[ctx.key] || [];
+      if (!ks.length) return '';
+      return '<div class="dt-comp-hint"><div class="dt-comp-sig">' +
+        esc(ctx.key + ': { ' + ks.join(', ') + ' }') + '</div></div>';
+    }
+    if (!ctx.call) return '';
+    var call = ctx.call;
+    var lines = [];
+    lines.push('<div class="dt-comp-sig">' + esc(call.expr + call.sig) + '</div>');
+    if (call.argName) {
+      lines.push('<div class="dt-comp-arg">arg ' + esc(call.argName) + ': ' + esc(call.required || 'any') + '</div>');
+    }
+    var varsTxt = callCandidateVars();
+    if (varsTxt) lines.push('<div class="dt-comp-vars">' + esc(varsTxt) + '</div>');
+    return '<div class="dt-comp-hint">' + lines.join('') + '</div>';
+  }
+
   function renderComplete(items, ctx) {
     var box = $('dt-complete');
     if (!box) return;
@@ -1056,7 +1445,8 @@
     DT.compContext = ctx;
     DT.compIndex = 0;
     DT.compOpen = true;
-    box.innerHTML = items.map(function(it, i) {
+    var hint = compCallHintHtml(ctx);
+    box.innerHTML = hint + items.map(function(it, i) {
       return '<div class="dt-comp-item' + (i === 0 ? ' active' : '') + '" data-i="' + i + '" role="option">' +
         '<span class="dt-comp-label">' + esc(it.label) + '</span>' +
         '<span class="dt-comp-type">' + esc(it.type) + '</span></div>';
@@ -1120,7 +1510,8 @@
   function maybeComplete(force) {
     var ctx = completionContext();
     if (!ctx) { if (DT.compOpen) hideComplete(); return; }
-    if (!force && (ctx.kind === 'word' || ctx.kind === 'html-js-word') && ctx.prefix.length < 2) {
+    var callReady = !!ctx.call;
+    if (!force && (ctx.kind === 'word' || ctx.kind === 'html-js-word') && ctx.prefix.length < 2 && !callReady) {
       if (DT.compOpen) hideComplete();
       return;
     }
@@ -2256,7 +2647,8 @@
       var ch = ta.value.charAt(ta.selectionStart - 1);
       // 触发条件：符号类（. [ ' "）任意时刻都触发；
       // 字母/数字/下划线 输入时也触发（maybeComplete 内部会按 prefix.length>=2 控制是否真的弹出）
-      if (ch === '.' || ch === '[' || ch === "'" || ch === '"' || /[A-Za-z0-9_]/.test(ch)) {
+      if (ch === '.' || ch === '[' || ch === "'" || ch === '"' || ch === '(' || ch === ',' ||
+          ch === '=' || ch === ' ' || /[A-Za-z0-9_]/.test(ch)) {
         maybeComplete(false);
       }
     });

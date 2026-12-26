@@ -3612,6 +3612,20 @@ body.dt-open .container { max-width: 1360px; }
 }
 .dt-comp-item.active .dt-comp-type { color: var(--primary-deep); }
 [data-theme="dark"] .dt-comp-item.active .dt-comp-type { color: var(--primary-light); }
+/* plt 参数补全提示：函数签名 / 当前参数要求 / 可用变量与 dtype */
+.dt-comp-hint {
+  position: sticky; top: 0; z-index: 1;
+  margin: -4px -4px 4px; padding: 6px 8px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-soft);
+  border-radius: 6px 6px 0 0;
+  font-family: Consolas, "Courier New", monospace; font-size: 11px; line-height: 1.55;
+  color: var(--text-secondary); white-space: pre-wrap; word-break: break-all;
+}
+.dt-comp-hint .dt-comp-sig { color: var(--text); }
+.dt-comp-hint .dt-comp-arg { color: var(--primary-deep); }
+[data-theme="dark"] .dt-comp-hint .dt-comp-arg { color: var(--primary-light); }
+.dt-comp-hint .dt-comp-vars { color: var(--text-tertiary); }
 
 /* 变量面板 */
 .dt-vars { display: flex; flex-wrap: wrap; gap: 6px; }
