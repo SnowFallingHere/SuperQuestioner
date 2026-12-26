@@ -585,6 +585,16 @@
     if (t === 'module' || t === 'function' || t === 'class') return [];
     return DF_METHODS;
   }
+  // 属性（不加括号）：df.shape / df.columns / arr.dtype …；模块下的子模块同理
+  var DF_ATTRS = { at: 1, columns: 1, dtypes: 1, iloc: 1, index: 1, loc: 1, shape: 1, size: 1 };
+  var NP_ATTRS = { dtype: 1, ndim: 1, shape: 1, size: 1 };
+  var MODULE_CHILD = { plotting: 1, io: 1 };
+  function isAttrMember(type, name) {
+    var t = String(type || '').toLowerCase();
+    if (t === 'ndarray' || t === 'array') return !!NP_ATTRS[name];
+    if (t === 'list' || t === 'tuple' || t === 'dict' || t === 'str') return false;
+    return !!DF_ATTRS[name];
+  }
   function completionTypeTag(type) {
     var t = String(type || '').trim();
     if (!t) return 'var';
@@ -1271,7 +1281,9 @@
       }
       if (MODULE_STATIC[ctx.varName]) {
         MODULE_STATIC[ctx.varName].forEach(function(m) {
-          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'api', paren: true });
+          if (startsWithCI(m, ctx.prefix)) {
+            items.push({ label: m, insert: m, type: 'api', paren: !MODULE_CHILD[m] });
+          }
         });
         return items;
       }
@@ -1296,7 +1308,7 @@
           });
         }
         methodListFor(v.type).forEach(function(m) {
-          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn', paren: true });
+          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn', paren: !isAttrMember(v.type, m) });
         });
       }
       return items;
