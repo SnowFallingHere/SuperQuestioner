@@ -291,6 +291,12 @@
 
   function debugHighlightAnswer() {
     if (!window.S.debugEnabled) return;
+    // 数据实战模式：手机版也直接弹出参考答案（含 ECharts 题的 index.html 参考解）
+    if (window.DT && window.DT.mode && window.DT.mode !== 'lab') {
+      closeDebugBallRadial();
+      debugShowAnswer();
+      return;
+    }
     var q = window.S.quizQueue && window.S.quizQueue[window.S.currentIndex];
     if (!q) return;
     if (q.type === 'calculation' || q.type === 'subjective') {
@@ -315,10 +321,38 @@
 
   function debugShowAnswer() {
     if (!window.S.debugEnabled) return;
-    var q = window.S.quizQueue && window.S.quizQueue[window.S.currentIndex];
-    if (!q) return;
     var ansBox = document.getElementById('debug-answer-box');
     if (!ansBox) return;
+    // 数据实战模式：直接显示 Python 参考解（含 ECharts 题的 index.html 参考解）
+    if (window.DT && window.DT.mode && window.DT.mode !== 'lab') {
+      closeDebugBallRadial();
+      var py = window.DT.solution || '（参考解尚未生成）';
+      var text = '【Python 参考解】\n' + py;
+      if (window.DT.htmlSolution) {
+        text += '\n\n<!-- ===== index.html ===== -->\n' + window.DT.htmlSolution;
+      }
+      // 手机版：调试面板被 CSS 隐藏，改用独立浮层
+      if (window.innerWidth < 480) {
+        var modal = document.getElementById('debug-answer-modal');
+        var modalBody = document.getElementById('debug-answer-modal-body');
+        var modalMask = document.getElementById('debug-answer-modal-mask');
+        if (modal && modalBody) {
+          modalBody.textContent = text;
+          modal.classList.add('show');
+          if (modalMask) modalMask.classList.add('show');
+          return;
+        }
+      }
+      ansBox.textContent = text;
+      ansBox.classList.remove('latex-rendered');
+      ansBox.classList.remove('latex-skipped');
+      ansBox.removeAttribute('data-latex-raw');
+      ansBox.classList.add('latex-host');
+      ansBox.classList.remove('hidden');
+      return;
+    }
+    var q = window.S.quizQueue && window.S.quizQueue[window.S.currentIndex];
+    if (!q) return;
     var text = '';
     if (q.type === 'calculation') {
       var ans = q.answer || {};
@@ -1050,6 +1084,12 @@
   window.resumeTimersForDebug = resumeTimersForDebug;
   window.debugHighlightAnswer = debugHighlightAnswer;
   window.debugShowAnswer = debugShowAnswer;
+  window.closeDebugAnswerModal = function() {
+    var modal = document.getElementById('debug-answer-modal');
+    var mask = document.getElementById('debug-answer-modal-mask');
+    if (modal) modal.classList.remove('show');
+    if (mask) mask.classList.remove('show');
+  };
   window.debugFillAnswers = debugFillAnswers;
   window.initDebugPanelDrag = initDebugPanelDrag;
   window.initDebugBall = initDebugBall;

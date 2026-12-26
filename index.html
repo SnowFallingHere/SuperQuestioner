@@ -100,7 +100,7 @@
       </div>
       <div class="mode-card datatask-card" onclick="openDataTaskRandom()">
         <h2>随机实战</h2>
-        <p>根据自然语言需求自主完成数据分析任务。</p>
+        <p>数据清洗 · 数据预处理 · 数据可视化 · 全流程，基础到困难逐级挑战。</p>
       </div>
     </div>
   </div>
@@ -355,10 +355,18 @@
     </div>
     <div class="dt-top-right">
       <button class="dt-ghost-btn hidden" id="dt-course-toggle" onclick="window.DataCourse && DataCourse.toggle()">系统教材</button>
+      <select id="dt-type-sel" class="dt-type-sel" aria-label="题型选择" onchange="dtSetType(this.value)">
+        <option value="全部">全部题型</option>
+        <option value="clean">数据清洗</option>
+        <option value="prep">数据预处理</option>
+        <option value="viz">数据可视化</option>
+        <option value="flow">全流程</option>
+      </select>
       <div class="dt-level-seg" id="dt-level-seg" role="group" aria-label="难度选择">
-        <button class="dt-level-btn" data-level="简单" onclick="dtSetLevel('简单')">简单</button>
+        <button class="dt-level-btn" data-level="基础" onclick="dtSetLevel('基础')">基础</button>
+        <button class="dt-level-btn" data-level="入门" onclick="dtSetLevel('入门')">入门</button>
         <button class="dt-level-btn" data-level="中等" onclick="dtSetLevel('中等')">中等</button>
-        <button class="dt-level-btn" data-level="难" onclick="dtSetLevel('难')">难</button>
+        <button class="dt-level-btn" data-level="困难" onclick="dtSetLevel('困难')">困难</button>
       </div>
       <label class="dt-switch" title="运行后自动渲染图表">
         <span class="toggle-switch">
@@ -424,8 +432,9 @@
       <section class="dt-editor-card">
         <div class="dt-editor-head">
           <div class="dt-file-tag">
-            <span class="dt-lang">Python</span>
-            <span class="dt-filename">solution.py</span>
+            <span class="dt-ftab active" id="dt-ftab-py" onclick="dtSwitchFile('py')">solution.py</span>
+            <span class="dt-ftab hidden" id="dt-ftab-html" onclick="dtSwitchFile('html')">index.html</span>
+            <span class="dt-lang" id="dt-lang">Python</span>
           </div>
           <div class="dt-editor-status">
             <span id="dt-save" class="dt-save">已保存</span>
@@ -763,6 +772,16 @@
 </div>
 <div id="debug-radial" class="debug-radial hidden"></div>
 <div id="debug-subradial" class="debug-subradial hidden"></div>
+
+<!-- 手机版数据实战答案浮层 -->
+<div id="debug-answer-modal-mask" class="debug-answer-modal-mask" onclick="window.closeDebugAnswerModal && window.closeDebugAnswerModal()"></div>
+<div id="debug-answer-modal" class="debug-answer-modal">
+  <div class="debug-answer-modal-head">
+    <span>参考答案</span>
+    <span class="debug-answer-modal-close" onclick="window.closeDebugAnswerModal && window.closeDebugAnswerModal()">×</span>
+  </div>
+  <div id="debug-answer-modal-body" class="debug-answer-modal-body"></div>
+</div>
 <div id="honor-panel-container" style="display:none"></div>
 
   <!-- 多端同步面板 -->

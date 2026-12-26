@@ -40,7 +40,13 @@
     stepInfo: null,
     stepUnlocked: false,
     fnRects: [],
-    teachMetrics: null
+    teachMetrics: null,
+    fileTab: 'py',
+    fileBuf: { py: '', html: '' },
+    htmlMode: false,
+    htmlReadonly: false,
+    htmlSolution: '',
+    htmlWarn: ''
   };
   window.DT = DT;
 
@@ -324,6 +330,10 @@
     DT.errorLine = null;
     DT.failCount = 0;
     DT.solved = false;
+    DT.fileTab = 'py';
+    DT.htmlMode = false;
+    DT.htmlReadonly = false;
+    applyFileTabUI();
     var q = DT.questions[idx];
     if (!q) return;
     resetStepTeach(); // 固定题换题重置：步骤教学需在本题首次失败后重新解锁
@@ -657,7 +667,199 @@
     return q;
   }
 
+  // ---------------------------------------------------------------- HTML / JS 轻量高亮 + 补全（index.html 用）
+
+  var HTML_TAG_LIST = ['html', 'head', 'body', 'meta', 'title', 'script', 'style', 'link',
+    'div', 'span', 'p', 'pre', 'code', 'button', 'input', 'label', 'table', 'thead', 'tbody',
+    'tr', 'td', 'th', 'canvas', 'svg', 'section', 'header', 'footer', 'main', 'h1', 'h2', 'h3',
+    'ul', 'ol', 'li', 'form', 'select', 'option', 'textarea', 'a', 'img', 'br', 'hr'];
+  var HTML_ATTR_LIST = ['class', 'id', 'style', 'src', 'href', 'type', 'charset', 'name', 'value',
+    'placeholder', 'title', 'alt', 'width', 'height', 'lang', 'rel', 'onclick', 'onchange', 'readonly'];
+  var HTML_JS_WORDS = ['const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while',
+    'window', 'document', 'echarts', 'chart', 'option', 'rows', 'cols', 'col', 'RESULT', 'console'];
+  var HTML_MEMBER_MAP = {
+    echarts: ['init', 'registerMap', 'getInstanceByDom', 'dispose'],
+    chart: ['setOption', 'resize', 'dispose', 'on', 'clear', 'showLoading', 'hideLoading'],
+    option: ['xAxis', 'yAxis', 'series', 'title', 'tooltip', 'legend', 'dataZoom', 'grid'],
+    window: ['RESULT', 'addEventListener'],
+    console: ['log', 'error', 'warn']
+  };
+  var JS_KW_WORDS = {
+    const: 1, let: 1, var: 1, function: 1, return: 1, if: 1, else: 1, for: 1, while: 1,
+    new: 1, true: 1, false: 1, null: 1, undefined: 1, window: 1, document: 1, this: 1
+  };
+
+  // HTML 页高亮：注释 / 标签 / 属性 / <script> 内 JS；只包 span 不改文本，保证与 textarea 对齐
+  function highlightHtmlText(text) {
+    var s = String(text || '');
+    var out = '';
+    var i = 0;
+    var n = s.length;
+    while (i < n) {
+      if (s.substr(i, 4) === '<!--') {
+        var ce = s.indexOf('-->', i + 4);
+        ce = ce < 0 ? n : ce + 3;
+        out += '<span class="dt-tk-com">' + esc(s.slice(i, ce)) + '</span>';
+        i = ce;
+        continue;
+      }
+      var ch = s.charAt(i);
+      if (ch === '<' && /[a-zA-Z\/!]/.test(s.charAt(i + 1) || '')) {
+        var gt = s.indexOf('>', i + 1);
+        var end = gt < 0 ? n : gt + 1;
+        var tagSrc = s.slice(i, end);
+        out += highlightHtmlTag(tagSrc);
+        i = end;
+        if (/^<script\b/i.test(tagSrc) && !/\/>\s*$/.test(tagSrc)) {
+          var close = s.toLowerCase().indexOf('</script', i);
+          var jsEnd = close < 0 ? n : close;
+          out += highlightJsText(s.slice(i, jsEnd));
+          i = jsEnd;
+        }
+        continue;
+      }
+      var lt = s.indexOf('<', i);
+      var segEnd = lt < 0 ? n : lt;
+      if (segEnd === i) segEnd = i + 1; // 孤立的 '<' 当普通文本，避免原地打转
+      out += esc(s.slice(i, segEnd));
+      i = segEnd;
+    }
+    return out;
+  }
+
+  function highlightHtmlTag(src) {
+    var out = '';
+    var rest = src;
+    var m = rest.match(/^(<\/?|<!DOCTYPE\b)/i);
+    if (m) { out += esc(m[0]); rest = rest.slice(m[0].length); }
+    var tn = rest.match(/^([A-Za-z][\w-]*)/);
+    if (tn) {
+      out += '<span class="dt-tk-kw">' + esc(tn[1]) + '</span>';
+      rest = rest.slice(tn[1].length);
+    }
+    var re = /([A-Za-z_:@][\w:.-]*)(\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)?/g;
+    var last = 0;
+    var mm;
+    while ((mm = re.exec(rest))) {
+      if (mm.index > last) out += esc(rest.slice(last, mm.index));
+      out += '<span class="dt-tk-bi">' + esc(mm[1]) + '</span>';
+      if (mm[2]) out += esc(mm[2]);
+      if (mm[3]) out += '<span class="dt-tk-str">' + esc(mm[3]) + '</span>';
+      last = mm.index + mm[0].length;
+    }
+    if (last < rest.length) out += esc(rest.slice(last));
+    return out;
+  }
+
+  function highlightJsText(src) {
+    var out = '';
+    var i = 0;
+    var n = src.length;
+    while (i < n) {
+      var ch = src.charAt(i);
+      if (ch === '/' && src.charAt(i + 1) === '/') {
+        var le = src.indexOf('\n', i);
+        if (le < 0) le = n;
+        out += '<span class="dt-tk-com">' + esc(src.slice(i, le)) + '</span>';
+        i = le;
+        continue;
+      }
+      if (ch === '/' && src.charAt(i + 1) === '*') {
+        var be = src.indexOf('*/', i + 2);
+        be = be < 0 ? n : be + 2;
+        out += '<span class="dt-tk-com">' + esc(src.slice(i, be)) + '</span>';
+        i = be;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') {
+        var j = i + 1;
+        while (j < n) {
+          if (src.charAt(j) === '\\') { j += 2; continue; }
+          if (src.charAt(j) === ch) { j++; break; }
+          j++;
+        }
+        out += '<span class="dt-tk-str">' + esc(src.slice(i, j)) + '</span>';
+        i = j;
+        continue;
+      }
+      if (/[0-9]/.test(ch) && !/[\w$]/.test(src.charAt(i - 1) || '')) {
+        var nm = src.slice(i).match(/^\d+(\.\d+)?/);
+        if (nm) {
+          out += '<span class="dt-tk-num">' + esc(nm[0]) + '</span>';
+          i += nm[0].length;
+          continue;
+        }
+      }
+      if (/[A-Za-z_$]/.test(ch)) {
+        var idm = src.slice(i).match(/^[A-Za-z_$][\w$]*/);
+        if (idm) {
+          out += JS_KW_WORDS[idm[0]]
+            ? '<span class="dt-tk-kw">' + esc(idm[0]) + '</span>'
+            : esc(idm[0]);
+          i += idm[0].length;
+          continue;
+        }
+      }
+      out += esc(ch);
+      i++;
+    }
+    return out;
+  }
+
+  // index.html 的补全上下文：标签名 / 属性名 / <script> 内的 JS 成员与关键字
+  function htmlCompletionContext() {
+    var ta = $('dt-code');
+    if (ta.readOnly) return null; // pyecharts 对照页只读，不弹补全
+    var pos = ta.selectionStart;
+    if (pos !== ta.selectionEnd) return null;
+    var value = ta.value;
+    var before = value.slice(0, pos);
+    var lsi = lineStartOf(value, pos);
+    var line = value.slice(lsi, pos);
+
+    var lower = before.toLowerCase();
+    var openIdx = lower.lastIndexOf('<script');
+    var closeIdx = lower.lastIndexOf('</script');
+    var inScript = openIdx >= 0 && openIdx > closeIdx && lower.indexOf('>', openIdx) >= 0;
+    if (inScript) {
+      var mem = line.match(/([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)?$/);
+      if (mem) {
+        var mprefix = mem[2] || '';
+        return { kind: 'html-member', varName: mem[1], prefix: mprefix, start: pos - mprefix.length, end: pos };
+      }
+      var w = line.match(/([A-Za-z_$][\w$]*)$/);
+      if (w) return { kind: 'html-js-word', prefix: w[1], start: pos - w[1].length, end: pos };
+      return null;
+    }
+
+    var lt = before.lastIndexOf('<');
+    var gt = before.lastIndexOf('>');
+    if (lt > gt) {
+      var seg = before.slice(lt + 1);
+      var dq = (seg.match(/"/g) || []).length;
+      var sq = (seg.match(/'/g) || []).length;
+      if (dq % 2 === 1 || sq % 2 === 1) return null;
+      var tm = seg.match(/^([A-Za-z][\w-]*)/);
+      var tagName = tm ? tm[0] : '';
+      var afterName = tm ? seg.slice(tagName.length) : seg;
+      // 还在写标签名：< 或 <di
+      if (!tm || !afterName.trim()) {
+        var pfx = tm ? tagName : seg;
+        if (!/^[A-Za-z]*$/.test(pfx)) return null;
+        return { kind: 'html-tag', prefix: pfx, start: pos - pfx.length, end: pos };
+      }
+      // 属性名位置：<div cl
+      var trail = afterName.match(/([A-Za-z_:][\w:.-]*)$/);
+      if (trail && /^\s/.test(afterName)) {
+        return { kind: 'html-attr', prefix: trail[1], start: pos - trail[1].length, end: pos };
+      }
+      return null;
+    }
+    return null;
+  }
+
   function completionContext() {
+    if (isHtmlTab()) return htmlCompletionContext();
     var ta = $('dt-code');
     var pos = ta.selectionStart;
     if (pos !== ta.selectionEnd) return null;
@@ -701,6 +903,30 @@
     var items = [];
     if (!ctx) return items;
     var i;
+    if (ctx.kind === 'html-tag') {
+      HTML_TAG_LIST.forEach(function(t) {
+        if (startsWithCI(t, ctx.prefix)) items.push({ label: t, insert: t, type: 'tag' });
+      });
+      return items;
+    }
+    if (ctx.kind === 'html-attr') {
+      HTML_ATTR_LIST.forEach(function(a) {
+        if (startsWithCI(a, ctx.prefix)) items.push({ label: a, insert: a, type: 'attr' });
+      });
+      return items;
+    }
+    if (ctx.kind === 'html-member') {
+      (HTML_MEMBER_MAP[ctx.varName] || []).forEach(function(m) {
+        if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'api' });
+      });
+      return items;
+    }
+    if (ctx.kind === 'html-js-word') {
+      HTML_JS_WORDS.forEach(function(w) {
+        if (startsWithCI(w, ctx.prefix)) items.push({ label: w, insert: w, type: 'kw' });
+      });
+      return items;
+    }
     if (ctx.kind === 'path') {
       // 固定题与随机实战当前题的数据文件（随机模式不在 DT.questions 里，取 DT.currentFiles）
       var files = DT.currentFiles ||
@@ -892,7 +1118,7 @@
   function maybeComplete(force) {
     var ctx = completionContext();
     if (!ctx) { if (DT.compOpen) hideComplete(); return; }
-    if (!force && ctx.kind === 'word' && ctx.prefix.length < 2) {
+    if (!force && (ctx.kind === 'word' || ctx.kind === 'html-js-word') && ctx.prefix.length < 2) {
       if (DT.compOpen) hideComplete();
       return;
     }
@@ -1444,6 +1670,13 @@
       if (outs.some(function(o) { return o && o.var === 'chart'; })) chartVar = 'chart';
     }
     var L = ['# 参考结构（点击或开始输入后消失）', 'import pandas as pd', ''];
+    // pyecharts 题需要先 import 图表类
+    if (needChart && chartVar === 'chart') {
+      var ctype = (DT.spec && DT.spec.chartType) || '';
+      var clsMap = { bar: 'Bar', pie: 'Pie', line: 'Line' };
+      var cls = clsMap[ctype] || 'Bar';
+      L.splice(1, 0, 'from pyecharts.charts import ' + cls);
+    }
     L.push("df = pd.read_csv('" + file + "')");
     if (files.length > 1) L.push('# 本题共 ' + files.length + ' 个数据文件，可用 pd.concat 合并');
     L.push('');
@@ -1453,7 +1686,7 @@
       L.push('');
       if (chartVar === 'chart') {
         L.push('# 用 pyecharts 生成图表（变量名必须是 chart）');
-        L.push('chart = ...');
+        L.push('chart = ' + cls + '()  # 链式 .set_global_opts(...).add_xaxis(...).add_yaxis(...)');
       } else {
         L.push('option = {');
         L.push('    # 用 ECharts option 配置图表（变量名必须是 option）');
@@ -1517,6 +1750,28 @@
     var ta = $('dt-code');
     var pre = $('dt-hl');
     if (!ta || !pre) return;
+    if (isHtmlTab()) {
+      // HTML 文件：用轻量 HTML/JS 高亮（叠在 textarea 下层，靠 hl-on 让 textarea 文字透明）
+      if (ta.parentNode) ta.parentNode.classList.remove('dt-ghost-on');
+      if (!ta.value) {
+        if (ta.parentNode) ta.parentNode.classList.remove('hl-on');
+        if (pre.innerHTML) pre.innerHTML = '';
+        DT.hlKey = null;
+        DT.fnRects = [];
+        DT.blankRects = [];
+        return;
+      }
+      if (ta.parentNode) ta.parentNode.classList.add('hl-on');
+      var hkey = 'html\u0000' + ta.value + '\u0003' + ta.clientWidth;
+      if (hkey !== DT.hlKey) {
+        DT.hlKey = hkey;
+        DT.fnRects = [];
+        DT.blankRects = [];
+        pre.innerHTML = highlightHtmlText(ta.value) + ' ';
+      }
+      syncHlScroll(ta, pre);
+      return;
+    }
     // hl 宽度完全由 CSS absolute 定位决定，JS 不写 width/right，只在 syncHlScroll 里同步滚动位置
     var showGhost = !ta.value && document.activeElement !== ta &&
       !(window.DataCourse && DataCourse.isCodeQuizStep && DataCourse.isCodeQuizStep());
@@ -1530,10 +1785,17 @@
         pre.innerHTML = '<span class="dt-ghost-text">' + esc(ghost) + '</span> ';
         if (ta.parentNode) ta.parentNode.classList.add('hl-on', 'dt-ghost-on');
       }
+      // ghost 模板已经承担提示作用，清空 textarea 原生 placeholder 避免两层文字叠在一起
+      if (!ta.dataset.origPlaceholder) ta.dataset.origPlaceholder = ta.getAttribute('placeholder') || '';
+      if (ta.getAttribute('placeholder')) ta.removeAttribute('placeholder');
       syncHlScroll(ta, pre);
       return;
     }
     if (ta.parentNode) ta.parentNode.classList.remove('dt-ghost-on');
+    // 恢复原生 placeholder
+    if (ta.dataset.origPlaceholder && !ta.getAttribute('placeholder')) {
+      ta.setAttribute('placeholder', ta.dataset.origPlaceholder);
+    }
     var ns = namespaceNames();
     var selWord = selectedEditorWord();
     DT.occWord = selWord;
@@ -1922,6 +2184,14 @@
       if (DT.saveTimer) clearTimeout(DT.saveTimer);
       DT.saveTimer = setTimeout(persistDraft, 600);
 
+      if (isHtmlTab()) {
+        refreshHighlight();
+        if (DT.suppressComp) return;
+        if (DT.compOpen) { maybeComplete(false); return; }
+        var hch = ta.value.charAt(ta.selectionStart - 1);
+        if (hch === '<' || hch === '.' || hch === ' ' || /[A-Za-z0-9_>-]/.test(hch)) maybeComplete(false);
+        return;
+      }
       if (DT.suppressComp) return;
       if (DT.compOpen) {
         maybeComplete(false);
@@ -2018,17 +2288,186 @@
 
   var CHART_NAMES = { bar: '柱状图', line: '折线图', pie: '饼图', scatter: '散点图' };
   var RANDOM_TOL = 0.02;
+  var RANDOM_LEVELS = ['基础', '入门', '中等', '困难'];
+  var LEGACY_LEVEL = { '简单': '基础', '中等': '中等', '难': '困难' };
+  var RANDOM_TYPES = ['全部', 'clean', 'prep', 'viz', 'flow'];
 
   function chartNames(list) {
     return (list || []).map(function(t) { return CHART_NAMES[t] || t; }).join(' / ');
   }
 
+  // 表格类任务（数据清洗/数据预处理）：兼容旧错题里 kind === 'clean' 的记录
+  function isTableMeta(meta) {
+    return !!(meta && (meta.kind === 'table' || meta.kind === 'clean'));
+  }
+
+  // ---------------------------------------------------------------- 编辑器文件标签（solution.py / index.html）
+
+  var ECHARTS_CDN = 'https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js';
+
+  function isHtmlTab() {
+    return DT.mode === 'random' && DT.fileTab === 'html';
+  }
+
+  // ECharts 题 index.html 的最小骨架（数据来自 Python 算好的 result）
+  function htmlSkeleton() {
+    return [
+      '<!DOCTYPE html>',
+      '<html lang="zh-CN">',
+      '<head>',
+      '  <meta charset="UTF-8">',
+      '  <title>图表</title>',
+      '  <script src="' + ECHARTS_CDN + '"><\/script>',
+      '</head>',
+      '<body>',
+      '  <div id="chart" style="width: 800px; height: 480px;"></div>',
+      '  <script>',
+      '    // Python 侧算好的 result 已注入为 window.RESULT：{ columns: [...], rows: [[...], ...] }',
+      '    const cols = window.RESULT.columns;',
+      '    const rows = window.RESULT.rows;',
+      '    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);',
+      '',
+      "    const chart = echarts.init(document.getElementById('chart'));",
+      '    const option = {',
+      '      // 在这里写 ECharts option（xAxis / yAxis / series ...）',
+      '    };',
+      '    chart.setOption(option);',
+      "    window.addEventListener('resize', () => chart.resize());",
+      '  <\/script>',
+      '</body>',
+      '</html>',
+      ''
+    ].join('\n');
+  }
+
+  function isSkeletonHtml(html) {
+    return String(html || '').trim() === htmlSkeleton().trim();
+  }
+
+  // pyecharts 最终生成的网页代码（只读对照）
+  function htmlFromOption(option) {
+    var opt = '{}';
+    try { opt = JSON.stringify(option, null, 2); } catch (e) {}
+    return [
+      '<!DOCTYPE html>',
+      '<html lang="zh-CN">',
+      '<head>',
+      '  <meta charset="UTF-8">',
+      '  <title>图表</title>',
+      '  <script src="' + ECHARTS_CDN + '"><\/script>',
+      '</head>',
+      '<body>',
+      '  <!-- 等价于 pyecharts 的 chart.render() 生成的页面 -->',
+      '  <div id="chart" style="width: 800px; height: 480px;"></div>',
+      '  <script>',
+      "    const chart = echarts.init(document.getElementById('chart'));",
+      '    const option = ' + opt + ';',
+      '    chart.setOption(option);',
+      "    window.addEventListener('resize', () => chart.resize());",
+      '  <\/script>',
+      '</body>',
+      '</html>',
+      ''
+    ].join('\n');
+  }
+
+  function applyFileTabUI() {
+    var ta = $('dt-code');
+    var tabPy = $('dt-ftab-py');
+    var tabHtml = $('dt-ftab-html');
+    var lang = $('dt-lang');
+    var hasHtml = DT.mode === 'random' && (DT.htmlMode || DT.htmlReadonly);
+    if (tabPy) {
+      tabPy.classList.remove('hidden');
+      tabPy.classList.toggle('active', !hasHtml || DT.fileTab === 'py');
+    }
+    if (tabHtml) {
+      tabHtml.classList.toggle('hidden', !hasHtml);
+      tabHtml.classList.toggle('active', hasHtml && DT.fileTab === 'html');
+    }
+    if (lang) lang.textContent = DT.fileTab === 'html' ? 'HTML' : 'Python';
+    if (ta) {
+      ta.readOnly = DT.fileTab === 'html' && DT.htmlReadonly;
+      ta.classList.toggle('dt-code-readonly', ta.readOnly);
+      ta.placeholder = DT.fileTab === 'html' ? '' : '# 在这里写 pandas 代码，Ctrl+Enter 运行';
+    }
+  }
+
+  window.dtSwitchFile = function(tab) {
+    if (DT.mode !== 'random') return;
+    var hasHtml = DT.htmlMode || DT.htmlReadonly;
+    if (tab === 'html' && !hasHtml) return;
+    if (tab === DT.fileTab) return;
+    var ta = $('dt-code');
+    if (!ta) return;
+    DT.fileBuf[DT.fileTab] = ta.value;
+    DT.fileTab = tab;
+    ta.value = DT.fileBuf[tab] || '';
+    DT.hlKey = null;
+    syncGutter();
+    hideComplete();
+    applyFileTabUI();
+    refreshHighlight();
+    setSaveState(true);
+  };
+
+  // 新题渲染时初始化文件标签：ECharts 题 index.html 可编辑；pyecharts 题 index.html 只读对照
+  function setupFileTabs(built) {
+    var meta = (built && built.meta) || {};
+    var spec = (built && built.spec) || {};
+    var isChart = !!(meta.allowed && meta.allowed.length);
+    DT.fileTab = 'py';
+    DT.fileBuf = { py: '', html: '' };
+    // 散点（relation）题仍在 Python 里交付 option，不启用 index.html 模式
+    var isScatterPy = spec.intent === 'relation';
+    DT.htmlMode = !!(isChart && spec.lib !== 'pyecharts' && !isScatterPy);
+    DT.htmlReadonly = !!(isChart && spec.lib === 'pyecharts');
+    DT.htmlSolution = '';
+    DT.htmlWarn = '';
+    if (DT.htmlMode) DT.fileBuf.html = htmlSkeleton();
+    else if (DT.htmlReadonly) DT.fileBuf.html = '<!-- 运行后这里会显示 pyecharts 生成的网页代码（只读对照） -->\n';
+    applyFileTabUI();
+  }
+
+  // 把 index.html 放进沙盒 iframe 执行：注入 echarts 桩 + window.RESULT，捕获 setOption 的 option
+  function runHtmlChart(html, resultData) {
+    return new Promise(function(resolve) {
+      var iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
+      iframe.setAttribute('sandbox', 'allow-scripts');
+      var json = JSON.stringify(resultData || { columns: [], rows: [] }).replace(/</g, '\\u003c');
+      var stub = '<script>(function(){' +
+        'var post=function(o){try{window.parent.postMessage({__dtEcharts:1,option:o},"*");}catch(e){window.parent.postMessage({__dtEcharts:1,error:String(e)},"*");}};' +
+        'window.echarts={init:function(){return {setOption:function(o){post(JSON.parse(JSON.stringify(o)));},resize:function(){},dispose:function(){},on:function(){},clear:function(){}};},registerMap:function(){},graphic:{}};' +
+        'window.RESULT=' + json + ';' +
+        '})();<\/script>';
+      var body = String(html || '').replace(/<script[^>]*src=["'][^"']*echarts[^"']*["'][^>]*>\s*<\/script>/gi, '');
+      if (/<head[^>]*>/i.test(body)) body = body.replace(/<head[^>]*>/i, function(m) { return m + stub; });
+      else body = stub + body;
+      var done = false;
+      function cleanup() {
+        done = true;
+        window.removeEventListener('message', onMsg);
+        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+      }
+      function onMsg(ev) {
+        if (done || !ev.data || ev.data.__dtEcharts !== 1) return;
+        cleanup();
+        resolve(ev.data.error ? null : (ev.data.option || null));
+      }
+      window.addEventListener('message', onMsg);
+      setTimeout(function() { if (!done) { cleanup(); resolve(null); } }, 2500);
+      iframe.srcdoc = body;
+      document.body.appendChild(iframe);
+    });
+  }
+
   function randomChecks(meta) {
-    if (meta && meta.kind === 'clean') {
+    if (isTableMeta(meta)) {
       return [
         { id: 'c1', desc: 'result 的列名与列顺序与参考一致' },
         { id: 'c2', desc: '行数与参考一致' },
-        { id: 'c3', desc: '清洗后的数据与参考一致（数值容差 0.02）' },
+        { id: 'c3', desc: '处理后的数据与参考一致（数值容差 0.02）' },
         { id: 'c4', desc: '各列缺失值数量与参考一致' },
         { id: 'c5', desc: '数值列合计与参考一致' }
       ];
@@ -2059,10 +2498,15 @@
       return;
     }
     if (!DT.level) {
-      try { DT.level = localStorage.getItem('dtLevelChoice') || '简单'; } catch (e) { DT.level = '简单'; }
-      if (['简单', '中等', '难'].indexOf(DT.level) < 0) DT.level = '简单';
+      try { DT.level = localStorage.getItem('dtLevelChoice') || '基础'; } catch (e) { DT.level = '基础'; }
+      DT.level = LEGACY_LEVEL[DT.level] || DT.level;
+      if (RANDOM_LEVELS.indexOf(DT.level) < 0) DT.level = '基础';
     }
-    var built = window.DTBuildSpec(DT.level);
+    if (DT.type == null) {
+      try { DT.type = localStorage.getItem('dtTypeChoice') || '全部'; } catch (e) { DT.type = '全部'; }
+      if (RANDOM_TYPES.indexOf(DT.type) < 0) DT.type = '全部';
+    }
+    var built = window.DTBuildSpec(DT.level, DT.type === '全部' ? null : DT.type);
     DT.spec = built.spec;
     DT.meta = built.meta;
     DT.expected = null;
@@ -2094,11 +2538,25 @@
     }
   }
 
+  function updateTypeSeg() {
+    var sel = $('dt-type-sel');
+    if (sel) sel.value = DT.type || '全部';
+  }
+
   window.dtSetLevel = function(level) {
-    if (['简单', '中等', '难'].indexOf(level) < 0) return;
+    if (RANDOM_LEVELS.indexOf(level) < 0) return;
     DT.level = level;
     try { localStorage.setItem('dtLevelChoice', level); } catch (e) {}
     updateLevelSeg();
+    lastRandomAt = 0;
+    newRandomTask();
+  };
+
+  window.dtSetType = function(type) {
+    if (RANDOM_TYPES.indexOf(type) < 0) type = '全部';
+    DT.type = type;
+    try { localStorage.setItem('dtTypeChoice', type); } catch (e) {}
+    updateTypeSeg();
     lastRandomAt = 0;
     newRandomTask();
   };
@@ -2109,8 +2567,10 @@
     if (page) { page.classList.add('dt-random-mode'); page.classList.remove('dt-lab-mode'); }
     setLabInfoVisibility(false);
     updateLevelSeg();
-    var intentLabel = (window.DT_CATALOG && window.DT_CATALOG.intents[built.spec.intent])
-      ? window.DT_CATALOG.intents[built.spec.intent].label : built.spec.intent;
+    updateTypeSeg();
+    var intentLabel = meta.typeLabel ||
+      ((window.DT_CATALOG && window.DT_CATALOG.intents[built.spec.intent])
+        ? window.DT_CATALOG.intents[built.spec.intent].label : built.spec.intent);
     DT.intentLabel = intentLabel;
 
     var goalHeadR = $('dt-goal-head');
@@ -2124,7 +2584,16 @@
     var orderNote = meta.ordered ? '结果需按需求中指定的顺序排列。' : '行的顺序不限。';
     var vizNote = (meta.allowed && meta.allowed.length)
       ? '允许的图表类型：' + chartNames(meta.allowed) + '。' + orderNote
-      : '本题不需要画图，只需交付清洗后的 result。';
+      : '本题不需要画图，只需交付处理后的完整表 result。';
+    if (meta.allowed && meta.allowed.length) {
+      if (built.spec && built.spec.lib !== 'pyecharts') {
+        vizNote += (built.spec.intent === 'relation')
+          ? '（result 与 option 都写在 solution.py 里）'
+          : '（result 在 solution.py 里算，图表在 index.html 里用 ECharts 画，数据通过 window.RESULT 取）';
+      } else {
+        vizNote += '（图表在 solution.py 里用 pyecharts 画；切到 index.html 可看它生成的网页代码）';
+      }
+    }
     $('dt-goal').innerHTML = '<p>' + esc(meta.title).replace(/\n/g, '<br>') + '</p>' +
       '<p>' + esc(vizNote) + '</p>';
     $('dt-outputs').innerHTML = (meta.outputs || []).map(function(d) {
@@ -2137,6 +2606,7 @@
     $('dt-files').innerHTML = fileChipsHtml(meta.files || []);
 
     DT.currentFiles = meta.files || [];
+    setupFileTabs(built);
     $('dt-code').value = '';
     syncGutter();
     setSaveState(true);
@@ -2168,8 +2638,8 @@
     $('dt-diag').open = false;
     clearChart();
     window.dtSwitchOut('table');
-    if (meta.kind === 'clean') {
-      $('dt-chart').innerHTML = '<div class="dt-empty">本题不需要图表，交付清洗后的 result 即可</div>';
+    if (isTableMeta(meta)) {
+      $('dt-chart').innerHTML = '<div class="dt-empty">本题不需要图表，交付处理后的 result 即可</div>';
     }
     $('dt-footer-status').textContent = '随机实战 · 本次已完成 ' + DT.randomSolved + ' 题';
 
@@ -2204,9 +2674,14 @@
     DT.genTries = 0;
     DT.expected = payload;
     DT.solution = payload.solution || '';
+    DT.htmlSolution = payload.html_solution || '';
     DT.apis = payload.apis || [];
     DT.exercise = payload.exercise || '';
     DT.stepInfo = payload.step_info || null;
+    if (DT.mode === 'random' && DT.htmlReadonly && payload.chart) {
+      DT.fileBuf.html = htmlFromOption(payload.chart);
+      if (DT.fileTab === 'html') $('dt-code').value = DT.fileBuf.html;
+    }
     updateSolPanel();
     var diff = DT.meta ? DT.meta.difficulty : '';
     var expRows = payload.rowCount != null ? payload.rowCount : ((payload.rows || []).length);
@@ -2318,11 +2793,11 @@
 
     if (!exp) {
       randomChecks(meta).forEach(function(c) { verdicts[c.id] = { ok: false, detail: '参考结果未就绪，请稍候重试' }; });
-    } else if (meta.kind === 'clean') {
+    } else if (isTableMeta(meta)) {
       var cc = payload.cleanCheck || {};
       randomChecks(meta).forEach(function(c) {
         if (cc.error) {
-          verdicts[c.id] = { ok: false, detail: '清洗结果比对失败：' + cc.error };
+          verdicts[c.id] = { ok: false, detail: '表格比对失败：' + cc.error };
           return;
         }
         var v = cc[c.id];
@@ -2415,7 +2890,7 @@
     }
 
     // 附加题：dataZoom 拖动预览检查
-    if (DT.spec && DT.spec.extra === 'zoom' && meta.kind !== 'clean') {
+    if (DT.spec && DT.spec.extra === 'zoom' && !isTableMeta(meta)) {
       var dz = (payload.chart && payload.chart.dataZoom) || null;
       var dzTypes = Array.isArray(dz)
         ? dz.map(function(d) { return d && d.type; }).filter(Boolean) : [];
@@ -2462,7 +2937,13 @@
     var q = isFree ? null : DT.questions[DT.idx];
     if (!isFree && !q) return;
     var code = $('dt-code').value;
-    if (!code.trim()) {
+    var pyCode = code;
+    if (DT.mode === 'random') {
+      if (DT.fileTab === 'html') DT.fileBuf.html = code;
+      else DT.fileBuf.py = code;
+      pyCode = DT.fileBuf.py || '';
+    }
+    if (!pyCode.trim()) {
       clearChart();
       var cb0 = $('dt-chart');
       if (cb0) cb0.innerHTML = '<div class="dt-empty">当前运行未生成图表</div>';
@@ -2471,7 +2952,7 @@
         $('dt-out-table').innerHTML = '<div class="dt-empty">还没有代码</div>';
         window.dtSwitchOut('table');
       }
-      setRunState('✗ 还没有代码', 'fail');
+      setRunState((DT.mode === 'random' && DT.htmlMode) ? '✗ 先在 solution.py 里算出 result' : '✗ 还没有代码', 'fail');
       return;
     }
     if (DT.saveTimer) { clearTimeout(DT.saveTimer); persistDraft(); }
@@ -2487,6 +2968,41 @@
     ensureWorker().then(function() {
       DT.onResult = function(payload) {
         if (DT.timer) { clearTimeout(DT.timer); DT.timer = null; }
+        if (DT.mode === 'random' && payload && payload.ok && (DT.htmlMode || DT.htmlReadonly)) {
+          var htmlDraft = (DT.fileBuf.html || '').trim();
+          if (DT.htmlMode && htmlDraft && !isSkeletonHtml(htmlDraft)) {
+            setRunState('渲染 index.html…', 'running');
+            var rdata = {
+              columns: (payload.preview && payload.preview.columns) || [],
+              rows: payload.rows || ((payload.preview && payload.preview.rows) || [])
+            };
+            runHtmlChart(DT.fileBuf.html, rdata).then(function(opt) {
+              if (opt) {
+                payload.chart = opt;
+                payload.charts = [opt];
+                DT.htmlWarn = '';
+              } else {
+                payload.chart = null;
+                payload.charts = [];
+                DT.htmlWarn = '没有从 index.html 拿到 option：请确认脚本里调用了 chart.setOption(option)';
+              }
+              setRunning(false);
+              hideProgress();
+              renderResult(payload);
+            });
+            return;
+          }
+          if (DT.htmlMode && !DT.htmlWarn) {
+            DT.htmlWarn = 'index.html 还没写好：请在 index.html 里把 option 填好，并调用 chart.setOption(option)（数据从 window.RESULT 取）';
+          }
+          if (DT.htmlReadonly) {
+            var optRead = payload.chart && typeof payload.chart === 'object' ? payload.chart : null;
+            if (optRead) {
+              DT.fileBuf.html = htmlFromOption(optRead);
+              if (DT.fileTab === 'html') $('dt-code').value = DT.fileBuf.html;
+            }
+          }
+        }
         setRunning(false);
         hideProgress();
         renderResult(payload);
@@ -2506,7 +3022,7 @@
         : ((DT.currentFiles && DT.currentFiles.length) ? DT.currentFiles : (q ? (q.files || []) : []));
       DT.worker.postMessage({
         type: 'run',
-        code: code,
+        code: pyCode,
         files: runFiles,
         checks: (window.DataCourse && DataCourse.active) ? DataCourse.getPyChecks() : ((q && q.checks) || []),
         spec: DT.mode === 'random' ? (DT.spec || null) : null
@@ -2556,6 +3072,12 @@
     } else {
       if (!DT.solved && (DT.failCount || 0) < 3) return;
       text = DT.solution || '（暂无参考解）';
+      if (DT.htmlSolution) {
+        text += '\n\n<!-- ===== index.html ===== -->\n' + DT.htmlSolution;
+        code.textContent = text;
+        code.classList.remove('hidden');
+        return;
+      }
       highlightInto(code, text);
     }
     code.classList.remove('hidden');
@@ -2578,6 +3100,16 @@
   window.dtFillExercise = function() {
     var exercise = DT.exercise || '';
     if (!exercise) { failMessage('填空版尚未生成'); return; }
+    if (DT.mode === 'random') {
+      DT.fileBuf.py = exercise;
+      if ((DT.htmlMode || DT.htmlReadonly) && DT.fileTab !== 'py') {
+        DT.fileBuf[DT.fileTab] = $('dt-code').value;
+        DT.fileTab = 'py';
+        applyFileTabUI();
+        DT.hlKey = null;
+        refreshHighlight();
+      }
+    }
     $('dt-code').value = exercise;
     DT.hlKey = null;
     syncGutter();
@@ -2835,6 +3367,7 @@
       DT.solved = false;
       renderRandomShell({ spec: item.spec, meta: item.meta });
       var code = item.code || '';
+      DT.fileBuf.py = code;
       $('dt-code').value = code;
       DT.hlKey = null;
       syncGutter();
@@ -2939,14 +3472,17 @@
       var rCharts = chartsOfPayload(payload);
       autoOutTab(rHasT, rCharts.length > 0 && DT.realtime);
       if (rCharts.length && DT.realtime) renderCharts(rCharts);
-      else if (DT.realtime && !(DT.meta && DT.meta.kind === 'clean')) clearChart();
+      else if (DT.realtime && !(DT.meta && isTableMeta(DT.meta))) clearChart();
       var rElapsed = payload.elapsed != null ? (payload.elapsed / 1000).toFixed(1) + 's' : '';
       setRunState(rp + '/' + totalC + ' 通过' + (rElapsed ? ' · ' + rElapsed : ''), rp === totalC ? 'ok' : 'fail');
       setKernel(rp === totalC ? 'ok' : 'ready', rp === totalC ? '全部通过' : '就绪');
       if (rp < totalC) {
         var failedR = DT.lastJudgeFailed || [];
+        var warnR = DT.htmlWarn || '';
+        DT.htmlWarn = '';
         $('dt-error').classList.remove('hidden');
-        $('dt-error').textContent = '检查未通过（' + (totalC - rp) + ' 项）：\n' + failedR.join('\n');
+        $('dt-error').textContent = (warnR ? warnR + '\n' : '') +
+          '检查未通过（' + (totalC - rp) + ' 项）：\n' + failedR.join('\n');
         $('dt-diag').open = true;
       } else {
         $('dt-error').classList.add('hidden');
@@ -3363,7 +3899,8 @@
     return null;
   }
 
-  function axisList(v) {
+  // 图表布局用：把「单个对象 / 数组 / 空」统一成数组（避免与上方读坐标轴数据的 axisList 重名）
+  function asList(v) {
     if (Array.isArray(v)) return v;
     return v ? [v] : [];
   }
@@ -3374,10 +3911,10 @@
 
   // 统一整理图表布局：标题/图例与坐标轴名称分层，避免顶部与右侧文字挤压
   function applyChartLayout(merged) {
-    var titles = axisList(merged.title).filter(function(t) { return t && (t.text || t.subtext); });
-    var legends = axisList(merged.legend).filter(function(l) { return l && typeof l === 'object'; });
-    var xAxes = axisList(merged.xAxis);
-    var yAxes = axisList(merged.yAxis);
+    var titles = asList(merged.title).filter(function(t) { return t && (t.text || t.subtext); });
+    var legends = asList(merged.legend).filter(function(l) { return l && typeof l === 'object'; });
+    var xAxes = asList(merged.xAxis);
+    var yAxes = asList(merged.yAxis);
     var hasTitle = titles.length > 0;
     var hasLegend = legends.length > 0;
 
@@ -3660,6 +4197,10 @@
     document.body.classList.add('dt-open');
     if (typeof window.show === 'function') window.show('page-datatask');
     if (!DT.editorReady) { initEditor(); DT.editorReady = true; }
+    DT.fileTab = 'py';
+    DT.htmlMode = false;
+    DT.htmlReadonly = false;
+    applyFileTabUI();
     renderLabHome();
   }
 
@@ -3733,6 +4274,10 @@
     var ta = $('dt-code');
     if (!ta) return;
     DT.mode = 'lab';
+    DT.fileTab = 'py';
+    DT.htmlMode = false;
+    DT.htmlReadonly = false;
+    applyFileTabUI();
     ta.value = code == null ? '' : String(code);
     DT.hlKey = null;
     DT.lastPayload = null;
@@ -3793,6 +4338,12 @@
     if (DT.mode === 'random') {
       if (!DT.solution) { failMessage('参考解尚未生成，请稍候再试'); return; }
       $('dt-code').value = DT.solution;
+      DT.fileBuf.py = DT.solution;
+      // ECharts 题：同时把 index.html 参考解填进 fileBuf.html，切标签即可见
+      if (DT.htmlSolution) {
+        DT.fileBuf.html = DT.htmlSolution;
+        if (DT.fileTab === 'html') $('dt-code').value = DT.htmlSolution;
+      }
       syncGutter();
       persistDraft();
       setRunState('已填入参考解（未提交）', 'ok');

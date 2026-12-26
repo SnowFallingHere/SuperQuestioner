@@ -2540,6 +2540,48 @@ body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: va
 }
 .debug-answer-box.hidden { display: none; }
 
+/* 手机版：数据实战答案浮层（ radial 菜单点「答案」后弹出） */
+.debug-answer-modal {
+  position: fixed; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 480px); max-height: 70vh;
+  background: var(--surface);
+  border: 1px solid #8e44ad;
+  border-radius: 10px;
+  padding: 12px;
+  z-index: 20000;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+.debug-answer-modal.show { display: flex; }
+.debug-answer-modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 700; font-size: 13px; color: var(--text);
+}
+.debug-answer-modal-close {
+  cursor: pointer; font-size: 18px; line-height: 1;
+  padding: 0 6px; opacity: 0.8;
+}
+.debug-answer-modal-close:active { opacity: 1; }
+.debug-answer-modal-body {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px; line-height: 1.55;
+  white-space: pre-wrap; word-break: break-all;
+  overflow-y: auto; color: var(--text);
+  background: var(--surface-2); border-radius: 6px; padding: 8px;
+  max-height: 55vh;
+}
+.debug-answer-modal-mask {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+  z-index: 19999; display: none;
+}
+.debug-answer-modal-mask.show { display: block; }
+@media (min-width: 481px) {
+  .debug-answer-modal, .debug-answer-modal-mask { display: none !important; }
+}
+
 /* 连击设置入口按钮 */
 .debug-combo-link { margin-bottom: 4px; }
 
@@ -3248,7 +3290,14 @@ body.dt-open .container { max-width: 1360px; }
 .dt-title { margin: 0; font-size: 20px; font-weight: 650; line-height: 1.3; color: var(--text); }
 .dt-sub { margin-top: 4px; font-size: 12.5px; color: var(--text-secondary); }
 .dt-top-right { display: flex; align-items: center; gap: 16px; }
-/* 标题栏难度切换（仅随机实战显示） */
+/* 标题栏题型/难度切换（仅随机实战显示） */
+.dt-type-sel {
+  height: 28px; padding: 0 8px; border-radius: 8px;
+  border: 1px solid var(--border-soft); background: var(--surface-2);
+  color: var(--text); font-size: 12px; cursor: pointer;
+}
+.dt-type-sel:focus { outline: none; border-color: var(--primary); }
+#page-datatask:not(.dt-random-mode) .dt-type-sel { display: none; }
 .dt-level-seg {
   display: inline-flex; align-items: center; gap: 2px; padding: 2px;
   border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border-soft);
@@ -3435,6 +3484,16 @@ body.dt-open .container { max-width: 1360px; }
   letter-spacing: .4px; background: var(--primary); color: var(--on-accent);
 }
 .dt-filename { font-family: Consolas, "Courier New", monospace; }
+/* 编辑器文件标签（solution.py / index.html） */
+.dt-ftab {
+  padding: 2px 8px; border-radius: 6px; cursor: pointer;
+  font-family: Consolas, "Courier New", monospace; font-size: 12px;
+  color: var(--text-tertiary); border: 1px solid transparent;
+  transition: background .15s, color .15s;
+}
+.dt-ftab:hover { color: var(--text); }
+.dt-ftab.active { color: var(--text); background: var(--surface-3); border-color: var(--border-soft); font-weight: 600; }
+.dt-code.dt-code-readonly { color: var(--text-secondary); cursor: default; }
 .dt-editor-status { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 11.5px; }
 .dt-save { color: var(--text-tertiary); }
 .dt-save.unsaved { color: var(--warning); }
@@ -3919,6 +3978,7 @@ body.dt-open .container { max-width: 1360px; }
 .dt-course-mode #dt-steps,
 .dt-course-mode .dt-footer,
 .dt-course-mode .dt-level-seg { display: none !important; }
+.dt-course-mode .dt-type-sel { display: none !important; }
 .dt-course-body { padding: 10px 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--text); }
 .course-top-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
 .course-progress-badge { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }

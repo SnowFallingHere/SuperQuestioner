@@ -210,6 +210,13 @@ def clean_expected(spec):
     return ns['df']
 
 
+def table_expected(spec):
+    """表格类任务（清洗 clean / 预处理 prep）的期望结果。"""
+    if spec.get('intent') == 'prep':
+        return prep_expected(spec)
+    return clean_expected(spec)
+
+
 def clean_solution(spec):
     L = ['import pandas as pd', '']
     L += _read_lines(spec['table'])
@@ -269,8 +276,8 @@ def clean_check(spec, got):
         return {k: {'ok': False, 'detail': msg} for k in keys}
 
     if not isinstance(got, pd.DataFrame):
-        return fail_all('result 需要是清洗后的 DataFrame（当前是 %s）' % type(got).__name__)
-    exp = clean_expected(spec)
+        return fail_all('result 需要是处理后的 DataFrame（当前是 %s）' % type(got).__name__)
+    exp = table_expected(spec)
     out = {}
     col_e = [str(c) for c in exp.columns]
     col_g = [str(c) for c in got.columns]
@@ -362,9 +369,10 @@ def _filter(df, flt):
         return df
     s = df[col]
     if op == '==':
-        return df[s.astype(str).str.strip() == str(val)]
+        # 与参考解 df[df[col] == val] 保持一致（清洗后的表维度已去空格）
+        return df[s.astype(str) == str(val)]
     if op == '!=':
-        return df[s.astype(str).str.strip() != str(val)]
+        return df[s.astype(str) != str(val)]
     if op == '>':
         return df[pd.to_numeric(s, errors='coerce') > float(val)]
     if op == '>=':
@@ -422,8 +430,17 @@ def _maybe_join(df, spec):
 
 # ---------------------------------------------------------------- 各意图执行器
 
+def _base_df(spec):
+    """raw=True：入门可视化直接基于原始表（不做清洗）；否则用清洗后的表。"""
+    if spec.get('raw'):
+        return _read_raw(spec['table']).copy()
+    return load(spec['table']).copy()
+
+
 def run_trend(spec):
-    df = load(spec['table']).copy()
+    df = _base_df(spec)
+    if spec.get('raw'):
+        df[spec['time']] = pd.to_datetime(df[spec['time']])
     df = _filter(df, spec.get('filter'))
     df = df.dropna(subset=[spec['time'], spec['measure']])
     tcol = {'day': '日期', 'month': '月份', 'quarter': '季度'}.get(spec.get('grain', 'month'), '月份')
@@ -449,7 +466,7 @@ def run_trend(spec):
 
 
 def run_compare(spec):
-    df = load(spec['table']).copy()
+    df = _base_df(spec)
     df = _filter(df, spec.get('filter'))
     df = _maybe_join(df, spec)
     dims = spec['dims']
@@ -471,7 +488,7 @@ def run_compare(spec):
 
 
 def run_share(spec):
-    df = load(spec['table']).copy()
+    df = _base_df(spec)
     df = _filter(df, spec.get('filter'))
     df = _maybe_join(df, spec)
     dim = spec['dims'][0]
@@ -485,7 +502,7 @@ def run_share(spec):
 
 
 def run_filter(spec):
-    df = load(spec['table']).copy()
+    df = _base_df(spec)
     flt = spec.get('filter')
     if not flt:
         raise ValueError('筛选意图缺少条件')
@@ -504,7 +521,7 @@ def run_filter(spec):
 
 
 def run_join(spec):
-    df = load(spec['table']).copy()
+    df = _base_df(spec)
     df = _filter(df, spec.get('filter'))
     df = _maybe_join(df, spec)
     dim = spec['join']['field']
@@ -518,7 +535,7 @@ def run_join(spec):
 
 
 def run_relation(spec):
-    df = load(spec['table']).copy()
+    df = _base_df(spec)
     df = _filter(df, spec.get('filter'))
     x, y = spec['x'], spec['y']
     sub = df.dropna(subset=[x, y])
@@ -564,6 +581,324 @@ def run_quick(spec):
     return result, chart
 
 
+# ---------------------------------------------------------------- 数据预处理（prep）
+# 操作作用在"原始单表"上；catalog 侧按难度挑 op，.str.* 只在困难档出现。
+
+PREP_SRC = {
+    'weather': 'weather/weather.csv',
+    'ads': 'ads/ads_funnel.csv',
+    'trade': 'trade/trade_in.csv',
+    'attendance': 'attendance/attendance.csv',
+    'book_bj': 'bookstore/book_sales_beijing.csv',
+}
+
+
+def _prep_filter(df, f, cmp, val):
+    if cmp == '==':
+        return df[df[f] == val]
+    if cmp == '!=':
+        return df[df[f] != val]
+    if cmp == '>':
+        return df[df[f] > val]
+    if cmp == '>=':
+        return df[df[f] >= val]
+    if cmp == '<':
+        return df[df[f] < val]
+    if cmp == '<=':
+        return df[df[f] <= val]
+    return df
+
+
+def _prep_apply(df, o):
+    kind = o['kind']
+    f = o.get('field')
+    if kind == 'dedup':
+        return df.drop_duplicates()
+    if kind == 'dropna':
+        return df.dropna(subset=[f])
+    if kind == 'fillna_mean':
+        df[f] = df[f].fillna(df[f].mean().round(2))
+        return df
+    if kind == 'fillna_value':
+        df[f] = df[f].fillna(o.get('value'))
+        return df
+    if kind == 'fillna_group':
+        g = o['group']
+        df[f] = df[f].fillna(df.groupby(g)[f].transform('mean').round(2))
+        return df
+    if kind == 'sort_top':
+        return df.sort_values(f, ascending=False).head(int(o['n'])).reset_index(drop=True)
+    if kind == 'filter':
+        return _prep_filter(df, f, o.get('cmp'), o.get('value'))
+    if kind == 'filter_sort':
+        df = _prep_filter(df, f, o.get('cmp'), o.get('value'))
+        return df.sort_values(o['sort'], ascending=False).head(int(o['n'])).reset_index(drop=True)
+    if kind == 'new_col':
+        if o.get('how') == 'mul':
+            df[o['name']] = (df[o['a']] * df[o['b']]).round(2)
+        else:
+            df[o['name']] = (df[o['a']] - df[o['b']]).round(2)
+        return df
+    if kind == 'rename':
+        return df.rename(columns={f: o['to']})
+    if kind == 'normalize':
+        s = df[f]
+        df[o['name']] = ((s - s.min()) / (s.max() - s.min())).round(4)
+        return df
+    if kind == 'standardize':
+        s = df[f]
+        df[o['name']] = ((s - s.mean()) / s.std()).round(4)
+        return df
+    if kind == 'cut':
+        df[o['name']] = pd.cut(df[f], bins=o['bins'], labels=o['labels'])
+        return df
+    if kind == 'map_values':
+        df[f] = df[f].map(o['mapping'])
+        return df
+    if kind == 'get_dummies':
+        return pd.get_dummies(df, columns=[f])
+    if kind == 'str_strip':
+        df[f] = df[f].str.strip()
+        return df
+    if kind == 'str_upper':
+        df[f] = df[f].str.strip().str.upper()
+        return df
+    if kind == 'to_numeric_clean':
+        df[f] = pd.to_numeric(
+            df[f].astype(str).str.replace('¥', '', regex=False).str.replace(',', '', regex=False),
+            errors='coerce')
+        return df
+    raise ValueError('未知预处理操作：' + str(kind))
+
+
+def prep_expected(spec):
+    df = _read(PREP_SRC[spec['table']])
+    for o in spec.get('ops', []):
+        df = _prep_apply(df, o)
+    return df
+
+
+def _prep_code(o):
+    kind = o['kind']
+    f = o.get('field', '')
+    if kind == 'dedup':
+        return ['df = df.drop_duplicates()']
+    if kind == 'dropna':
+        return ["df = df.dropna(subset=['%s'])" % f]
+    if kind == 'fillna_mean':
+        return ["df['%s'] = df['%s'].fillna(df['%s'].mean().round(2))" % (f, f, f)]
+    if kind == 'fillna_value':
+        return ["df['%s'] = df['%s'].fillna(%s)" % (f, f, o.get('value'))]
+    if kind == 'fillna_group':
+        g = o['group']
+        return ["df['%s'] = df['%s'].fillna(df.groupby('%s')['%s'].transform('mean').round(2))" % (f, f, g, f)]
+    if kind == 'sort_top':
+        return ["df = df.sort_values('%s', ascending=False).head(%d).reset_index(drop=True)"
+                % (f, int(o['n']))]
+    if kind == 'filter':
+        return ["df = df[df['%s'] %s %s]" % (f, o['cmp'], o['value'])]
+    if kind == 'filter_sort':
+        return ["df = df[df['%s'] %s %s]" % (f, o['cmp'], o['value']),
+                "df = df.sort_values('%s', ascending=False).head(%d).reset_index(drop=True)"
+                % (o['sort'], int(o['n']))]
+    if kind == 'new_col':
+        opstr = '*' if o.get('how') == 'mul' else '-'
+        return ["df['%s'] = (df['%s'] %s df['%s']).round(2)" % (o['name'], o['a'], opstr, o['b'])]
+    if kind == 'rename':
+        return ["df = df.rename(columns={'%s': '%s'})" % (f, o['to'])]
+    if kind == 'normalize':
+        return ["df['%s'] = ((df['%s'] - df['%s'].min()) / (df['%s'].max() - df['%s'].min())).round(4)"
+                % (o['name'], f, f, f, f)]
+    if kind == 'standardize':
+        return ["df['%s'] = ((df['%s'] - df['%s'].mean()) / df['%s'].std()).round(4)"
+                % (o['name'], f, f, f)]
+    if kind == 'cut':
+        bins = ', '.join(str(b) for b in o['bins'])
+        labels = ', '.join("'%s'" % x for x in o['labels'])
+        return ["df['%s'] = pd.cut(df['%s'], bins=[%s], labels=[%s])" % (o['name'], f, bins, labels)]
+    if kind == 'map_values':
+        pairs = ', '.join("'%s': %s" % (k, v) for k, v in o['mapping'].items())
+        return ["df['%s'] = df['%s'].map({%s})" % (f, f, pairs)]
+    if kind == 'get_dummies':
+        return ["df = pd.get_dummies(df, columns=['%s'])" % f]
+    if kind == 'str_strip':
+        return ["df['%s'] = df['%s'].str.strip()" % (f, f)]
+    if kind == 'str_upper':
+        return ["df['%s'] = df['%s'].str.strip().str.upper()" % (f, f)]
+    if kind == 'to_numeric_clean':
+        return ["df['%s'] = pd.to_numeric(df['%s'].astype(str).str.replace('¥', '', regex=False)"
+                ".str.replace(',', '', regex=False), errors='coerce')" % (f, f)]
+    raise ValueError('未知预处理操作：' + str(kind))
+
+
+def prep_solution(spec):
+    L = ['import pandas as pd', '']
+    L.append("df = pd.read_csv('data/chartsource/%s')" % PREP_SRC[spec['table']])
+    L.append('')
+    for o in spec.get('ops', []):
+        L += _prep_code(o)
+    L.append('')
+    L.append('result = df')
+    return '\n'.join(L) + '\n'
+
+
+def prep_apis(spec):
+    L = []
+    for o in spec.get('ops', []):
+        k = o['kind']
+        if k == 'dedup':
+            L.append('drop_duplicates')
+        elif k == 'dropna':
+            L.append('dropna')
+        elif k == 'fillna_mean':
+            L += ['fillna', 'mean']
+        elif k == 'fillna_value':
+            L.append('fillna')
+        elif k == 'fillna_group':
+            L += ['fillna', 'groupby', 'transform']
+        elif k in ('sort_top', 'filter_sort'):
+            L += ['sort_values', 'head', 'reset_index']
+        elif k == 'new_col':
+            L.append('round')
+        elif k == 'rename':
+            L.append('rename')
+        elif k == 'normalize':
+            L += ['min', 'max']
+        elif k == 'standardize':
+            L += ['mean', 'std']
+        elif k == 'cut':
+            L.append('cut')
+        elif k == 'map_values':
+            L.append('map')
+        elif k == 'get_dummies':
+            L.append('get_dummies')
+        elif k == 'str_strip':
+            L.append('str.strip')
+        elif k == 'str_upper':
+            L.append('str.upper')
+        elif k == 'to_numeric_clean':
+            L += ['str.replace', 'to_numeric']
+    seen, out = set(), []
+    for t in L:
+        if t not in seen:
+            seen.add(t)
+            out.append(t)
+    return out[:9]
+
+
+# ---------------------------------------------------------------- 全流程（flow）
+# 读入 → 按规则清洗 → 聚合 → 画图；难度越高清洗规则越多、图表越复杂。
+
+def run_flow(spec):
+    df = clean_expected({'table': spec['table'], 'rules': spec.get('rules')}).copy()
+    df = _filter(df, spec.get('filter'))
+    df = _maybe_join(df, spec)
+    dim = spec['dims'][0]
+    m = spec['measure']
+    agg = spec.get('agg', 'sum')
+    g = df.groupby(dim, as_index=False)[m].agg(agg)
+    g = g.dropna(subset=[m]).sort_values(m, ascending=False)
+    if spec.get('topN'):
+        g = g.head(int(spec['topN']))
+    result = g.round(2).reset_index(drop=True).rename(columns={m: '值'})
+    ctype = spec.get('chartType') or 'bar'
+    if ctype == 'pie':
+        chart = {'type': 'pie', 'data': [{'name': str(r[dim]), 'value': _round(r['值'], 2)}
+                                         for _, r in result.iterrows()]}
+    else:
+        chart = {'type': ctype, 'x': result[dim].astype(str).tolist(),
+                 'series': [{'name': '值', 'data': result['值'].round(2).tolist()}]}
+    return result, chart
+
+
+def flow_solution(spec):
+    L = ['import pandas as pd', '']
+    L += _read_lines(spec['table'])
+    L.append('')
+    seen_lines = set()
+    for rule in _rules_of(spec['table'], spec.get('rules')):
+        L.append('# ' + rule['text'])
+        for ln in rule['code']:
+            if ln in seen_lines:
+                continue
+            seen_lines.add(ln)
+            L.append(ln)
+    L.append('')
+    L += _filter_line(spec)
+    L += _join_lines(spec)
+    dim = spec['dims'][0]
+    m = spec['measure']
+    agg = spec.get('agg', 'sum')
+    topN = spec.get('topN')
+    L.append("g = df.groupby('%s', as_index=False)['%s'].%s()" % (dim, m, agg))
+    L.append("g = g.dropna(subset=['%s']).sort_values('%s', ascending=False)" % (m, m))
+    if topN:
+        L.append("result = g.head(%d).round(2).reset_index(drop=True).rename(columns={'%s': '值'})"
+                 % (int(topN), m))
+    else:
+        L.append("result = g.round(2).reset_index(drop=True).rename(columns={'%s': '值'})" % m)
+    ctype = spec.get('chartType') or 'bar'
+    if spec.get('lib') == 'pyecharts':
+        cls = {'bar': 'Bar', 'pie': 'Pie'}[ctype]
+        L.append('from pyecharts.charts import %s' % cls)
+        L.append('chart = %s()' % cls)
+        if ctype == 'pie':
+            L.append("chart.add('', [(str(n), round(float(v), 2)) "
+                     "for n, v in zip(result['%s'], result['值'])])" % dim)
+        else:
+            L.append("chart.add_xaxis(result['%s'].astype(str).tolist())" % dim)
+            L.append("chart.add_yaxis('值', result['值'].round(2).tolist())")
+            if spec.get('extra') == 'zoom':
+                L.append('from pyecharts import options as opts')
+                L.append("chart.set_global_opts(datazoom_opts=[opts.DataZoomOpts(type_='slider', xaxis_index=[0]), "
+                         "opts.DataZoomOpts(type_='inside', xaxis_index=[0])])")
+    elif _html_solution(spec) is not None:
+        # ECharts 题：可视化写在 index.html 里，Python 只负责产出 result
+        return '\n'.join(L) + '\n'
+    else:
+        L.append('option = {')
+        if ctype == 'pie':
+            L.append("    'series': [{'type': 'pie', 'data': [{'name': str(n), 'value': v}")
+            L.append("               for n, v in zip(result['%s'], result['值'])]}]," % dim)
+        else:
+            L.append("    'xAxis': {'type': 'category', 'data': result['%s'].astype(str).tolist()}," % dim)
+            L.append("    'yAxis': {'type': 'value'},")
+            L.append("    'series': [{'type': '%s', 'name': '值', 'data': result['值'].round(2).tolist()}]," % ctype)
+            if spec.get('extra') == 'zoom':
+                L.append("    'dataZoom': [{'type': 'slider'}, {'type': 'inside'}],")
+        L.append('}')
+    return '\n'.join(L) + '\n'
+
+
+def flow_apis(spec):
+    L = []
+    for rule in _rules_of(spec['table'], spec.get('rules')):
+        for a in rule['apis']:
+            if a not in L:
+                L.append(a)
+    L += ['groupby', 'sort_values']
+    if spec.get('topN'):
+        L.append('head')
+    if spec.get('join'):
+        L.append('merge')
+    L.append('round')
+    ctype = spec.get('chartType') or 'bar'
+    if spec.get('lib') == 'pyecharts':
+        L.append({'bar': 'Bar', 'pie': 'Pie'}[ctype])
+        if ctype == 'pie':
+            L.append('add')
+        else:
+            L += ['add_xaxis', 'add_yaxis']
+    else:
+        L += ['echarts.init', 'setOption']
+    seen, out = set(), []
+    for t in L:
+        if t not in seen:
+            seen.add(t)
+            out.append(t)
+    return out[:9]
+
+
 EXECUTORS = {
     'trend': run_trend,
     'compare': run_compare,
@@ -572,6 +907,7 @@ EXECUTORS = {
     'join': run_join,
     'relation': run_relation,
     'quick': run_quick,
+    'flow': run_flow,
 }
 
 
@@ -822,6 +1158,40 @@ STEP_WHYS = [
     (r"^result = counts\.head\((\d+)\)$",
      "取前 %s 个类别作为交付结果"),
 
+    # ---- 数据预处理（prep）
+    (r"^df\['(.+?)'\] = df\['\1'\]\.fillna\(df\['\1'\]\.mean\(\)\.round\(2\)\)$",
+     lambda m: "「%s」的缺失值用该列平均值填充，保留 2 位小数" % m.group(1)),
+    (r"^df\['(.+?)'\] = df\['\1'\]\.fillna\(df\.groupby\('(.+?)'\)\['\1'\]\.transform\('mean'\)\.round\(2\)\)$",
+     lambda m: "「%s」的缺失值用同一「%s」的平均值填充（分组的均值按行广播回去）" % (m.group(1), m.group(2))),
+    (r"^df\['(.+?)'\] = df\['\1'\]\.fillna\((.+?)\)$",
+     lambda m: "「%s」的缺失值统一填充为 %s" % (m.group(1), m.group(2))),
+    (r"^df = df\.sort_values\('(.+?)', ascending=False\)\.head\((\d+)\)\.reset_index\(drop=True\)$",
+     "按「%s」降序排序取前 %s 行，并重置索引"),
+    (r"^df = df\[df\['(.+?)'\] (==|!=|>=|<=|>|<) (.+?)\]$",
+     lambda m: "条件筛选：只保留「%s」%s %s 的行" % (m.group(1), m.group(2), m.group(3))),
+    (r"^df\['(.+?)'\] = \(df\['(.+?)'\] ([+\-]) df\['(.+?)'\]\)\.round\(2\)$",
+     lambda m: "按行计算新列「%s」=「%s」%s「%s」，保留 2 位小数" % (m.group(1), m.group(2), m.group(3), m.group(4))),
+    (r"^df\['(.+?)'\] = \(df\['(.+?)'\] ([*/]) df\['(.+?)'\]\)\.round\(2\)$",
+     lambda m: "按行计算新列「%s」=「%s」%s「%s」，保留 2 位小数" % (m.group(1), m.group(2), m.group(3), m.group(4))),
+    (r"^df\['(.+?)'\] = \(\(df\['(.+?)'\] - df\['\2'\]\.min\(\)\) / \(df\['\2'\]\.max\(\) - df\['\2'\]\.min\(\)\)\)\.round\(4\)$",
+     lambda m: "min-max 归一化：把「%s」线性缩放到 0~1 区间，结果存进新列「%s」" % (m.group(2), m.group(1))),
+    (r"^df\['(.+?)'\] = \(\(df\['(.+?)'\] - df\['\2'\]\.mean\(\)\) / df\['\2'\]\.std\(\)\)\.round\(4\)$",
+     lambda m: "z-score 标准化：把「%s」减去均值再除以标准差，结果存进新列「%s」" % (m.group(2), m.group(1))),
+    (r"^df\['(.+?)'\] = pd\.cut\(df\['(.+?)'\], bins=\[(.+?)\], labels=\[(.+?)\]\)$",
+     lambda m: "按区间 [%s] 把「%s」分箱，标签为 [%s]，结果存进新列「%s」" % (m.group(3), m.group(2), m.group(4), m.group(1))),
+    (r"^df\['(.+?)'\] = df\['\1'\]\.map\(\{(.+?)\}\)$",
+     lambda m: "类别映射：把「%s」的取值映射成数字 %s" % (m.group(1), m.group(2))),
+    (r"^df = pd\.get_dummies\(df, columns=\['(.+?)'\]\)$",
+     lambda m: "独热编码：把「%s」展开成若干 0/1 列，得到建模可用的数值表" % m.group(1)),
+    (r"^df\['(.+?)'\] = df\['\1'\]\.str\.strip\(\)$",
+     lambda m: "「%s」去掉首尾空格" % m.group(1)),
+    (r"^df\['(.+?)'\] = df\['\1'\]\.str\.strip\(\)\.str\.upper\(\)$",
+     lambda m: "「%s」去掉首尾空格后统一大写" % m.group(1)),
+    (r"^df\['(.+?)'\] = pd\.to_numeric\(df\['\1'\]\.astype\(str\)\.str\.replace\('¥'.*errors='coerce'\)$",
+     lambda m: "「%s」先去掉货币符号与千分位逗号，再转成数值" % m.group(1)),
+    (r"^result = g\.head\((\d+)\)\.round\(2\)\.reset_index\(drop=True\)\.rename\(columns=\{'(.+?)': '值'\}\)$",
+     "排序后取前 %s 名（TopN），保留 2 位小数并重置索引，指标列改名「值」"),
+
     # ---- 兜底
     (r"^result = df$",
      "清洗完成的整张表就是交付物，直接命名为 result"),
@@ -871,15 +1241,20 @@ def _clean_rule_whys(spec, lines):
 
 def build(spec):
     intent = spec.get('intent')
-    if intent == 'clean':
-        result = clean_expected(spec)
+    if intent in ('clean', 'prep'):
+        result = table_expected(spec)
         if result is None or len(result) == 0:
             raise ValueError('结果为空')
-        code = clean_solution(spec)
-        tokens = clean_apis(spec)
+        if intent == 'clean':
+            code = clean_solution(spec)
+            tokens = clean_apis(spec)
+        else:
+            code = prep_solution(spec)
+            tokens = prep_apis(spec)
         whys = {w['i']: w['why'] for w in _step_whys(code.split('\n'))}
-        for w in _clean_rule_whys(spec, code.split('\n')):
-            whys[w['i']] = w['why']
+        if intent == 'clean':
+            for w in _clean_rule_whys(spec, code.split('\n')):
+                whys[w['i']] = w['why']
         return {
             'columns': [str(c) for c in result.columns],
             'rows': [],
@@ -887,6 +1262,7 @@ def build(spec):
             'chart': None,
             'apis': tokens,
             'solution': code,
+            'html_solution': '',
             'exercise': _blank(code, tokens),
             'step_info': {'lines': [{'i': i, 'why': whys[i]} for i in sorted(whys)]},
         }
@@ -905,6 +1281,7 @@ def build(spec):
         'chart': _jsonable(chart),
         'apis': tokens,
         'solution': code,
+        'html_solution': _html_solution(spec) or '',
         'exercise': _blank(code, tokens),
         'step_info': {'lines': _step_whys(code.split('\n'))},
     }
@@ -951,9 +1328,19 @@ def _read_lines(table):
     return ["df = pd.concat([pd.read_csv(f) for f in [%s]], ignore_index=True)" % arr]
 
 
-def _clean_lines(table, cols):
+def _clean_lines(spec):
+    table = spec['table']
+    cols = _used_cols(spec)
     t = TIME_FIELD[table]
-    L = ["df['%s'] = pd.to_datetime(df['%s'].astype(str).str.replace('.', '-').str.replace('/', '-'))" % (t, t)]
+    if spec.get('raw'):
+        # 入门可视化：直接用原始表，只在按时间聚合时把日期转成日期时间
+        if spec.get('intent') == 'trend':
+            return ["df['%s'] = pd.to_datetime(df['%s'])" % (t, t)]
+        return []
+    if table in ('weather', 'ads', 'attendance'):
+        L = ["df['%s'] = pd.to_datetime(df['%s'])" % (t, t)]
+    else:
+        L = ["df['%s'] = pd.to_datetime(df['%s'].astype(str).str.replace('.', '-').str.replace('/', '-'))" % (t, t)]
     if table == 'weather':
         for c in ('降雨量', '风速'):
             if c in cols:
@@ -1005,10 +1392,16 @@ def _filter_line(spec):
     if not flt:
         return []
     col, op, val = flt['field'], flt['op'], flt['value']
+
+    def _lit(v):
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return str(v)
+        return "'%s'" % v
+
     if op == '==':
-        return ["df = df[df['%s'].astype(str).str.strip() == '%s']" % (col, val)]
+        return ["df = df[df['%s'] == %s]" % (col, _lit(val))]
     if op == '!=':
-        return ["df = df[df['%s'].astype(str).str.strip() != '%s']" % (col, val)]
+        return ["df = df[df['%s'] != %s]" % (col, _lit(val))]
     if op in ('>', '>='):
         return ["df = df[pd.to_numeric(df['%s'], errors='coerce') %s %s]" % (col, op, val)]
     return []
@@ -1042,6 +1435,8 @@ def _grain_line(spec):
 def _chart_type(spec):
     if spec['intent'] == 'quick':
         return spec.get('chartType') or ('pie' if spec.get('op') == 'count_pie' else 'bar')
+    if spec['intent'] == 'flow':
+        return spec.get('chartType') or 'bar'
     return {'trend': 'line', 'compare': 'bar', 'share': 'pie',
             'filter': 'bar', 'join': 'bar', 'relation': 'scatter'}[spec['intent']]
 
@@ -1066,7 +1461,7 @@ def quick_apis(spec):
         else:
             L += ['add_xaxis', 'add_yaxis']
     else:
-        L += ['tolist']
+        L += ['echarts.init', 'setOption']
     seen, out = set(), []
     for t in L:
         if t not in seen:
@@ -1078,6 +1473,10 @@ def quick_apis(spec):
 def apis(spec):
     if spec['intent'] == 'clean':
         return clean_apis(spec)
+    if spec['intent'] == 'prep':
+        return prep_apis(spec)
+    if spec['intent'] == 'flow':
+        return flow_apis(spec)
     if spec['intent'] == 'quick':
         return quick_apis(spec)
     intent = spec['intent']
@@ -1095,14 +1494,14 @@ def apis(spec):
         L += ['merge', 'groupby']
     else:
         L += ['dropna', 'corr']
-    if spec.get('filter'):
-        L.append('astype')
-    if spec.get('join'):
-        L.append('drop_duplicates')
-    if spec['table'] in ('ads', 'bookstore', 'attendance', 'trade'):
-        L.append('drop_duplicates')
-    if spec['table'] == 'bookstore':
-        L += ['str.replace', 'dropna']
+    if not spec.get('raw'):
+        # 入门可视化直接用原始表，不涉及清洗/编码 API
+        if spec.get('join'):
+            L.append('drop_duplicates')
+        if spec['table'] in ('ads', 'bookstore', 'attendance', 'trade'):
+            L.append('drop_duplicates')
+        if spec['table'] == 'bookstore':
+            L += ['str.replace', 'dropna']
     if spec.get('agg'):
         L.append(spec['agg'])
     if spec.get('lib') == 'pyecharts':
@@ -1110,7 +1509,11 @@ def apis(spec):
         if intent == 'relation':
             L.append('set_global_opts')
     else:
-        L += ['round', "'%s'" % _chart_type(spec)]
+        L.append('round')
+        if _html_solution(spec) is not None:
+            L += ['echarts.init', 'setOption']
+        else:
+            L.append("'%s'" % _chart_type(spec))
     seen, out = set(), []
     for t in L:
         if t not in seen:
@@ -1321,6 +1724,9 @@ def _quick_lines(spec):
         else:
             L.append("chart.add_xaxis(result['%s'].astype(str).tolist())" % dim)
             L.append("chart.add_yaxis('%s', result['%s'].round(2).tolist())" % (val, val))
+    elif _html_solution(spec) is not None:
+        # ECharts 题：可视化写在 index.html 里，Python 只负责产出 result
+        return L
     else:
         L.append('option = {')
         if ctype == 'pie':
@@ -1335,22 +1741,130 @@ def _quick_lines(spec):
     return L
 
 
+# ---------------------------------------------------------------- ECharts HTML 页（option 题交付 index.html）
+ECHARTS_CDN = 'https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js'
+
+
+def _html_js_option(spec):
+    """生成 JS 版 option 构建代码（数据取 window.RESULT / col()）；无模板返回 None。"""
+    intent = spec['intent']
+    if intent == 'relation':
+        return None
+    ctype = _chart_type(spec)
+    zoom = spec.get('extra') == 'zoom' and intent in ('trend', 'compare', 'filter', 'join', 'flow')
+    L = []
+    if ctype == 'pie':
+        L.append('const option = {')
+        L.append('  series: [{')
+        L.append("    type: 'pie',")
+        L.append('    data: rows.map(function(r) { return { name: String(r[0]), value: r[1] }; })')
+        L.append('  }]')
+        L.append('};')
+        return L
+    if intent == 'trend':
+        label = _grain_line(spec)[1]
+        xexpr = "col('%s').map(String)" % label
+    else:
+        xexpr = 'rows.map(function(r) { return String(r[0]); })'
+    L.append('const option = {')
+    L.append("  xAxis: { type: 'category', data: %s }," % xexpr)
+    L.append("  yAxis: { type: 'value' },")
+    if intent == 'trend':
+        label = _grain_line(spec)[1]
+        if spec.get('split'):
+            L.append("  series: cols.filter(function(c) { return c !== '%s'; }).map(function(c) {" % label)
+            L.append("    return { type: 'line', name: c, data: col(c) };")
+            L.append('  }),')
+        else:
+            L.append("  series: [{ type: 'line', name: '%s', data: col('值') }]," % spec['measure'])
+    elif intent == 'compare':
+        ms = spec['measures']
+        L.append('  series: [')
+        for i, m in enumerate(ms):
+            comma = ',' if i < len(ms) - 1 else ''
+            L.append("    { type: 'bar', name: '%s', data: col('%s') }%s" % (m['label'], m['label'], comma))
+        L.append('  ],')
+    elif intent in ('filter', 'join', 'flow'):
+        L.append("  series: [{ type: '%s', name: '值', data: col('值') }]," % ctype)
+    elif intent == 'quick':
+        if spec.get('op') == 'rename_top':
+            val = spec.get('newName')
+        elif spec.get('op') == 'filter_bar':
+            val = spec['measure']
+        else:
+            val = '数量'
+        L.append("  series: [{ type: '%s', name: '%s', data: col('%s') }]," % (ctype, val, val))
+    else:
+        return None
+    if zoom:
+        L.append("  dataZoom: [{ type: 'slider' }, { type: 'inside' }],")
+    L.append('};')
+    return L
+
+
+def _html_solution(spec):
+    """把 option 写成标准 index.html（ECharts 题）；pyecharts / 散点 / 表格题返回 None。"""
+    if spec['intent'] in ('clean', 'prep'):
+        return None
+    if spec.get('lib') == 'pyecharts':
+        return None
+    opt_lines = _html_js_option(spec)
+    if not opt_lines:
+        return None
+    L = [
+        '<!DOCTYPE html>',
+        '<html lang="zh-CN">',
+        '<head>',
+        '  <meta charset="UTF-8">',
+        '  <title>图表</title>',
+        '  <script src="%s"></script>' % ECHARTS_CDN,
+        '</head>',
+        '<body>',
+        '  <div id="chart" style="width: 800px; height: 480px;"></div>',
+        '  <script>',
+        '    // Python 侧交付的 result 已注入为 window.RESULT：{ columns: [...], rows: [[...], ...] }',
+        '    const cols = window.RESULT.columns;',
+        '    const rows = window.RESULT.rows;',
+        '    const col = (name) => rows.map((r) => r[cols.indexOf(name)]);',
+        '',
+        "    const chart = echarts.init(document.getElementById('chart'));",
+    ]
+    L += ['    ' + ln for ln in opt_lines]
+    L += [
+        '    chart.setOption(option);',
+        "    window.addEventListener('resize', () => chart.resize());",
+        '  </script>',
+        '</body>',
+        '</html>',
+        '',
+    ]
+    return '\n'.join(L) + '\n'
+
+
 def solution(spec):
     if spec['intent'] == 'clean':
         return clean_solution(spec)
+    if spec['intent'] == 'prep':
+        return prep_solution(spec)
+    if spec['intent'] == 'flow':
+        return flow_solution(spec)
     if spec['intent'] == 'quick':
         return '\n'.join(_quick_lines(spec)) + '\n'
     L = ['import pandas as pd', '']
     L += _read_lines(spec['table'])
-    L += _clean_lines(spec['table'], _used_cols(spec))
-    L += _measure_lines(spec)
+    cl = _clean_lines(spec)
+    L += cl
+    for ln in _measure_lines(spec):
+        if ln not in cl:
+            L.append(ln)
     L += _filter_line(spec)
     L += _join_lines(spec)
     L.append('')
     L += _agg_lines(spec)
     if spec.get('lib') == 'pyecharts':
         L += _pyecharts_lines(spec)
-    else:
+    elif _html_solution(spec) is None:
+        # 散点等没有 HTML 模板的题型仍用 Python 交付 option
         L += _option_lines(spec)
     return '\n'.join(L) + '\n'
 
