@@ -1086,6 +1086,13 @@ def _mpl_add_hist(fig, args, kwargs):
     labels = ["%.2f~%.2f" % (edges[i], edges[i + 1]) for i in range(len(counts))]
     entry = {"kind": "bar", "x": labels, "y": counts.tolist()}
     entry.update(_mpl_style(kwargs))
+    # matplotlib 直方图默认柱子紧贴；ECharts 柱间默认留 30% 空隙，这里显式设 0，
+    # 传了 rwidth 时按 rwidth 换算空隙
+    rw = kwargs.get("rwidth")
+    if isinstance(rw, (int, float)) and 0 < rw <= 1:
+        entry["barCategoryGap"] = "%d%%" % round((1 - rw) * 100)
+    else:
+        entry["barCategoryGap"] = "0%"
     fig.series.append(entry)
     return entry
 
@@ -1525,6 +1532,8 @@ def _mpl_fig_to_option_raw(fig):
             item["stack"] = s.get("stack")
         if s.get("areaStyle"):
             item["areaStyle"] = s.get("areaStyle")
+        if s.get("barCategoryGap") is not None:
+            item["barCategoryGap"] = s.get("barCategoryGap")
         series.append(item)
     opt = {"series": series}
     if title:

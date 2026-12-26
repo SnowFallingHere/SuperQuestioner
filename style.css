@@ -3593,7 +3593,7 @@ body.dt-open .container { max-width: 1360px; }
 /* 补全弹窗 */
 .dt-complete {
   position: fixed; z-index: 1200;
-  min-width: 220px; max-width: 340px; max-height: 208px; overflow: auto;
+  min-width: 220px; max-width: 340px; max-height: 260px; overflow: auto;
   padding: 4px; background: var(--card-bg);
   border: 1px solid var(--border); border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
@@ -3612,10 +3612,11 @@ body.dt-open .container { max-width: 1360px; }
 }
 .dt-comp-item.active .dt-comp-type { color: var(--primary-deep); }
 [data-theme="dark"] .dt-comp-item.active .dt-comp-type { color: var(--primary-light); }
-/* plt 参数补全提示：函数签名 / 当前参数要求 / 可用变量与 dtype */
+/* 参数补全提示：完整签名（当前参数高亮） / 当前参数要求 / 全部可用变量与 dtype；内容多时在提示区内滚动 */
 .dt-comp-hint {
   position: sticky; top: 0; z-index: 1;
   margin: -4px -4px 4px; padding: 6px 8px;
+  max-height: 96px; overflow-y: auto;
   background: var(--surface-2);
   border-bottom: 1px solid var(--border-soft);
   border-radius: 6px 6px 0 0;
@@ -3626,6 +3627,8 @@ body.dt-open .container { max-width: 1360px; }
 .dt-comp-hint .dt-comp-arg { color: var(--primary-deep); }
 [data-theme="dark"] .dt-comp-hint .dt-comp-arg { color: var(--primary-light); }
 .dt-comp-hint .dt-comp-vars { color: var(--text-tertiary); }
+.dt-comp-hint .dt-comp-cur { font-weight: 700; text-decoration: underline; color: var(--primary-deep); }
+[data-theme="dark"] .dt-comp-hint .dt-comp-cur { color: var(--primary-light); }
 
 /* 变量面板 */
 .dt-vars { display: flex; flex-wrap: wrap; gap: 6px; }

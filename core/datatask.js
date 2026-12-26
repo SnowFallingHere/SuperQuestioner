@@ -603,7 +603,7 @@
   var NP_STATIC = ['abs', 'arange', 'array', 'ceil', 'clip', 'concatenate', 'floor',
     'linspace', 'max', 'mean', 'median', 'min', 'percentile', 'round', 'sqrt', 'std',
     'sum', 'unique', 'where'];
-  var KEYWORDS = ['for', 'in', 'if', 'elif', 'else', 'while', 'def', 'return', 'import',
+  var KEYWORDS = ['for', 'in', 'if', 'elif', 'else', 'while', 'def', 'class', 'return', 'import',
     'from', 'as', 'with', 'try', 'except', 'None', 'True', 'False', 'and', 'or', 'not',
     'len', 'range', 'print'];
   // Python 内置类型与常用内建函数，作为 word 补全候选
@@ -826,6 +826,35 @@
       expr: expr, fn: fn, sig: spec.sig, spec: spec, argName: argName, required: required,
       argIndex: argIndex
     };
+  }
+
+  // 文件读写类参数 / 函数：只有这些位置的字符串才弹数据表路径补全
+  var FILE_ARG_NAMES = /^(filepath|path|file|path_or_buf|io|src|dst)$/;
+  var FILE_FN_NAMES = ['read_csv', 'read_json', 'read_excel', 'read_table', 'read_pickle',
+    'read_html', 'read_fwf', 'read_parquet', 'to_csv', 'to_json', 'to_excel', 'to_pickle',
+    'savefig', 'loadtxt', 'savetxt', 'genfromtxt', 'open'];
+
+  function callWantsFilePath(value, pos) {
+    var qcall = pltCallContext(value, pos);
+    if (qcall) {
+      if (FILE_ARG_NAMES.test(qcall.argName || '')) return true;
+      return FILE_FN_NAMES.indexOf(qcall.fn) >= 0;
+    }
+    // 不在参数表里的函数（如 plt.savefig / open）：取未闭合 ( 前的函数名
+    var before = String(value || '').slice(0, pos);
+    var depth = 0;
+    var openIdx = -1;
+    for (var i = before.length - 1; i >= 0; i--) {
+      var c = before.charAt(i);
+      if (c === ')') depth++;
+      else if (c === '(') {
+        if (depth === 0) { openIdx = i; break; }
+        depth--;
+      }
+    }
+    if (openIdx < 0) return false;
+    var hm = before.slice(0, openIdx).match(/([A-Za-z_]\w*)\s*$/);
+    return !!(hm && FILE_FN_NAMES.indexOf(hm[1]) >= 0);
   }
 
   function startsWithCI(text, prefix) {
@@ -1150,13 +1179,9 @@
           };
         }
       }
-      // 只有读/写文件类参数（pd.read_csv(" / df.to_csv(' 等）才弹数据表路径；
-      // plt.plot(..., marker=' 这类字符串参数不弹
-      var qcall = pltCallContext(value, pos);
-      if (qcall) {
-        var fpathLike = /^(filepath|path|file)$/.test(qcall.argName || '');
-        if (!fpathLike) return null;
-      }
+      // 只有文件读写类参数（pd.read_csv(" / df.to_csv(' / plt.savefig(' 等）才弹数据表路径；
+      // 其它字符串（df['城市'] == 'A'、marker='、dict 的值…）一律不弹
+      if (!callWantsFilePath(value, pos)) return null;
       return { kind: 'path', prefix: typed, quote: quote, start: lsi + qStartInLine + 1, end: pos };
     }
 
@@ -1196,7 +1221,10 @@
     }
     if (ctx.kind === 'html-member') {
       (HTML_MEMBER_MAP[ctx.varName] || []).forEach(function(m) {
-        if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'api' });
+        if (startsWithCI(m, ctx.prefix)) {
+          var noParen = ctx.varName === 'option' || m === 'RESULT';
+          items.push({ label: m, insert: m, type: 'api', paren: !noParen });
+        }
       });
       return items;
     }
@@ -1238,12 +1266,12 @@
           var d = apiRank(a) - apiRank(b);
           return d !== 0 ? d : a.localeCompare(b);
         });
-        mods.forEach(function(m) { items.push({ label: m, insert: m, type: 'api' }); });
+        mods.forEach(function(m) { items.push({ label: m, insert: m, type: 'api', paren: true }); });
         return items;
       }
       if (MODULE_STATIC[ctx.varName]) {
         MODULE_STATIC[ctx.varName].forEach(function(m) {
-          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'api' });
+          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'api', paren: true });
         });
         return items;
       }
@@ -1254,7 +1282,7 @@
       };
       if (BUILTIN_TYPE_MAP[ctx.varName]) {
         methodListFor(BUILTIN_TYPE_MAP[ctx.varName]).forEach(function(m) {
-          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn' });
+          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn', paren: true });
         });
         return items;
       }
@@ -1268,7 +1296,7 @@
           });
         }
         methodListFor(v.type).forEach(function(m) {
-          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn' });
+          if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn', paren: true });
         });
       }
       return items;
@@ -1284,7 +1312,7 @@
       // 在 plt.plot(...) / df.merge(...) 等参数里：表本身（df）和它的列（df['列名'] + dtype）都作为候选
       if (inCall && vt === 'DataFrame') {
         seenVar[vv.name] = 1;
-        if (startsWithCI(vv.name, ctx.prefix)) {
+        if (startsWithCI(vv.name, ctx.prefix) && vv.name !== ctx.prefix) {
           items.push({ label: vv.name, insert: vv.name, type: 'DataFrame' });
         }
         var vdt = vv.dtypes || {};
@@ -1296,21 +1324,22 @@
         });
         continue;
       }
-      if (startsWithCI(vv.name, ctx.prefix)) {
+      if (startsWithCI(vv.name, ctx.prefix) && vv.name !== ctx.prefix) {
         seenVar[vv.name] = 1;
         var tag = completionTypeTag(vv.type);
         if (inCall && (vt === 'ndarray' || vt === 'Series') && vv.dtype) tag = String(vv.dtype);
         items.push({ label: vv.name, insert: vv.name, type: tag });
       }
     }
-    // 编辑器里已经定义（包括函数内部/参数）但尚未运行的变量也进入补全候选
+    // 只扫描光标之前已写完的定义（当前行只看到光标之前），避免新名字还没定义就被当成候选
     var editorCode = $('dt-code') ? $('dt-code').value : '';
-    scanEditorVarInfos(editorCode).forEach(function(v) {
+    var scanUpTo = (typeof ctx.end === 'number') ? ctx.end : editorCode.length;
+    scanEditorVarInfos(editorCode.slice(0, scanUpTo)).forEach(function(v) {
       if (seenVar[v.name]) return;
       if (inCall && (v.type === 'function' || v.type === 'module')) return;
       if (inCall && v.type === 'DataFrame' && v.columns && v.columns.length) {
         seenVar[v.name] = 1;
-        if (startsWithCI(v.name, ctx.prefix)) {
+        if (startsWithCI(v.name, ctx.prefix) && v.name !== ctx.prefix) {
           items.push({ label: v.name, insert: v.name, type: 'DataFrame' });
         }
         v.columns.forEach(function(c) {
@@ -1321,9 +1350,9 @@
         });
         return;
       }
-      if (startsWithCI(v.name, ctx.prefix)) {
+      if (startsWithCI(v.name, ctx.prefix) && v.name !== ctx.prefix) {
         seenVar[v.name] = 1;
-        items.push({ label: v.name, insert: v.name, type: completionTypeTag(v.type) });
+        items.push({ label: v.name, insert: v.name, type: completionTypeTag(v.type), paren: v.type === 'function' || v.type === 'class' });
       }
     });
     // 绘图函数参数里：补全该函数的关键字参数名（marker= / color= / label= …）
@@ -1331,7 +1360,7 @@
       var cspec = ctx.call.spec || PLT_CALL_SPECS[ctx.call.fn];
       if (cspec && cspec.kw) {
         Object.keys(cspec.kw).forEach(function(k) {
-          if (startsWithCI(k, ctx.prefix)) {
+          if (startsWithCI(k, ctx.prefix) && k !== ctx.prefix) {
             items.push({ label: k, insert: k + '=', type: 'kw' });
           }
         });
@@ -1339,13 +1368,17 @@
     }
     if (!inCall) {
       ['pd', 'np'].forEach(function(m) {
-        if (!seenVar[m] && startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'module' });
+        if (!seenVar[m] && startsWithCI(m, ctx.prefix) && m !== ctx.prefix) items.push({ label: m, insert: m, type: 'module' });
       });
       KEYWORDS.forEach(function(k) {
-        if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'kw' });
+        if (ctx.prefix && startsWithCI(k, ctx.prefix) && k !== ctx.prefix) {
+          items.push({ label: k, insert: k, type: 'kw', paren: /^(len|range|print)$/.test(k) });
+        }
       });
       BUILTINS.forEach(function(k) {
-        if (ctx.prefix && startsWithCI(k, ctx.prefix)) items.push({ label: k, insert: k, type: 'type' });
+        if (ctx.prefix && startsWithCI(k, ctx.prefix) && k !== ctx.prefix) {
+          items.push({ label: k, insert: k, type: 'type', paren: true });
+        }
       });
     }
     return items;
@@ -1375,8 +1408,8 @@
     };
   }
 
-  function callCandidateVars() {
-    // 参数补全提示里的“可用变量 + dtype”：df['销量'] int64 · arr int64 · sales list
+  function callCandidateVars(upTo) {
+    // 参数补全提示里的“可用变量 + dtype”：df DataFrame · df['销量'] int64 · arr int64 · sales list（全部列出，不截断）
     var out = [];
     var seen = {};
     function push(s) {
@@ -1390,6 +1423,7 @@
       if (!v || !v.name) return;
       names[v.name] = 1;
       var t = String(v.type || '');
+      if (t === 'module' || t === 'function') return;
       if (t === 'DataFrame') {
         push(v.name + ' DataFrame');
         var dts = v.dtypes || {};
@@ -1403,6 +1437,7 @@
       if (t === 'int' || t === 'float' || t === 'str' || t === 'bool') { push(v.name + ' ' + t); }
     });
     var editorCode = $('dt-code') ? $('dt-code').value : '';
+    if (typeof upTo === 'number' && upTo >= 0) editorCode = editorCode.slice(0, upTo);
     scanEditorVarInfos(editorCode).forEach(function(v) {
       if (!v || !v.name || names[v.name]) return;
       var t = String(v.type || '');
@@ -1413,10 +1448,22 @@
       }
       if (t) push(v.name + ' ' + t);
     });
-    return out.slice(0, 8).join(' · ');
+    return out;
   }
 
-  // plt 绘图函数参数补全提示：函数签名 / 当前参数要求 / 可用变量与 dtype
+  // 由参数表拼出完整签名（位置参数 + 全部关键字参数，不省略）
+  function sigParamNames(spec) {
+    var names = [];
+    (spec.pos || []).forEach(function(p) {
+      if (p && p.name && names.indexOf(p.name) < 0) names.push(p.name);
+    });
+    Object.keys(spec.kw || {}).forEach(function(k) {
+      if (names.indexOf(k) < 0) names.push(k);
+    });
+    return names;
+  }
+
+  // plt / pandas / numpy 参数补全提示：完整签名（当前参数高亮） / 当前参数要求 / 全部可用变量与 dtype
   function compCallHintHtml(ctx) {
     if (!ctx) return '';
     if (ctx.kind === 'echarts-key') {
@@ -1428,12 +1475,21 @@
     if (!ctx.call) return '';
     var call = ctx.call;
     var lines = [];
-    lines.push('<div class="dt-comp-sig">' + esc(call.expr + call.sig) + '</div>');
-    if (call.argName) {
-      lines.push('<div class="dt-comp-arg">arg ' + esc(call.argName) + ': ' + esc(call.required || 'any') + '</div>');
+    var params = sigParamNames(call.spec || {});
+    if (!params.length && call.sig) {
+      lines.push('<div class="dt-comp-sig">' + esc(call.expr + call.sig) + '</div>');
+    } else {
+      var sigHtml = params.map(function(nm) {
+        return nm === call.argName ? '<b class="dt-comp-cur">' + esc(nm) + '</b>' : esc(nm);
+      }).join(', ');
+      lines.push('<div class="dt-comp-sig">' + esc(call.expr) + '(' + sigHtml + ')</div>');
     }
-    var varsTxt = callCandidateVars();
-    if (varsTxt) lines.push('<div class="dt-comp-vars">' + esc(varsTxt) + '</div>');
+    if (call.argName) {
+      lines.push('<div class="dt-comp-arg">arg <b class="dt-comp-cur">' + esc(call.argName) +
+        '</b>: ' + esc(call.required || 'any') + '</div>');
+    }
+    var cand = callCandidateVars(typeof ctx.end === 'number' ? ctx.end : undefined);
+    if (cand.length) lines.push('<div class="dt-comp-vars">' + esc(cand.join(' · ')) + '</div>');
     return '<div class="dt-comp-hint">' + lines.join('') + '</div>';
   }
 
@@ -1457,7 +1513,7 @@
     var p = caretPoint(ta, ctx.end);
     var maxX = (window.innerWidth || 600) - 240;
     box.style.left = Math.max(8, Math.min(p.x, maxX)) + 'px';
-    var boxH = 208;
+    var boxH = 260;
     var top = p.y;
     if (top + boxH > (window.innerHeight || 800) - 8) {
       top = Math.max(8, p.y - boxH - 26);
@@ -1498,6 +1554,12 @@
     if (ctx.kind === 'path' || ctx.kind === 'column') {
       if (ta.value.charAt(ctx.end) !== ctx.quote) text += ctx.quote;
     }
+    // 函数/方法自动补全括号，光标落在括号里
+    var caretPos = -1;
+    if (item.paren) {
+      text += '()';
+      caretPos = ctx.start + text.length - 1;
+    }
     // 使用 textarea 原生 setRangeText，保留浏览器自身的撤销栈与光标行为
     DT.suppressComp = true;
     ta.setRangeText(text, ctx.start, ctx.end, 'end');
@@ -1505,6 +1567,9 @@
     DT.suppressComp = false;
     hideComplete();
     ta.focus();
+    if (caretPos >= 0) {
+      ta.selectionStart = ta.selectionEnd = caretPos;
+    }
   }
 
   function maybeComplete(force) {
