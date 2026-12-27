@@ -565,6 +565,7 @@
   var DICT_METHODS = ['clear', 'copy', 'get', 'items', 'keys', 'pop', 'setdefault', 'update', 'values'];
   var STR_METHODS = ['capitalize', 'count', 'endswith', 'find', 'format', 'join', 'lower', 'replace', 'split', 'startswith', 'strip', 'title', 'upper', 'zfill'];
   var NP_METHODS = ['astype', 'copy', 'dtype', 'flatten', 'max', 'mean', 'min', 'ndim', 'reshape', 'round', 'shape', 'size', 'sort', 'std', 'sum', 'tolist', 'transpose'];
+  var SERIES_METHODS = DF_METHODS.concat(['str', 'dt']);
   var MODULE_STATIC = {
     plt: ['figure', 'plot', 'bar', 'barh', 'scatter', 'pie', 'hist', 'boxplot', 'imshow',
       'subplot', 'subplots', 'subplot2grid', 'title', 'xlabel', 'ylabel', 'legend',
@@ -590,6 +591,7 @@
   function methodListFor(type) {
     var t = String(type || '').toLowerCase();
     if (isPyechartsType(t)) return PYE_CHART_METHODS;
+    if (t === 'series') return SERIES_METHODS;
     if (t === 'list' || t === 'tuple') return LIST_METHODS;
     if (t === 'dict') return DICT_METHODS;
     if (t === 'str') return STR_METHODS;
@@ -604,6 +606,7 @@
   function isAttrMember(type, name) {
     var t = String(type || '').toLowerCase();
     if (isPyechartsType(t)) return !!PYE_CHART_ATTRS[name];
+    if (t === 'series') return !!DF_ATTRS[name] || name === 'str' || name === 'dt';
     if (t === 'ndarray' || t === 'array') return !!NP_ATTRS[name];
     if (t === 'list' || t === 'tuple' || t === 'dict' || t === 'str') return false;
     return !!DF_ATTRS[name];
@@ -732,8 +735,8 @@
 
   // DataFrame / Series / 字符串方法的参数提示
   var OBJ_CALL_SPECS = {
-    groupby: { sig: '(by, as_index…)', pos: [{ name: 'by', type: 'str | list' }], kw: { as_index: 'bool', sort: 'bool' } },
-    sort_values: { sig: '(by, ascending…)', pos: [{ name: 'by', type: 'str | list' }], kw: { ascending: 'bool | list', inplace: 'bool' } },
+    groupby: { sig: '(by, as_index…)', pos: [{ name: 'by', type: 'str | list' }], kw: { by: 'str | list', as_index: 'bool', sort: 'bool' } },
+    sort_values: { sig: '(by, ascending…)', pos: [{ name: 'by', type: 'str | list' }], kw: { by: 'str | list', ascending: 'bool | list', inplace: 'bool' } },
     rename: { sig: '(columns, index, inplace…)', pos: [{ name: 'columns', type: 'dict' }], kw: { columns: 'dict', index: 'dict', inplace: 'bool' } },
     drop: { sig: '(columns, index, inplace…)', pos: [{ name: 'columns', type: 'str | list' }], kw: { columns: 'str | list', index: 'str | list', inplace: 'bool' } },
     fillna: { sig: '(value, method…)', pos: [{ name: 'value', type: 'scalar | dict' }], kw: { value: 'scalar | dict', method: 'str', inplace: 'bool' } },
@@ -919,6 +922,9 @@
 
   // 文件读写类参数 / 函数：只有这些位置的字符串才弹数据表路径补全
   var FILE_ARG_NAMES = /^(filepath|path|file|path_or_buf|io|src|dst)$/;
+  // 这些参数要的是列名（by= / columns= / subset= / on= …），候选直接用 '列名'
+  var COLUMN_ARG_NAMES = /^(by|columns|subset|on|left_on|right_on|values|index|value_vars|id_vars|keys|col|column)$/;
+  var DTYPE_TYPE_NAMES = ['str', 'int', 'float', 'bool', 'object', 'category'];
   var FILE_FN_NAMES = ['read_csv', 'read_json', 'read_excel', 'read_table', 'read_pickle',
     'read_html', 'read_fwf', 'read_parquet', 'to_csv', 'to_json', 'to_excel', 'to_pickle',
     'savefig', 'loadtxt', 'savetxt', 'genfromtxt', 'open'];
@@ -1070,6 +1076,170 @@
       if (arr[i].name === name) return arr[i].type === 'module';
     }
     return false;
+  }
+
+  function varTypeAt(name, pos) {
+    var runtime = findVar(name);
+    var code = $('dt-code') ? $('dt-code').value : '';
+    if (typeof pos === 'number') code = code.slice(0, pos);
+    var scanned = '';
+    var arr = scanEditorVarInfos(code);
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].name === name && arr[i].type) { scanned = arr[i].type; break; }
+    }
+    if (runtime && runtime.type && runtime.type !== 'var') return runtime.type;
+    return scanned;
+  }
+
+  // 从光标前反向截取成员访问的接收者表达式（支持 g['列']、a.b().c 这类链式）
+  function scanReceiverBack(line, end) {
+    var i = end - 1;
+    var depth = 0;
+    var quote = '';
+    while (i >= 0) {
+      var c = line.charAt(i);
+      if (quote) {
+        if (c === quote && line.charAt(i - 1) !== '\\') quote = '';
+        i--;
+        continue;
+      }
+      if (c === '"' || c === "'") { quote = c; i--; continue; }
+      if (c === ')' || c === ']') { depth++; i--; continue; }
+      if (c === '(' || c === '[') {
+        if (depth === 0) break;
+        depth--; i--; continue;
+      }
+      if (depth > 0) { i--; continue; }
+      if (/[A-Za-z0-9_\u4e00-\u9fa5.]/.test(c)) { i--; continue; }
+      break;
+    }
+    return line.slice(i + 1, end).trim();
+  }
+
+  // 读取从 start 开始的 (...) 或 [...] 分组，返回内部文本与结束位置
+  function readParenGroup(s, start) {
+    var open = s.charAt(start);
+    var close = open === '(' ? ')' : ']';
+    var depth = 0;
+    var quote = '';
+    for (var i = start; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (quote) {
+        if (c === quote && s.charAt(i - 1) !== '\\') quote = '';
+        continue;
+      }
+      if (c === '"' || c === "'") { quote = c; continue; }
+      if (c === open) depth++;
+      else if (c === close) {
+        depth--;
+        if (depth === 0) return { inner: s.slice(start + 1, i), next: i + 1 };
+      }
+    }
+    return null;
+  }
+
+  function typeAfterAttr(type, prop) {
+    var t = String(type || '');
+    if (prop === 'str') return 'str';
+    if (prop === 'dt') return 'datetime';
+    if (prop === 'T') return t;
+    if (prop === 'shape') return 'tuple';
+    if (prop === 'columns' || prop === 'index') return 'index';
+    if (prop === 'iloc' || prop === 'loc' || prop === 'at' || prop === 'iat') return 'indexer|' + t;
+    return t;
+  }
+
+  function typeAfterCall(type, prop, args) {
+    var t = String(type || '');
+    if (prop === 'tolist') return 'list';
+    if (prop === 'to_numpy' || prop === 'ravel' || prop === 'flatten') return 'ndarray';
+    if (prop === 'astype') return (t === 'DataFrame' || t === 'Series' || t === 'str') ? t : 'Series';
+    if (prop === 'str') return 'str';
+    if (prop === 'groupby' || prop === 'pivot_table' || prop === 'merge' || prop === 'join') return 'DataFrame';
+    if (t === 'str') return 'str';
+    return t || '';
+  }
+
+  // 推断成员接收者表达式类型：g['品类'].astype(str) → Series；g['品类'].str → str；...tolist() → list
+  function inferReceiverType(expr, pos) {
+    var s = String(expr || '').trim();
+    if (!s) return '';
+    var m = s.match(/^([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)/);
+    if (!m) return '';
+    var name = m[1];
+    var type = varTypeAt(name, pos);
+    var i = name.length;
+    while (i < s.length) {
+      var c = s.charAt(i);
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '[') {
+        var grp = readParenGroup(s, i);
+        if (!grp) break;
+        var inner = grp.inner;
+        if (type === 'DataFrame') {
+          type = (/['"]/.test(inner) && inner.indexOf(',') < 0) ? 'Series' : 'DataFrame';
+        } else if (type.indexOf('indexer|') === 0) {
+          var base = type.slice(8);
+          type = (inner.indexOf(',') >= 0 || inner.indexOf(':') >= 0) ? (base || 'DataFrame') : 'Series';
+        } else if (type === 'index') {
+          type = inner.indexOf(':') >= 0 ? 'index' : '';
+        } else if (type !== 'list' && type !== 'tuple' && type !== 'str') {
+          type = '';
+        }
+        i = grp.next;
+        continue;
+      }
+      if (c === '(') {
+        var grp2 = readParenGroup(s, i);
+        if (!grp2) break;
+        type = typeAfterCall('', name, grp2.inner);
+        i = grp2.next;
+        continue;
+      }
+      if (c === '.') {
+        i++;
+        while (i < s.length && /\s/.test(s.charAt(i))) i++;
+        var pm = s.slice(i).match(/^([A-Za-z_]\w*)/);
+        if (!pm) break;
+        var prop = pm[1];
+        i += prop.length;
+        var j = i;
+        while (j < s.length && /\s/.test(s.charAt(j))) j++;
+        if (s.charAt(j) === '(') {
+          var grp3 = readParenGroup(s, j);
+          if (!grp3) break;
+          type = typeAfterCall(type, prop, grp3.inner);
+          i = grp3.next;
+        } else {
+          type = typeAfterAttr(type, prop);
+        }
+        continue;
+      }
+      break;
+    }
+    return type;
+  }
+
+  // Python 编辑器的成员补全上下文：支持 g. / g['列']. / g['列'].astype(str). 等
+  function memberCompletionContext(line, pos) {
+    var lpos = line.length; // 光标在行内的相对位置（line 是行首到光标）
+    var wm = line.match(/([A-Za-z_]\w*)$/);
+    var prefix = wm ? wm[1] : '';
+    var dotIdx;
+    if (wm) {
+      dotIdx = lpos - prefix.length - 1;
+      if (dotIdx < 0 || line.charAt(dotIdx) !== '.') return null;
+    } else {
+      if (!line || line.charAt(lpos - 1) !== '.') return null;
+      dotIdx = lpos - 1;
+    }
+    var expr = scanReceiverBack(line, dotIdx);
+    if (!expr || /^[0-9]+$/.test(expr)) return null;
+    var bare = /^[A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*$/.test(expr) ? expr : '';
+    return {
+      kind: 'member', varName: bare, expr: expr, prefix: prefix,
+      start: pos - prefix.length, end: pos
+    };
   }
 
   function columnsOf(name) {
@@ -1379,16 +1549,22 @@
           };
         }
       }
+      // 列名参数（g.sort_values(by=' / df.drop(columns=[' …）的引号里补全列名
+      var qcall = pltCallContext(value, pos);
+      if (qcall && COLUMN_ARG_NAMES.test(qcall.argName || '')) {
+        return {
+          kind: 'column-kw', varName: qcall.expr.split('.')[0], prefix: typed, quote: quote,
+          start: lsi + qStartInLine + 1, end: pos
+        };
+      }
       // 只有文件读写类参数（pd.read_csv(" / df.to_csv(' / plt.savefig(' 等）才弹数据表路径；
       // 其它字符串（df['城市'] == 'A'、marker='、dict 的值…）一律不弹
       if (!callWantsFilePath(value, pos)) return null;
       return { kind: 'path', prefix: typed, quote: quote, start: lsi + qStartInLine + 1, end: pos };
     }
 
-    var member = line.match(/([A-Za-z_\u4e00-\u9fa5][\w\u4e00-\u9fa5]*)\.([A-Za-z_\u4e00-\u9fa5]*)$/);
-    if (member) {
-      return { kind: 'member', varName: member[1], prefix: member[2], start: pos - member[2].length, end: pos };
-    }
+    var member = memberCompletionContext(line, pos);
+    if (member) return member;
     var call = pltCallContext(value, pos);
     var word = line.match(/([A-Za-z_\u4e00-\u9fa5]\w*)$/);
     if (word) {
@@ -1397,6 +1573,7 @@
       return wctx;
     }
     if (/[.\[]$/.test(line)) {
+      if (call) return { kind: 'word', prefix: '', start: pos, end: pos, call: call };
       return { kind: 'member-empty', varName: '', prefix: '', start: pos, end: pos };
     }
     if (call) return { kind: 'word', prefix: '', start: pos, end: pos, call: call };
@@ -1476,6 +1653,14 @@
       });
       return items;
     }
+    if (ctx.kind === 'column-kw') {
+      var kwCols = columnsOf(ctx.varName);
+      if (!kwCols.length) kwCols = previewColumns();
+      kwCols.forEach(function(c) {
+        if (startsWithCI(c, ctx.prefix)) items.push({ label: c, insert: c, type: 'col' });
+      });
+      return items;
+    }
     if (ctx.kind === 'member') {
       var modImported = moduleImportedAt(ctx.varName, ctx.end);
       if ((ctx.varName === 'pd' || ctx.varName === 'np') && modImported) {
@@ -1504,6 +1689,18 @@
         methodListFor(BUILTIN_TYPE_MAP[ctx.varName]).forEach(function(m) {
           if (startsWithCI(m, ctx.prefix)) items.push({ label: m, insert: m, type: 'fn', paren: true });
         });
+        return items;
+      }
+      // 链式/索引接收者（g['列']. / g['列'].astype(str). / g['列'].str. …）：先推断接收者类型
+      if (!ctx.varName && ctx.expr) {
+        var recvType = inferReceiverType(ctx.expr, ctx.end);
+        if (recvType) {
+          methodListFor(recvType).forEach(function(m) {
+            if (startsWithCI(m, ctx.prefix)) {
+              items.push({ label: m, insert: m, type: 'fn', paren: !isAttrMember(recvType, m) });
+            }
+          });
+        }
         return items;
       }
       var v = findVar(ctx.varName) || findScannedVar(ctx.varName);
@@ -1535,6 +1732,34 @@
     scanEditorVarInfos(codeBefore).forEach(function(v) {
       if (v.type === 'module') importedMods[v.name] = 1;
     });
+    // 列名参数（by= / columns= / subset= …）：只给 '列名' 候选，不给 df['列名']
+    if (inCall && ctx.call && COLUMN_ARG_NAMES.test(ctx.call.argName || '')) {
+      var colSeen = {};
+      var pushCol = function(c, dt) {
+        var s = String(c == null ? '' : c);
+        if (!s || colSeen[s]) return;
+        colSeen[s] = 1;
+        var lab = "'" + s + "'";
+        if (startsWithCI(s, ctx.prefix) || startsWithCI(lab, ctx.prefix)) {
+          items.push({ label: lab, insert: lab, type: dt || 'str' });
+        }
+      };
+      vars.forEach(function(v) {
+        if (v && v.type === 'DataFrame') {
+          var dts = v.dtypes || {};
+          (v.columns || []).forEach(function(c) { pushCol(c, dts[c] || 'str'); });
+        }
+      });
+      scanEditorVarInfos(codeBefore).forEach(function(v) {
+        if (v.type === 'DataFrame' && v.columns) {
+          v.columns.forEach(function(c) { pushCol(c, 'str'); });
+        }
+      });
+      if (!Object.keys(colSeen).length) {
+        previewColumns().forEach(function(c) { pushCol(c, 'str'); });
+      }
+      return items;
+    }
     for (i = 0; i < vars.length; i++) {
       var vv = vars[i];
       var vt = String(vv.type || '');
@@ -1596,6 +1821,15 @@
           }
         });
       }
+    }
+    // astype(dtype=) 等类型参数：补全 str / int / float / bool / object
+    if (inCall && ctx.call &&
+        (ctx.call.fn === 'astype' || /^dtype$/.test(ctx.call.argName || ''))) {
+      DTYPE_TYPE_NAMES.forEach(function(tn) {
+        if (startsWithCI(tn, ctx.prefix) && tn !== ctx.prefix) {
+          items.push({ label: tn, insert: tn, type: 'type' });
+        }
+      });
     }
     if (!inCall) {
       ['pd', 'np'].forEach(function(m) {
@@ -1684,6 +1918,34 @@
     return out;
   }
 
+  // 列名参数（by= / columns= …）的提示候选：'列名' dtype，不给 df['列名']
+  function columnCandidateStrings(upTo) {
+    var out = [];
+    var seen = {};
+    function push(c, dt) {
+      var s = String(c == null ? '' : c);
+      if (!s || seen[s]) return;
+      seen[s] = 1;
+      out.push("'" + s + "'" + (dt ? ' ' + dt : ''));
+    }
+    var vars = (DT.completions && DT.completions.vars) || [];
+    vars.forEach(function(v) {
+      if (v && v.type === 'DataFrame') {
+        var dts = v.dtypes || {};
+        (v.columns || []).forEach(function(c) { push(c, dts[c] || 'str'); });
+      }
+    });
+    var code = $('dt-code') ? $('dt-code').value : '';
+    if (typeof upTo === 'number' && upTo >= 0) code = code.slice(0, upTo);
+    scanEditorVarInfos(code).forEach(function(v) {
+      if (v.type === 'DataFrame' && v.columns) {
+        v.columns.forEach(function(c) { push(c, 'str'); });
+      }
+    });
+    if (!out.length) previewColumns().forEach(function(c) { push(c, 'str'); });
+    return out;
+  }
+
   // 由参数表拼出完整签名（位置参数 + 全部关键字参数，不省略）
   function sigParamNames(spec) {
     var names = [];
@@ -1729,7 +1991,10 @@
       lines.push('<div class="dt-comp-arg">arg <b class="dt-comp-cur">' + esc(call.argName) +
         '</b>: ' + esc(call.required || 'any') + '</div>');
     }
-    var cand = callCandidateVars(typeof ctx.end === 'number' ? ctx.end : undefined);
+    var candUpTo = typeof ctx.end === 'number' ? ctx.end : undefined;
+    var cand = (call.argName && COLUMN_ARG_NAMES.test(call.argName))
+      ? columnCandidateStrings(candUpTo)
+      : callCandidateVars(candUpTo);
     if (cand.length) lines.push('<div class="dt-comp-vars">' + esc(cand.join(' · ')) + '</div>');
     return '<div class="dt-comp-hint">' + lines.join('') + '</div>';
   }
@@ -1792,7 +2057,7 @@
     if (!item || !ctx) return;
     var ta = $('dt-code');
     var text = item.insert;
-    if (ctx.kind === 'path' || ctx.kind === 'column') {
+    if (ctx.kind === 'path' || ctx.kind === 'column' || ctx.kind === 'column-kw') {
       if (ta.value.charAt(ctx.end) !== ctx.quote) text += ctx.quote;
     }
     // 函数/方法自动补全括号，光标落在括号里
@@ -2973,7 +3238,7 @@
       // 触发条件：符号类（. [ ' "）任意时刻都触发；
       // 字母/数字/下划线 输入时也触发（maybeComplete 内部会按 prefix.length>=2 控制是否真的弹出）
       if (ch === '.' || ch === '[' || ch === "'" || ch === '"' || ch === '(' || ch === ',' ||
-          ch === '=' || ch === ' ' || /[A-Za-z0-9_]/.test(ch)) {
+          ch === '=' || ch === ' ' || /[A-Za-z0-9_\u4e00-\u9fa5]/.test(ch)) {
         maybeComplete(false);
       }
     });
